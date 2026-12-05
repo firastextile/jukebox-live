@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جوكبوكس البث</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: سهرة طرب، دافئة ومبهرة مثل مسرح صغير بالليل
+   IDEA: جوكبوكس قديم بواجهة نحاسية، والأسطوانات معروضة على الرف
+   PICTURE: أسطوانة كبيرة عم تلف فوق، وتحتها رف الأسطوانات العشر
+   COLOUR and TYPE: خمري غامق + نحاسي ذهبي + وردي فاقع؛ Lalezar للعناوين، Tajawal للنص
+   LAYOUT: عمود واحد بحجم الموبايل 9:16: يعزف الآن، الدور، الرف، شريط الـVIP */
+:root{color-scheme:dark;--bg:#1a0710;--bg2:#2a0c19;--gold:#f2b84b;--gold2:#a8701c;--pink:#ff3d7f;--ink:#fbeee0;--mute:#c9a9a0;--line:#4a1e2c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#4a1024 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Tajawal,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 12px 16px;gap:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.stage{position:relative;border-radius:28px;padding:18px 16px 16px;background:linear-gradient(180deg,#3b0f22,#230812);border:2px solid var(--gold2);box-shadow:inset 0 0 0 4px #1a0710,inset 0 0 0 5px #6b3a14,0 18px 40px #0008;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 14px);pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.live{display:inline-flex;gap:6px;align-items:center;background:var(--pink);color:#fff;font-weight:800;padding:2px 10px;border-radius:99px}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.np{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:12px}
+.big{width:clamp(130px,38vw,180px);aspect-ratio:1;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px);box-shadow:0 0 0 3px #000,0 10px 30px #000a,0 0 40px #ff3d7f33}
+.big::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 15%,#ffffff22 20%,transparent 28% 65%,#ffffff18 70%,transparent 78%)}
+.big .lab{position:absolute;inset:31%;border-radius:50%;background:var(--gold);display:grid;place-items:center;text-align:center;color:#2a0c19;font:20px/1 Lalezar,sans-serif;padding:4px;box-shadow:inset 0 0 0 3px #00000022}
+.big .lab::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#1a0710}
+.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.np h1{font:clamp(30px,8vw,44px)/1.05 Lalezar,sans-serif;margin:2px 0 4px;text-wrap:balance;color:var(--gold)}
+.np .who{font-size:15px;color:var(--ink)}
+.np .who b{color:var(--pink)}
+.np .tag{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:99px;background:#00000066;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--pink));border-radius:99px}
+.q{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:30px}
+.q span{flex:none;font-size:13px;background:#00000055;border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.q .k{color:var(--mute);border:0;background:none;padding:0}
+.vipflash{position:absolute;inset:0;display:grid;place-items:center;background:#ff3d7fcc;font:clamp(34px,10vw,56px)/1 Lalezar,sans-serif;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}
+.vipflash.on{opacity:1}
+</style>
+<section class="stage" id="stage">
+  <div class="top"><span class="live"><i></i>مباشر</span><span id="hint">أرسل هدية الأسطوانة لتشتغل أغنيتها</span></div>
+  <div class="np">
+    <div class="big" id="big"><div class="lab" id="bigLab">♪</div></div>
+    <div>
+      <div class="tag" id="npTag">بانتظار أول هدية</div>
+      <h1 id="npArtist">جوكبوكس البث</h1>
+      <div class="who" id="npWho">اختار فنانك من الرف تحت</div>
+    </div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="q" id="queue"><span class="k">الدور: فاضي</span></div>
+  <div class="vipflash" id="vipflash">VIP<br>تشغيل فوري</div>
+</section>
+
+<style>
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px;padding:14px 10px;border-radius:22px;background:linear-gradient(180deg,#2a0c19,#1d0811);border:1px solid var(--line)}
+.rec{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;position:relative}
+.rec .d{width:100%;max-width:84px;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#0e0e0e 0 1.5px,#1d1d1d 1.5px 3px);box-shadow:0 0 0 2px #000,0 6px 14px #0009;display:grid;place-items:center;transition:transform .25s}
+.rec .d b{width:44%;aspect-ratio:1;border-radius:50%;background:var(--c);display:grid;place-items:center;font:18px/1 Lalezar,sans-serif;color:#1a0710}
+.rec .n{font-weight:800;font-size:13px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .g{font-size:13px;color:var(--gold);white-space:nowrap}
+.rec .c{position:absolute;top:-4px;inset-inline-start:2px;background:var(--pink);color:#fff;font-size:13px;font-weight:800;min-width:22px;height:22px;border-radius:99px;display:none;place-items:center;padding:0 5px}
+.rec.has .c{display:grid}
+.rec.now .d{transform:scale(1.08);box-shadow:0 0 0 2px var(--gold),0 0 22px var(--gold)}
+.rec.now .d{animation:spin 2.4s linear infinite}
+.rec.pop .d{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.rec:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:12px}
+.armed .rec .d{box-shadow:0 0 0 2px var(--pink),0 0 14px var(--pink)}
+</style>
+<section class="shelf" id="shelf" aria-label="رف الأسطوانات"></section>
+
+<style>
+.vip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(90deg,var(--pink),#b3155a);color:#fff}
+.vip strong{font:24px/1 Lalezar,sans-serif;white-space:nowrap}
+.vip p{margin:0;font-size:14px;line-height:1.35}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{flex:1 1 30%;min-height:44px;border-radius:14px;border:1px solid var(--line);background:#2a0c19;font-weight:700;font-size:14px;padding:6px 8px}
+.tools button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#000d;border:1px solid var(--gold2);padding:10px 16px;border-radius:14px;font-size:15px;transition:.3s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+<section class="vip">
+  <strong id="vipCost">500 🪙</strong>
+  <p>هدية الـVIP بتشغّل أي أغنية فوراً. علّق برقم الأسطوانة (١–١٠) وبعدها ابعت الهدية.</p>
+</section>
+<div class="tools">
+  <button id="bTest" class="on">وضع التجربة</button>
+  <button id="bVip">تجربة VIP</button>
+  <button id="bSkip">تخطّي</button>
+  <button id="bSet">الإعدادات</button>
+</div>
+<p class="note" id="sample">أسماء الفنانين والهدايا أمثلة. غيّرها وحمّل مقاطعك من الإعدادات.</p>
+
+<style>
+.ov{position:fixed;inset:0;background:#0b0307f2;z-index:20;display:none;overflow-y:auto;padding:16px}
+.ov.on{display:block}
+.panel{max-width:560px;margin:0 auto}
+.panel h2{font:32px/1.1 Lalezar,sans-serif;color:var(--gold);margin:6px 0 4px}
+.panel h3{font-size:17px;margin:18px 0 8px;color:var(--gold)}
+.panel p{color:var(--mute);font-size:14px;margin:0 0 10px}
+.row{border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;background:#1f0912;display:grid;grid-template-columns:36px repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.row .num{font:22px Lalezar,sans-serif;color:var(--gold);text-align:center}
+.row label,.fld label{font-size:13px;color:var(--mute);display:block}
+.row input,.fld input{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#12050a;padding:6px 8px;font-size:16px}
+.row .files{grid-column:2/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.up{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--gold);color:#2a0c19;font-weight:800;cursor:pointer}
+.up input{display:none}
+.clr{min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;padding:0 10px;font-size:13px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.close{position:sticky;top:0;float:left;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:800;z-index:2}
+.wsline{display:flex;gap:8px}.wsline input{flex:1}
+.wsline button{min-height:40px;border-radius:10px;border:0;background:var(--gold);color:#2a0c19;font-weight:800;padding:0 12px}
+#wsState{font-size:13px;margin-top:6px}
+@media(max-width:420px){.row{grid-template-columns:30px repeat(2,minmax(0,1fr))}.row .coin{grid-column:2/-1}}
+</style>
+<div class="ov" id="ov">
+  <div class="panel">
+    <button class="close" id="bClose">تم</button>
+    <h2>الإعدادات</h2>
+    <p>كل أسطوانة إلها فنان، اسم الهدية كما بيبعتها تيك توك، وعدد العملات. فيك تحمّل أكتر من مقطع للأسطوانة الوحدة وبيشتغلوا بالتناوب.</p>
+    <div id="rows"></div>
+    <h3>أسطوانة البث</h3>
+    <p>بتشتغل لحالها لما يخلص الدور. أول هدية بتوصل بتقطعها.</p>
+    <div class="row" style="grid-template-columns:1fr"><div class="files" id="stFiles" style="grid-column:1/-1"></div></div>
+    <h3>هدية الـVIP</h3>
+    <div class="fld">
+      <div><label for="vipIn">عدد العملات</label><input id="vipIn" type="number" min="1" inputmode="numeric"></div>
+      <div><label for="vipName">أو اسم الهدية (اختياري)</label><input id="vipName" placeholder="Money Gun"></div>
+    </div>
+    <h3>ربط البث</h3>
+    <p>حط يوزر حسابك بتيك توك (بدون @) ومفتاح tik.tools. أو حط عنوان WebSocket جاهز بخانة "عنوان مخصص". الربط ما بيشتغل جوّا معاينة Claude، بيشتغل لما ترفع الملف على موقع.</p>
+    <div class="fld" style="margin-bottom:8px">
+      <div><label for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr" placeholder="hadi_live"></div>
+      <div><label for="ttKey">مفتاح API</label><input id="ttKey" dir="ltr" type="password" placeholder="tik.tools key"></div>
+    </div>
+    <label for="wsIn" style="font-size:13px;color:var(--mute)">أو عنوان مخصص</label>
+    <div class="wsline"><input id="wsIn" dir="ltr" placeholder="wss://..."><button id="wsGo">اربط</button></div>
+    <div id="wsState"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLORS=['#f2b84b','#ff7aa8','#7fd4c1','#f59a5c','#c9a3ff','#ffd86b','#8fc7ff','#ff8a7a','#b8e07a','#f0c9a0'];
+const DEF=[['فيروز','Rose','🌹',1],['عمرو دياب','TikTok','🎵',1],['أم كلثوم','Finger Heart','🫰',5],['نانسي عجرم','Perfume','💐',20],['كاظم الساهر','Doughnut','🍩',30],['وائل كفوري','Hand Hearts','💞',100],['إليسا','Confetti','🎊',100],['ناصيف زيتون','Corgi','🐶',299],['راغب علامة','Sunglasses','🕶',199],['محمد عبده','Hat and Mustache','🎩',99]];
+let cfg;
+try{cfg=JSON.parse(localStorage.getItem('jbx')||'null')}catch(e){}
+if(!cfg)cfg={recs:DEF.map(([artist,gift,emoji,coins])=>({artist,gift,emoji,coins,clips:[]})),station:[],vip:500,vipName:'',ws:''};
+const save=()=>{try{localStorage.setItem('jbx',JSON.stringify(cfg))}catch(e){}};
+
+// تخزين المقاطع في IndexedDB مع بديل بالذاكرة
+const mem=new Map();let db=null;
+try{const r=indexedDB.open('jbx',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>{db=r.result};}catch(e){}
+const put=(k,b)=>new Promise(res=>{mem.set(k,b);if(!db)return res();try{const t=db.transaction('c','readwrite');t.objectStore('c').put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}});
+const get=k=>new Promise(res=>{if(mem.has(k))return res(mem.get(k));if(!db)return res(null);try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>{if(q.result)mem.set(k,q.result);res(q.result||null)};q.onerror=()=>res(null)}catch(e){res(null)}});
+const del=k=>{mem.delete(k);try{db&&db.transaction('c','readwrite').objectStore('c').delete(k)}catch(e){}};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const toastEl=$('toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+
+// الرف
+const plays=Array(10).fill(0);
+function shelf(){
+  $('shelf').innerHTML=cfg.recs.map((r,i)=>`<button class="rec${plays[i]?' has':''}" data-i="${i}" style="--c:${COLORS[i]}" aria-label="${esc(r.artist)}"><span class="c">${plays[i]}</span><span class="d"><b>${i+1}</b></span><span class="n">${esc(r.artist)}</span><span class="g">${esc(r.emoji)} ${esc(r.coins)}</span></button>`).join('');
+  $('vipCost').textContent=cfg.vip+' 🪙';
+  markNow();
+}
+
+// التشغيل
+const audio=new Audio();let cur=null,queue=[],fake=null,url=null,unlocked=false;
+function renderQ(){
+  const q=$('queue');
+  q.innerHTML=queue.length?'<span class="k">الدور:</span>'+queue.map(x=>`<span>${esc(cfg.recs[x.i].artist)} · ${esc(x.user)}</span>`).join(''):'<span class="k">الدور: فاضي</span>';
+}
+function markNow(){document.querySelectorAll('.rec').forEach(b=>b.classList.toggle('now',cur&&cur.i===+b.dataset.i))}
+function stop(){audio.pause();clearInterval(fake);fake=null;if(url){URL.revokeObjectURL(url);url=null}}
+async function start(item){
+  stop();cur=item;
+  const st=item.i<0;const r=st?null:cfg.recs[item.i];
+  $('npArtist').textContent=st?'أسطوانة البث':r.artist;
+  $('npTag').textContent=st?'تشتغل لحين وصول هدية':(item.vip?'VIP · تشغيل فوري':'يعزف الآن');
+  $('npWho').innerHTML=st?'ابعت هدية لتختار الأغنية الجاية':`بطلب من <b>${esc(item.user)}</b>`;
+  $('bigLab').textContent=st?'♪':item.i+1;
+  $('bigLab').style.background=st?'':COLORS[item.i];
+  $('big').classList.add('spin');
+  if(!st){plays[item.i]++;shelf();const b=document.querySelector(`.rec[data-i="${item.i}"]`);b&&b.classList.add('pop')}
+  markNow();renderQ();
+  const list=st?cfg.station:r.clips;
+  let blob=null;
+  if(list.length){const n=st?(cfg.stIdx=(cfg.stIdx||0)%list.length):(r.idx=(r.idx||0)%list.length);blob=await get(list[n]);if(st)cfg.stIdx++;else r.idx++;}
+  if(cur!==item)return;
+  if(blob){url=URL.createObjectURL(blob);audio.src=url;try{await audio.play()}catch(e){toast('اضغط على الشاشة مرة لتشغيل الصوت');}}
+  else if(st){idle();}
+  else{let t=0;fake=setInterval(()=>{t+=.1;$('prog').style.width=(t/8*100)+'%';if(t>=8)next()},100);toast('ما في مقطع محمّل لهالأسطوانة، تشغيل تجريبي 8 ثواني');}
+}
+function idle(){cur=null;stop();$('big').classList.remove('spin');$('npTag').textContent='بانتظار أول هدية';$('npArtist').textContent='جوكبوكس البث';$('npWho').textContent='اختار فنانك من الرف تحت';$('bigLab').textContent='♪';$('bigLab').style.background='';$('prog').style.width='0';markNow();renderQ()}
+function next(){
+  if(queue.length)return start(queue.shift());
+  if(cfg.station.length)return start({i:-1});
+  idle();
+}
+audio.onended=next;
+audio.onerror=()=>{if(cur&&url)next()};
+(function tick(){if(cur&&!fake&&audio.duration)$('prog').style.width=(audio.currentTime/audio.duration*100)+'%';requestAnimationFrame(tick)})();
+
+function request(i,user,vip){
+  if(i<0||i>9)return;
+  if(vip){flash();toast(`${user} شغّل ${cfg.recs[i].artist} فوراً`);return start({i,user,vip:true});}
+  const it={i,user};
+  if(!cur||cur.i<0)return start(it);
+  queue.push(it);renderQ();toast(`${cfg.recs[i].artist} انضافت عالدور`);
+}
+function flash(){const f=$('vipflash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1400)}
+
+// أحداث البث
+const picks={};
+const AR='٠١٢٣٤٥٦٧٨٩';
+function onChat(user,text){
+  text=String(text||'').replace(/[٠-٩]/g,d=>AR.indexOf(d));
+  const m=text.match(/\b(10|[1-9])\b/);
+  if(m)picks[user]=+m[1]-1;
+  else{const k=cfg.recs.findIndex(r=>r.artist&&text.includes(r.artist));if(k>=0)picks[user]=k}
+}
+function onGift(user,name,coins,count){
+  name=String(name||'').toLowerCase();coins=+coins||0;
+  const isVip=(cfg.vipName&&name===cfg.vipName.toLowerCase())||coins*(count||1)>=cfg.vip;
+  if(isVip){const k=picks[user]??Math.floor(Math.random()*10);delete picks[user];return request(k,user,true)}
+  let k=cfg.recs.findIndex(r=>String(r.gift).toLowerCase()===name);
+  if(k<0)k=cfg.recs.findIndex(r=>+r.coins===coins);
+  if(k>=0)request(k,user,false);
+}
+function handle(raw){
+  let m;try{m=JSON.parse(raw)}catch(e){return}
+  const type=m.event||m.type,d=m.data||m;
+  const u=d.user&&typeof d.user==='object'?d.user:d;
+  const user=u.nickname||u.uniqueId||(typeof d.user==='string'?d.user:'')||'ضيف';
+  if(type==='chat'||type==='comment')onChat(user,d.comment||d.text);
+  if(type==='gift'){if(d.giftType===1&&d.repeatEnd===false)return;onGift(user,d.giftName||d.gift,d.diamondCount??d.coins,d.repeatCount||1)}
+}
+let ws=null;
+function connect(){
+  const tu=$('ttUser').value.trim().replace(/^@/,''),tk=$('ttKey').value.trim();
+  cfg.ttUser=tu;cfg.ttKey=tk;cfg.ws=$('wsIn').value.trim();save();
+  const u=cfg.ws||(tu&&tk?`wss://api.tik.tools?uniqueId=${encodeURIComponent(tu)}&apiKey=${encodeURIComponent(tk)}`:'');
+  if(!u){$('wsState').textContent='حط اليوزر والمفتاح أولاً';return}
+  try{ws&&ws.close()}catch(e){}
+  if(!u)return;
+  $('wsState').textContent='عم يتصل...';
+  try{ws=new WebSocket(u);ws.onopen=()=>{$('wsState').textContent='✅ متصل بالبث';$('hint').textContent='✅ متصل بالبث';test(false)};ws.onmessage=e=>handle(e.data);ws.onclose=()=>{$('wsState').textContent='انقطع الاتصال';$('hint').textContent='⚠️ انقطع الاتصال، افتح الإعدادات واضغط اربط'}}
+  catch(e){$('wsState').textContent='ما زبط الاتصال من هون. افتح الملف مباشرة من المتصفح.'}
+}
+
+// التجربة والأزرار
+let testMode=true,vipArmed=false;
+function test(on){testMode=on;$('bTest').classList.toggle('on',on)}
+$('shelf').addEventListener('click',e=>{
+  const b=e.target.closest('.rec');if(!b)return;unlocked=true;
+  if(!testMode)return toast('وضع التجربة مطفي');
+  request(+b.dataset.i,'تجربة',vipArmed);
+  if(vipArmed){vipArmed=false;$('bVip').classList.remove('on');$('shelf').classList.remove('armed')}
+});
+$('bTest').onclick=()=>test(!testMode);
+$('bVip').onclick=()=>{vipArmed=!vipArmed;$('bVip').classList.toggle('on',vipArmed);$('shelf').classList.toggle('armed',vipArmed);if(vipArmed){test(true);toast('اختار أي أسطوانة لتشتغل فوراً')}};
+$('bSkip').onclick=()=>next();
+$('bSet').onclick=()=>{rows();$('ov').classList.add('on')};
+$('bClose').onclick=()=>{cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
+$('wsGo').onclick=connect;
+
+// الإعدادات
+function fileHtml(list,key){return `<label class="up">حمّل مقاطع<input type="file" accept="audio/*" multiple data-k="${key}"></label><span>${list.length?list.length+' مقطع':'ما في مقاطع'}</span>${list.length?`<button class="clr" data-clr="${key}">امسح</button>`:''}`}
+function rows(){
+  $('rows').innerHTML=cfg.recs.map((r,i)=>`<div class="row"><div class="num">${i+1}</div>
+  <div><label>الفنان</label><input data-i="${i}" data-f="artist" value="${esc(r.artist)}"></div>
+  <div><label>الهدية</label><input data-i="${i}" data-f="gift" dir="ltr" value="${esc(r.gift)}"></div>
+  <div class="coin"><label>إيموجي · عملات</label><div style="display:flex;gap:6px"><input style="width:3.2em" data-i="${i}" data-f="emoji" value="${esc(r.emoji)}"><input data-i="${i}" data-f="coins" type="number" inputmode="numeric" value="${esc(r.coins)}"></div></div>
+  <div class="files">${fileHtml(r.clips,i)}</div></div>`).join('');
+  $('stFiles').innerHTML=fileHtml(cfg.station,'st');
+  $('vipIn').value=cfg.vip;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';
+}
+$('ov').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){cfg.recs[t.dataset.i][t.dataset.f]=t.dataset.f==='coins'?+t.value:t.value;save()}});
+$('ov').addEventListener('change',async e=>{
+  const t=e.target;if(t.type!=='file')return;
+  const list=t.dataset.k==='st'?cfg.station:cfg.recs[t.dataset.k].clips;
+  for(const f of t.files){const k='c'+Date.now()+Math.random().toString(36).slice(2,7);await put(k,f);list.push(k)}
+  save();rows();toast('تم تحميل '+t.files.length+' مقطع');
+  if(t.dataset.k==='st'&&!cur)next();
+});
+$('ov').addEventListener('click',e=>{
+  const k=e.target.dataset.clr;if(k==null)return;
+  const list=k==='st'?cfg.station:cfg.recs[k].clips;list.forEach(del);list.length=0;save();rows();
+});
+
+shelf();renderQ();
+if(cfg.ws||(cfg.ttUser&&cfg.ttKey)){rows();connect()}
+}
+</script>
+</body>
+</html>
