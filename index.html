@@ -33,12 +33,12 @@ button{cursor:pointer}
 .stage::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 14px);pointer-events:none}
 .top{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
 .live{flex:none;display:inline-flex;gap:6px;align-items:center;background:var(--pink);color:#fff;font-weight:800;padding:2px 10px;border-radius:99px}
-.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+.live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite;transition:background .3s}
+.live.on i{background:#3ddc84;box-shadow:0 0 0 2px #fff,0 0 8px #3ddc84}
 @keyframes blink{50%{opacity:.2}}
 .hr{flex:1;display:flex;flex-direction:column;line-height:1.3}
 .by{font-size:13px;opacity:.75;color:var(--gold)}
 .gear{flex:none;position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold2);background:#00000055;color:var(--gold);display:grid;place-items:center;padding:0}
-.gear.off::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #2a0c19}
 .gear:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .np{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:12px}
 .big{width:clamp(130px,38vw,180px);aspect-ratio:1;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px);box-shadow:0 0 0 3px #000,0 10px 30px #000a,0 0 40px #ff3d7f33}
@@ -59,7 +59,7 @@ button{cursor:pointer}
 </style>
 <section class="stage" id="stage">
   <div class="bgimg" id="bgimg"></div>
-  <div class="top"><span class="live"><i></i>مباشر</span><div class="hr"><span id="hint">علّق رقم الأسطوانة وابعت سعرها، بأي ترتيب</span><small class="by">تصميم فراس المحمود</small></div><button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="top"><span class="live" id="live"><i></i>مباشر</span><div class="hr"><span id="hint">علّق رقم الأسطوانة وابعت سعرها، بأي ترتيب</span><small class="by">تصميم فراس المحمود</small></div><button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div class="np">
     <div class="big" id="big"><div class="lab" id="bigLab">♪</div></div>
     <div>
@@ -76,15 +76,16 @@ button{cursor:pointer}
 
 <style>
 .shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;padding:14px 10px;border-radius:22px;background:linear-gradient(180deg,#2a0c19,#1d0811);border:1px solid var(--line)}
-.rec{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;position:relative}
+.rec{background:none;border:0;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;position:relative}
 .rec .d{position:relative;width:100%;max-width:84px;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#0e0e0e 0 1.5px,#1d1d1d 1.5px 3px);box-shadow:0 0 0 2px #000,0 6px 14px #0009;transition:transform .25s}
 .rec .p{position:absolute;inset:20%;border-radius:50%;background:var(--c) center/cover no-repeat;display:grid;place-items:center;font:18px/1 Lalezar,sans-serif;color:#1a0710;box-shadow:0 0 0 2px #0008}
 .rec .p.ph{inset:14%}
-.rec .num{position:absolute;bottom:-2px;inset-inline-end:-2px;min-width:22px;height:22px;border-radius:99px;background:var(--c);color:#1a0710;font:15px/22px Lalezar,sans-serif;box-shadow:0 0 0 2px #1a0710}
+.rec .num{position:absolute;top:-10px;left:50%;transform:translateX(-50%);min-width:30px;height:30px;border-radius:99px;background:var(--c);color:#1a0710;font:20px/30px Lalezar,sans-serif;padding:0 6px;box-shadow:0 0 0 3px #1a0710,0 3px 8px #000a;z-index:2}
 .rec .n{font-weight:800;font-size:13px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec .g{font-size:13px;color:var(--gold);white-space:nowrap}
-.rec .v{position:absolute;top:-6px;inset-inline-start:0;background:var(--pink);color:#fff;font-size:13px;font-weight:800;min-width:24px;height:22px;border-radius:99px;display:none;place-items:center;padding:0 6px;z-index:1}
+.rec .v{position:absolute;bottom:-4px;inset-inline-start:-4px;background:var(--pink);color:#fff;font-size:13px;font-weight:800;min-width:24px;height:22px;border-radius:99px;display:none;place-items:center;padding:0 6px;z-index:1}
 .rec.has .v{display:grid}
+.rec .d{display:block}
 .rec.lead .d{box-shadow:0 0 0 2px var(--pink),0 0 18px var(--pink)}
 .rec.now .d{transform:scale(1.08);box-shadow:0 0 0 2px var(--gold),0 0 22px var(--gold);animation:spin 2.4s linear infinite}
 .rec.pop .d{animation:pop .5s}
@@ -141,6 +142,10 @@ button{cursor:pointer}
 .wsline button,.btn{min-height:42px;border-radius:10px;border:0;background:var(--gold);color:#2a0c19;font-weight:800;padding:0 14px}
 .btn.alt{background:none;border:1px solid var(--pink);color:var(--pink)}
 #wsState{font-size:13px;margin-top:6px}
+.songs{flex-basis:100%;list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.songs li{display:flex;align-items:center;gap:8px;background:#12050a;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 10px;color:var(--ink);font-size:14px}
+.songs li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songs .x{flex:none;width:40px;height:40px;border:0;background:none;color:var(--pink);font-size:16px}
 .stbox{border:1px solid var(--line);border-radius:16px;padding:10px;background:#1f0912;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 </style>
 <div class="ov" id="ov">
@@ -158,6 +163,9 @@ button{cursor:pointer}
       <div><label for="vipIn">عدد العملات</label><input id="vipIn" type="number" min="1" inputmode="numeric"></div>
       <div><label for="vipName">أو اسم الهدية (اختياري)</label><input id="vipName" dir="ltr" placeholder="Money Gun"></div>
     </div>
+    <h3>مدة كل أغنية</h3>
+    <p>بتشتغل هالمدة من نص الأغنية، مع تدرّج بالصوت بالبداية والنهاية. الأغنية الأقصر بتشتغل كاملة.</p>
+    <div class="fld"><div><label for="durIn">المدة بالثواني (180 = 3 دقايق)</label><input id="durIn" type="number" min="10" inputmode="numeric"></div></div>
     <h3>الأرصدة</h3>
     <p>رصيد كل مشاهد بيضل محفوظ لآخر البث. صفّرها لما تبلش بث جديد.</p>
     <button class="btn alt" id="bReset">تصفير الأرصدة والأصوات</button>
@@ -213,7 +221,7 @@ function leader(){const c=tally();let best=-1,m=0;c.forEach((v,i)=>{if(v>m){m=v;
 // الرف
 function shelf(){
   const c=tally(),L=leader();
-  $('shelf').innerHTML=cfg.recs.map((r,i)=>`<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" style="--c:${COLORS[i]}" aria-label="${esc(r.artist)}"><span class="v">${c[i]}</span><span class="d">${r.photo?`<span class="p ph" style="background-image:${esc(cssUrl(r.photo))}"></span><span class="num">${i+1}</span>`:`<span class="p">${i+1}</span>`}</span><span class="n">${esc(r.artist)}</span><span class="g">${esc(r.price)} 🪙</span></button>`).join('');
+  $('shelf').innerHTML=cfg.recs.map((r,i)=>`<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" style="--c:${COLORS[i]}" aria-label="${esc(r.artist)}"><span class="d"><span class="p${r.photo?' ph':''}"${r.photo?` style="background-image:${esc(cssUrl(r.photo))}"`:''}></span><span class="num">${i+1}</span><span class="v">${c[i]}</span></span><span class="n">${esc(r.artist)}</span><span class="g">${esc(r.price)} 🪙</span></button>`).join('');
   $('vipCost').textContent=cfg.vip+' 🪙';
   markNow();
 }
@@ -229,7 +237,8 @@ function strips(){
 // التشغيل
 const audio=new Audio();let cur=null,queue=[],fake=null,url=null,voteT=null;
 function markNow(){document.querySelectorAll('.rec').forEach(b=>b.classList.toggle('now',!!cur&&cur.i===+b.dataset.i))}
-function stop(){audio.pause();clearInterval(fake);fake=null;if(url){URL.revokeObjectURL(url);url=null}}
+let seg=null;
+function stop(){seg=null;audio.pause();clearInterval(fake);fake=null;if(url){URL.revokeObjectURL(url);url=null}}
 function setBg(r){const b=$('bgimg');if(r&&r.photo){b.style.backgroundImage=cssUrl(r.photo);b.classList.add('on')}else b.classList.remove('on')}
 async function start(item){
   stop();clearTimeout(voteT);voteT=null;cur=item;
@@ -244,9 +253,15 @@ async function start(item){
   if(!isSt){shelf();const b=document.querySelector(`.rec[data-i="${item.i}"]`);b&&b.classList.add('pop')}
   markNow();strips();
   const list=isSt?cfg.station:r.clips;let blob=null;
-  if(list.length){let n;if(isSt){n=(cfg.stIdx||0)%list.length;cfg.stIdx=n+1}else{n=(r.idx||0)%list.length;r.idx=n+1}blob=await get(list[n])}
+  if(list.length){let n;if(isSt){n=Math.floor(Math.random()*list.length);if(list.length>1&&list[n]===cfg.stLast)n=(n+1)%list.length;cfg.stLast=list[n]}else{n=(r.idx||0)%list.length;r.idx=n+1}blob=await get(list[n])}
   if(cur!==item)return;
-  if(blob){url=URL.createObjectURL(blob);audio.src=url;try{await audio.play()}catch(e){toast('اكبس على الشاشة مرة لتشغيل الصوت')}}
+  if(blob){url=URL.createObjectURL(blob);audio.src=url;audio.volume=0;
+    if(audio.readyState<1)await new Promise(r=>{audio.addEventListener('loadedmetadata',r,{once:true});audio.addEventListener('error',r,{once:true})});
+    if(cur!==item)return;
+    const D=audio.duration,L=Math.max(10,+cfg.dur||180);
+    seg=isFinite(D)&&D>L+1?{a:(D-L)/2,b:(D+L)/2}:{a:0,b:isFinite(D)?D:Infinity};
+    try{audio.currentTime=seg.a}catch(e){}
+    try{await audio.play()}catch(e){toast('اكبس على الشاشة مرة لتشغيل الصوت')}}
   else if(isSt)idle();
   else{let t=0;fake=setInterval(()=>{t+=.1;$('prog').style.width=(t/8*100)+'%';if(t>=8)next()},100);toast('ما في مقطع محمّل لهالأسطوانة، تشغيل تجريبي 8 ثواني')}
 }
@@ -258,9 +273,15 @@ function next(){
   if(cfg.station.length)return start({i:-1});
   idle();
 }
-audio.onended=next;
+audio.onended=()=>{if(seg&&seg.done)return;if(seg)seg.done=true;next()};
 audio.onerror=()=>{if(cur&&url)next()};
-(function tick(){if(cur&&!fake&&audio.duration)$('prog').style.width=(audio.currentTime/audio.duration*100)+'%';requestAnimationFrame(tick)})();
+(function tick(){
+  if(cur&&!fake&&seg&&!seg.done){const t=audio.currentTime,len=seg.b-seg.a;
+    if(isFinite(len)){$('prog').style.width=Math.min(100,(t-seg.a)/len*100)+'%';
+      try{audio.volume=Math.max(0,Math.min(1,(t-seg.a)/3,(seg.b-t)/3))}catch(e){}
+      if(t>=seg.b-.05){seg.done=true;next()}}
+    else{try{audio.volume=1}catch(e){}}}
+  requestAnimationFrame(tick)})();
 
 function request(i,user,vip){
   if(!(i>=0&&i<10))return;
@@ -331,9 +352,9 @@ function connect(){
   $('wsState').textContent='عم يتصل...';
   try{
     const w=new WebSocket(u);ws=w;
-    w.onopen=()=>{$('bSet').classList.remove('off');$('wsState').textContent='✅ متصل بالبث';$('hint').textContent='✅ متصل بالبث · '+HINT;test(false)};
+    w.onopen=()=>{$('live').classList.add('on');$('wsState').textContent='✅ متصل بالبث';test(false)};
     w.onmessage=e=>handle(e.data);
-    w.onclose=ev=>{if(w!==ws)return;$('hint').textContent=HINT;$('bSet').classList.add('off');$('wsState').textContent='انقطع الاتصال'+(ev.reason?' ('+ev.reason+')':'')+'. رح يرجع يحاول لحاله كل 15 ثانية.';retry=setTimeout(connect,15000)};
+    w.onclose=ev=>{if(w!==ws)return;$('live').classList.remove('on');$('wsState').textContent='انقطع الاتصال'+(ev.reason?' ('+ev.reason+')':'')+'. رح يرجع يحاول لحاله كل 15 ثانية.';retry=setTimeout(connect,15000)};
   }catch(e){$('wsState').textContent='ما زبط الاتصال من هون.'}
 }
 
@@ -353,12 +374,12 @@ $('bVip').onclick=()=>{arm('vip');if(armed)toast('اختار أي أسطوانة
 $('bVote').onclick=()=>{arm('vote');if(armed)toast('كل كبسة على أسطوانة = صوت من مشاهد جديد')};
 $('bSkip').onclick=()=>next();
 $('bSet').onclick=()=>{rows();$('ov').classList.add('on')};
-$('bClose').onclick=()=>{cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
+$('bClose').onclick=()=>{cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
 $('bReset').onclick=()=>{st={bal:{},names:{},pend:{},votes:{},t:Date.now()};saveSt();shelf();strips();toast('تصفّرت الأرصدة والأصوات')};
 
 // الإعدادات
-function fileHtml(list,key){return `<label class="up">حمّل مقاطع<input type="file" accept="audio/*" multiple data-k="${key}"></label><span>${list.length?list.length+' مقطع':'ما في مقاطع'}</span>${list.length?`<button class="clr" data-clr="${key}">امسح</button>`:''}`}
+function fileHtml(list,key){const nm=cfg.names||{};return `<label class="up">زيد أغاني<input type="file" accept="audio/*" multiple data-k="${key}"></label><span>${list.length?list.length+' أغنية':'ما في أغاني'}</span>${list.length?`<button class="clr" data-clr="${key}">امسح الكل</button>`:''}${list.length?`<ul class="songs">${list.map((k,n)=>`<li><span>${esc(nm[k]||('أغنية '+(n+1)))}</span><button class="x" data-rm="${key}|${k}" aria-label="احذف">✕</button></li>`).join('')}</ul>`:''}`}
 function rows(){
   $('rows').innerHTML=cfg.recs.map((r,i)=>`<div class="row">
   <label class="ph-up${r.photo?' has':''}" style="${r.photo?'background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':i+1}<input type="file" accept="image/*" data-ph="${i}"><small>${r.photo?'غيّر':'صورة'}</small></label>
@@ -366,7 +387,7 @@ function rows(){
   <div><label>السعر 🪙</label><input type="number" list="prices" min="1" inputmode="numeric" data-i="${i}" data-f="price" value="${esc(r.price)}"></div>
   <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}</div></div>`).join('');
   $('stFiles').innerHTML=fileHtml(cfg.station,'st');
-  $('vipIn').value=cfg.vip;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';
+  $('vipIn').value=cfg.vip;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';
 }
 function thumb(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{const S=360,c=document.createElement('canvas');c.width=c.height=S;const s=Math.min(im.naturalWidth,im.naturalHeight);
@@ -377,12 +398,13 @@ $('ov').addEventListener('change',async e=>{
   const t=e.target;if(t.type!=='file'||!t.files.length)return;
   if(t.dataset.ph!=null){try{cfg.recs[t.dataset.ph].photo=await thumb(t.files[0]);save();rows();shelf();toast('تم حفظ الصورة')}catch(err){toast('ما قدرت افتح هالصورة')}return}
   const list=t.dataset.k==='st'?cfg.station:cfg.recs[t.dataset.k].clips;
-  for(const f of t.files){const k='c'+Date.now()+Math.random().toString(36).slice(2,7);await put(k,f);list.push(k)}
+  cfg.names=cfg.names||{};for(const f of t.files){const k='c'+Date.now()+Math.random().toString(36).slice(2,7);await put(k,f);list.push(k);cfg.names[k]=f.name.replace(/\.[^.]+$/,'')}
   save();rows();toast('تم تحميل '+t.files.length+' مقطع');
   if(t.dataset.k==='st'&&!cur)next();
 });
 $('ov').addEventListener('click',e=>{
   const rp=e.target.dataset.rmph;if(rp!=null){delete cfg.recs[rp].photo;save();rows();shelf();return}
+  const rm=e.target.dataset.rm;if(rm){const[key,id]=rm.split('|');const list=key==='st'?cfg.station:cfg.recs[key].clips;const n=list.indexOf(id);if(n>=0){list.splice(n,1);del(id);if(cfg.names)delete cfg.names[id]}save();rows();return}
   const k=e.target.dataset.clr;if(k==null)return;
   const list=k==='st'?cfg.station:cfg.recs[k].clips;list.forEach(del);list.length=0;save();rows();
 });
