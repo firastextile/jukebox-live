@@ -124,8 +124,12 @@ button{cursor:pointer}
 .armed .rec .ph{box-shadow:0 0 0 2px var(--a),0 0 14px var(--a)}
 .pager{display:flex;align-items:center;justify-content:center;gap:6px;min-height:14px;margin-top:-2px;font-size:12px;color:#ffffffb0;font-variant-numeric:tabular-nums}
 .pager:empty{display:none}
-.pager i{width:7px;height:7px;border-radius:99px;background:#ffffff40;transition:width .3s,background .3s}
-.pager i.on{width:20px;background:var(--a)}
+.pager b{display:grid;place-items:center;height:22px;padding:0 3px;cursor:pointer}
+.pager i{display:block;width:7px;height:7px;border-radius:99px;background:#ffffff40;transition:width .3s,background .3s}
+.pager b.on i{width:20px;background:var(--a)}
+.shelf{touch-action:pan-y}
+.shelf.back{animation:flipb .45s ease}
+@keyframes flipb{0%{opacity:0;transform:translateX(24px)}100%{opacity:1;transform:none}}
 .pager span{margin-inline-start:6px}
 .shelf.flip{animation:flip .45s ease}
 @keyframes flip{0%{opacity:0;transform:translateX(-24px)}100%{opacity:1;transform:none}}
@@ -332,16 +336,24 @@ const busy=i=>(!!cur&&cur.i===i)||queue.some(q=>q.i===i);
 
 // الرف: 10 أغاني بالصفحة، والصفحات بتقلب لحالها. إذا حدا علّق لأغنية بصفحة تانية، الرف بيروح لعندها وبيوقف شوي
 let pg=0,nextFlip=Date.now()+10000;
-function showPage(p,hold){const pages=Math.ceil(NS()/10);p=((p%pages)+pages)%pages;
-  if(p!==pg){pg=p;shelf();const e=$('shelf');e.classList.remove('flip');void e.offsetWidth;e.classList.add('flip')}
+function showPage(p,hold,back){const pages=Math.ceil(NS()/10);p=((p%pages)+pages)%pages;
+  if(p!==pg){pg=p;shelf();const e=$('shelf');e.classList.remove('flip','back');void e.offsetWidth;e.classList.add(back?'back':'flip')}
   nextFlip=Date.now()+(hold?Math.max(10,cfg.rot):cfg.rot)*1000}
 setInterval(()=>{if(NS()>10&&Date.now()>=nextFlip)showPage(pg+1,false)},500);
+// التقليب باليد: سحب الرف، أو كبسة على النقاط. وبعدها الصفحة بتوقف 15 ثانية
+let swX=null,swY=0,swiped=false;
+$('shelf').addEventListener('pointerdown',e=>{swX=e.clientX;swY=e.clientY;swiped=false});
+$('shelf').addEventListener('pointerup',e=>{if(swX==null)return;const dx=e.clientX-swX,dy=e.clientY-swY;swX=null;
+  if(NS()>10&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){swiped=true;dx>0?manual(pg+1,false):manual(pg-1,true)}});
+$('shelf').addEventListener('pointercancel',()=>{swX=null});
+$('pager').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(b)manual(+b.dataset.pg,+b.dataset.pg<pg)});
+function manual(p,back){showPage(p,false,back);nextFlip=Date.now()+Math.max(15,cfg.rot)*1000}
 function shelf(){
   const {c,pool}=tally(),L=leader();
   const pages=Math.ceil(NS()/10);if(pg>=pages)pg=0;const from=pg*10;
   $('shelf').innerHTML=cfg.recs.slice(from,Math.min(NS(),from+10)).map((r,j)=>{const i=from+j;const t=themeOf(i),pct=Math.min(100,Math.round(pool[i]/r.price*100));
     return `<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" aria-label="${i+1} ${esc(r.artist)}"><span class="ph" style="--x:${t[0]};--y:${t[1]}${r.photo?';background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':`<span class="ini">${esc((r.artist||'♪').trim()[0])}</span>`}<span class="no">${i+1}</span><span class="v">${c[i]}</span>${pool[i]>0?`<span class="pg"><i style="width:${pct}%"></i></span>`:''}</span><span class="nm">${esc(r.artist)}</span><span class="g">${pool[i]>0?`<b>${pool[i]}</b>/`:''}${esc(r.price)} 🪙</span></button>`}).join('');
-  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<i class="${p===pg?'on':''}"></i>`).join('')+`<span>${from+1===Math.min(NS(),from+10)?from+1:(from+1)+'–'+Math.min(NS(),from+10)}</span>`:'';
+  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<b class="${p===pg?'on':''}" data-pg="${p}" role="button" aria-label="صفحة ${p+1}"><i></i></b>`).join('')+`<span dir="ltr">${from+1===Math.min(NS(),from+10)?from+1:(from+1)+'–'+Math.min(NS(),from+10)}</span>`:'';
   $('vipCost').textContent='VIP '+cfg.vip+' 🪙';refit();
   markNow();
 }
@@ -515,6 +527,7 @@ let testMode=true,armed='';
 function test(on){testMode=on;$('bTest').classList.toggle('on',on)}
 function arm(m){armed=armed===m?'':m;$('bVip').classList.toggle('on',armed==='vip');$('bVote').classList.toggle('on',armed==='vote');$('shelf').classList.toggle('armed',!!armed);if(armed)test(true)}
 $('shelf').addEventListener('click',e=>{
+  if(swiped){swiped=false;return}
   const b=e.target.closest('.rec');if(!b)return;
   if(!testMode)return toast('وضع التجربة مطفي');
   const i=+b.dataset.i;
