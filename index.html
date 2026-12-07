@@ -214,6 +214,8 @@ button{cursor:pointer}
 .addb small{opacity:.6;font-size:14px}
 .clr.del{border-color:#e5484d88;color:#ff8a8a}
 .clr.del.sure{background:#e5484d;color:#fff;border-color:#e5484d}
+.bk{display:flex;gap:8px;flex-wrap:wrap}.bk .btn{flex:1;display:inline-grid;place-items:center;min-height:46px;cursor:pointer}
+.bkst{font-size:14px;margin-top:8px;color:var(--mute)}
 .rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .rtabs button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0004;font-size:14px}
 .rtabs button.on{background:var(--a);color:#111;border-color:var(--a)}
@@ -249,6 +251,10 @@ button{cursor:pointer}
     <h3>الأرصدة</h3>
     <p>رصيد كل مشاهد بيضل محفوظ لآخر البث. صفّرها لما تبلش بث جديد.</p>
     <button class="btn alt" id="bReset">تصفير الأرصدة والأصوات</button>
+    <h3>نقل لموبايل تاني</h3>
+    <p>"حفظ نسخة" بيحط كل الأغاني والصور والأسماء والأسعار والإعدادات بملف واحد. انقله للموبايل التاني، وافتح فيه "استرجاع نسخة". الملف فيه مفتاح tik.tools، فما تبعته لحدا.</p>
+    <div class="bk"><button class="btn" id="bExport">حفظ نسخة كاملة</button><label class="btn alt" id="bImportL">استرجاع نسخة<input type="file" id="bImport" hidden></label></div>
+    <div id="bkState" class="bkst"></div>
     <h3>ربط البث</h3>
     <p>يوزر حسابك بتيك توك بدون @، ومفتاح tik.tools. أو حط عنوان WebSocket جاهز.</p>
     <div class="fld" style="margin-bottom:8px">
@@ -558,6 +564,53 @@ function fillFields(){$('rotIn').value=cfg.rot;$('vipIn').value=cfg.vip;$('ztIn'
 $('bSet').onclick=()=>{fillFields();rows();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{cfg.rot=Math.min(120,Math.max(3,+$('rotIn').value||10));showPage(0,false);cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.zt=Math.min(40,Math.max(0,+$('ztIn').value||0));cfg.zb=Math.min(60,Math.max(0,+$('zbIn').value||0));zones();cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
+
+// ---- حفظ واسترجاع نسخة كاملة: ملف واحد فيه الإعدادات وكل المقاطع والصور ----
+// الشكل: "SMN1" + طول الوصف (4 بايت) + وصف JSON + الملفات ورا بعض
+let saveBlob=null;
+const bkMsg=t=>{$('bkState').textContent=t};
+async function buildBackup(){
+  const keys=[];for(const r of cfg.recs){keys.push(...(r.clips||[]));if(r.pid)keys.push(r.pid)}keys.push(...cfg.station);
+  const files=[],parts=[];
+  for(const k of keys){const b=await get(k);if(!b)continue;files.push({k,type:b.type||'',size:b.size});parts.push(b)}
+  const conf=JSON.parse(JSON.stringify(cfg,(k,v)=>k==='photo'||k==='_t'?undefined:v));
+  const head=new TextEncoder().encode(JSON.stringify({v:1,cfg:conf,files}));
+  const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,head.length);
+  return new Blob([new TextEncoder().encode('SMN1'),len,head,...parts],{type:'application/octet-stream'});
+}
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+const mb=n=>(n/1048576).toFixed(1)+' MB';
+$('bExport').onclick=async()=>{
+  bkMsg('عم جهّز النسخة...');saveBlob=await buildBackup();
+  const name='sammiani-backup.smn';
+  if(window.Android&&Android.startSave){bkMsg('اختار وين بدك تحفظ الملف ('+mb(saveBlob.size)+')');Android.startSave(name);return}
+  const u=URL.createObjectURL(saveBlob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  bkMsg('انحفظت النسخة ('+mb(saveBlob.size)+')');
+};
+// التطبيق بينادي هالدالة بعد ما تختار مكان الحفظ، ومنبعتله الملف قطعة قطعة
+window.__saveReady=async ok=>{
+  if(!ok||!saveBlob){bkMsg('انلغى الحفظ');return}
+  const CH=768*1024,T=saveBlob.size;
+  for(let off=0;off<T;off+=CH){const u8=new Uint8Array(await saveBlob.slice(off,off+CH).arrayBuffer());
+    if(!Android.chunk(b64(u8))){bkMsg('صار خطأ بالحفظ، جرّب مكان تاني');Android.end();return}
+    bkMsg('عم يحفظ... '+Math.min(100,Math.round((off+CH)/T*100))+'%');await new Promise(r=>setTimeout(r,0))}
+  Android.end();bkMsg('✅ انحفظت النسخة ('+mb(T)+'). انقلها للموبايل التاني');saveBlob=null;
+};
+$('bImport').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const top=new Uint8Array(await f.slice(0,8).arrayBuffer());
+    if(new TextDecoder().decode(top.slice(0,4))!=='SMN1')throw new Error('هالملف مش نسخة من سمعني');
+    const hl=new DataView(top.buffer).getUint32(4);
+    const man=JSON.parse(new TextDecoder().decode(await f.slice(8,8+hl).arrayBuffer()));
+    let off=8+hl,n=0;
+    await dbReady;try{await new Promise(r=>{const t=db.transaction('c','readwrite');t.objectStore('c').clear();t.oncomplete=r;t.onerror=r})}catch(err){}
+    mem.clear();
+    for(const x of man.files){const buf=await f.slice(off,off+x.size).arrayBuffer();await put(x.k,new Blob([buf],{type:x.type}));off+=x.size;n++;bkMsg('عم يسترجع... '+Math.round(n/man.files.length*100)+'%')}
+    localStorage.setItem('jbx',JSON.stringify(man.cfg));
+    bkMsg('✅ رجعت النسخة. عم يعيد التشغيل...');setTimeout(()=>location.reload(),800);
+  }catch(err){bkMsg('ما زبط الاسترجاع: '+(err.message||err))}
+});
 
 $('bReset').onclick=()=>{st={bal:{},names:{},pend:{},votes:{},vt:{},av:{},t:Date.now()};saveSt();shelf();strips();toast('تصفّرت الأرصدة والأصوات')};
 

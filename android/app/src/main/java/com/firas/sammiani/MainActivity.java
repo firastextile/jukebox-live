@@ -8,6 +8,9 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import java.io.OutputStream;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -26,6 +29,8 @@ public class MainActivity extends Activity {
     // التطبيق بيفتح نسخة اللعبة المنشورة، فكل تعديل بينرفع على GitHub بيوصل للتطبيق لحاله
     private static final String APP_URL = "https://firastextile.github.io/jukebox-live/";
     private static final int PICK_FILES = 41;
+    private static final int SAVE_FILE = 42;
+    private OutputStream saveOut;
     private static final int BG = Color.parseColor("#1A0710");
 
     private WebView web;
@@ -109,6 +114,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        // جسر لحفظ نسخة كاملة: الصفحة بتطلب مكان الحفظ، وبعدين بتبعت الملف قطعة قطعة
+        web.addJavascriptInterface(new Bridge(), "Android");
+
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
@@ -141,9 +149,49 @@ public class MainActivity extends Activity {
         if (hasFocus) goFullscreen();
     }
 
+    private class Bridge {
+        @JavascriptInterface
+        public void startSave(String name) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/octet-stream");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try { startActivityForResult(i, SAVE_FILE); } catch (Exception e) { notifySave(false); }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean chunk(String b64) {
+            if (saveOut == null) return false;
+            try { saveOut.write(Base64.decode(b64, Base64.NO_WRAP)); return true; }
+            catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean end() {
+            try { if (saveOut != null) { saveOut.flush(); saveOut.close(); } return true; }
+            catch (Exception e) { return false; }
+            finally { saveOut = null; }
+        }
+    }
+
+    private void notifySave(boolean ok) {
+        web.post(() -> web.evaluateJavascript("window.__saveReady&&window.__saveReady(" + ok + ")", null));
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SAVE_FILE) {
+            boolean ok = false;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                try { saveOut = getContentResolver().openOutputStream(data.getData(), "w"); ok = saveOut != null; }
+                catch (Exception e) { ok = false; }
+            }
+            notifySave(ok);
+            return;
+        }
         if (requestCode != PICK_FILES || fileCallback == null) return;
         Uri[] result = null;
         if (resultCode == RESULT_OK && data != null) {
