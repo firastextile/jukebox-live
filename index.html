@@ -144,12 +144,21 @@ button{cursor:pointer}
 
 <style>
 .zcol{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px}
-.volr{display:flex;align-items:center;gap:8px;opacity:.85}
-.volr button{width:44px;height:36px;border-radius:12px;border:1px solid var(--line);background:#0005;font-size:22px;line-height:1;font-weight:600}
-.vbar{flex:1;height:6px;border-radius:9px;background:#ffffff26;overflow:hidden}
-.vbar i{display:block;height:100%;width:100%;background:var(--a);border-radius:9px;transition:width .2s}
-#vTxt{min-width:42px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
-.tools{width:100%;display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:6px;opacity:.85}
+.volp{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:22px;background:#ffffff1a;border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 30px #0008;opacity:0;transform:translateY(10px) scale(.97);pointer-events:none;transition:opacity .25s,transform .25s}
+.volp.on{opacity:1;transform:none;pointer-events:auto}
+.volp .mu{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;padding:0}
+.volp .mu.off{background:var(--a);color:#111}
+.volp input{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;--p:100%}
+.volp input::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--a) var(--p),#ffffff2e var(--p))}
+.volp input::-moz-range-track{height:8px;border-radius:9px;background:#ffffff2e}
+.volp input::-moz-range-progress{height:8px;border-radius:9px;background:var(--a)}
+.volp input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
+.volp input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
+.volp output{flex:none;min-width:44px;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.vbtn{color:#fff;display:grid;place-items:center;padding:0!important}
+.vbtn .x,.mu .x{display:none}.vbtn.m .w1,.vbtn.m .w2,.mu.off .w1,.mu.off .w2{display:none}.vbtn.m .x,.mu.off .x{display:inline}.vbtn.lo .w2,.mu.lo .w2{display:none}
+.vbtn.on{background:var(--a)!important;color:#111;border-color:var(--a)!important}
+.tools{width:100%;display:grid;grid-template-columns:44px 44px repeat(4,minmax(0,1fr));gap:6px;opacity:.9}
 .tools button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:#2a0c19cc;font-weight:700;font-size:13px;padding:2px 4px;line-height:1.15}
 .tools button.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .gear{width:44px;border-radius:50%!important;color:var(--gold);display:grid;place-items:center;padding:0!important;border-color:var(--gold2)!important}
@@ -157,10 +166,11 @@ button{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#000d;border:1px solid var(--gold2);padding:8px 14px;border-radius:14px;font-size:14px;transition:.3s;z-index:30;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 </style>
-<div class="zbot"><div class="zcol"><div class="volr"><button id="vDn" aria-label="وطّي الصوت">−</button><div class="vbar"><i id="vLvl"></i></div><span id="vTxt">100%</span><button id="vUp" aria-label="علّي الصوت">+</button></div><div class="tools">
+<div class="zbot"><div class="zcol"><div class="volp" id="volp" role="group" aria-label="الصوت"><button class="mu" id="vMute" aria-label="كتم"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button><input type="range" dir="ltr" id="vRange" min="0" max="100" step="1" aria-label="مستوى الصوت"><output id="vTxt">100%</output></div><div class="tools">
   <button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="vbtn" id="bVol" aria-label="الصوت"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
   <button id="bTest" class="on">تجربة</button>
-  <button id="bVote">صوت</button>
+  <button id="bVote">تصويت</button>
   <button id="bVip">VIP</button>
   <button id="bSkip">تخطّي</button>
 </div></div></div>
@@ -511,9 +521,15 @@ $('bTest').onclick=()=>test(!testMode);
 $('bVip').onclick=()=>{arm('vip');if(armed)toast('اختار أي أسطوانة لتشتغل فوراً')};
 $('bVote').onclick=()=>{arm('vote');if(armed)toast('كل كبسة على أسطوانة = صوت من مشاهد جديد')};
 $('bSkip').onclick=()=>next();
-function volUI(){const p=Math.round(cfg.vol*100);$('vLvl').style.width=p+'%';$('vTxt').textContent=p+'%'}
-function setVol(d){cfg.vol=Math.round(Math.max(0,Math.min(1,cfg.vol+d))*10)/10;save();volUI();toast('الصوت '+Math.round(cfg.vol*100)+'%')}
-$('vUp').onclick=()=>setVol(.1);$('vDn').onclick=()=>setVol(-.1);
+// الصوت: زر سماعة بيفتح شريط بتسحبه، وبيتسكّر لحاله بعد 4 ثواني
+let volT,lastVol=cfg.vol||1;
+function volUI(){const p=Math.round(cfg.vol*100),r=$('vRange');r.value=p;r.style.setProperty('--p',p+'%');$('vTxt').textContent=p+'%';
+  for(const b of [$('bVol'),$('vMute')]){b.classList.toggle(b.id==='vMute'?'off':'m',p===0);b.classList.toggle('lo',p>0&&p<50)}}
+function volHide(){clearTimeout(volT);volT=setTimeout(()=>{$('volp').classList.remove('on');$('bVol').classList.remove('on')},4000)}
+$('bVol').onclick=()=>{const o=$('volp').classList.toggle('on');$('bVol').classList.toggle('on',o);if(o)volHide()};
+$('vRange').addEventListener('input',e=>{cfg.vol=(+e.target.value)/100;if(cfg.vol>0)lastVol=cfg.vol;volUI();volHide()});
+$('vRange').addEventListener('change',()=>save());
+$('vMute').onclick=()=>{if(cfg.vol>0){lastVol=cfg.vol;cfg.vol=0}else cfg.vol=lastVol||1;save();volUI();volHide()};
 $('bPause').onclick=()=>setPause(!paused);
 function fillFields(){$('cntIn').value=cfg.count;$('rotIn').value=cfg.rot;$('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??10;$('zbIn').value=cfg.zb??33;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';}
 $('bSet').onclick=()=>{fillFields();rows();$('ov').classList.add('on')};
