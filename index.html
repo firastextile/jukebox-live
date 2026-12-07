@@ -217,7 +217,9 @@ const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(t
 
 // حساب الأصوات
 function tally(){const c=Array(10).fill(0);for(const k in st.votes)c[st.votes[k]]++;return c}
-function leader(){const c=tally();let best=-1,m=0;c.forEach((v,i)=>{if(v>m){m=v;best=i}});return {i:best,n:m}}
+function leader(skip=-1){const c=tally();let best=-1,m=0;c.forEach((v,i)=>{if(i!==skip&&v>m){m=v;best=i}});return {i:best,n:m}}
+// الأغنية ما بتتكرر: إذا شغالة هلق أو موجودة بالدور
+const busy=i=>(!!cur&&cur.i===i)||queue.some(q=>q.i===i);
 
 // الرف
 function shelf(){
@@ -269,7 +271,7 @@ async function start(item){
 function idle(){cur=null;stop();setBg(null);$('big').classList.remove('spin');$('npTag').textContent='بانتظار أول طلب';$('npArtist').textContent='أغاني';$('npWho').textContent='التعليق برقم = صوت للأغنية الجاية';const l=$('bigLab');l.textContent='♪';l.style.backgroundImage='';l.style.backgroundColor='';$('prog').style.width='0';markNow();strips()}
 function next(){
   if(queue.length)return start(queue.shift());
-  const L=leader();
+  const L=leader(cur?cur.i:-1);
   if(L.i>=0){st.votes={};saveSt();return start({i:L.i,vote:L.n})}
   if(cfg.station.length)return start({i:-1});
   idle();
@@ -286,7 +288,8 @@ audio.onerror=()=>{if(cur&&url)next()};
 
 function request(i,user,vip){
   if(!(i>=0&&i<10))return;
-  if(vip){flash();toast(`${user} شغّل ${cfg.recs[i].artist} فوراً`);return start({i,user,vip:true})}
+  if(vip){if(cur&&cur.i===i)return false;queue=queue.filter(q=>q.i!==i);flash();toast(`${user} شغّل ${cfg.recs[i].artist} فوراً`);start({i,user,vip:true});return true}
+  if(busy(i)){toast(`${cfg.recs[i].artist} ${cur&&cur.i===i?'شغالة هلق':'موجودة بالدور'}، اختار أغنية تانية`);return false}
   const it={i,user};
   if(!cur||cur.i<0)return start(it);
   queue.push(it);strips();toast(`${cfg.recs[i].artist} انضافت عالدور · ${user}`);
@@ -309,11 +312,13 @@ function pickFrom(text){
 function pay(id,name){
   const k=st.pend[id];if(k==null)return false;
   const p=cfg.recs[k].price;if((st.bal[id]||0)<p)return false;
+  if(busy(k)){delete st.pend[id];saveSt();toast(`${cfg.recs[k].artist} شغالة أو بالدور. ${name}، رصيدك محفوظ، علّق رقم تاني`);return true}
   st.bal[id]-=p;delete st.pend[id];if(st.votes[id]===k)delete st.votes[id];
   saveSt();request(k,name,false);return true;
 }
 function onChat(id,name,text){
   const k=pickFrom(text);if(k==null)return;
+  if(cur&&cur.i===k&&!st.bal[id])return;
   st.names[id]=name;st.pend[id]=k;
   if(pay(id,name)){shelf();strips();return}
   st.votes[id]=k;saveSt();shelf();strips();voteKick();
@@ -322,7 +327,9 @@ function onGift(id,name,giftName,coins,count){
   const total=(+coins||0)*(count||1);if(!total)return;
   st.names[id]=name;
   const isVip=(cfg.vipName&&String(giftName).toLowerCase()===cfg.vipName.toLowerCase())||total>=cfg.vip;
-  if(isVip){const k=st.pend[id]??st.votes[id]??Math.floor(Math.random()*10);delete st.pend[id];saveSt();return request(k,name,true)}
+  if(isVip){let k=st.pend[id]??st.votes[id];if(k==null){const free=[...Array(10).keys()].filter(i=>!(cur&&cur.i===i));k=free[Math.floor(Math.random()*free.length)]}delete st.pend[id];
+    if(!request(k,name,true)){st.bal[id]=(st.bal[id]||0)+total;toast(`${cfg.recs[k].artist} شغالة هلق، انضافت ${total}🪙 لرصيد ${name}`)}
+    saveSt();shelf();strips();return}
   st.bal[id]=(st.bal[id]||0)+total;
   if(!pay(id,name)){saveSt();toast(`${name} صار رصيده ${st.bal[id]}🪙`)}
   shelf();strips();
