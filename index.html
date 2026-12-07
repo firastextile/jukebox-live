@@ -48,7 +48,12 @@ button{cursor:pointer}
 .np h1{font:clamp(30px,8vw,44px)/1.05 Lalezar,sans-serif;margin:2px 0 4px;text-wrap:balance;color:var(--gold)}
 .who{font-size:15px}.who b{color:var(--pink)}
 .tag{font-size:13px;color:var(--mute)}
-.bar{height:8px;border-radius:99px;background:#00000066;margin-top:12px;overflow:hidden}
+.pb{display:flex;align-items:center;gap:12px;margin-top:12px}
+.pp{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#2a0c19;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px #0006}
+.pp:disabled{opacity:.35}
+.pp.on{background:var(--pink);color:#fff}
+.pp:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{flex:1;height:8px;border-radius:99px;background:#00000066;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--pink));border-radius:99px}
 .strip{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:28px}
 .strip span{flex:none;font-size:13px;background:#00000066;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
@@ -80,7 +85,7 @@ button{cursor:pointer}
       <div class="who" id="npWho">التعليق برقم = صوت للأغنية الجاية</div>
     </div>
   </div>
-  <div class="bar"><i id="prog"></i></div>
+  <div class="pb"><button class="pp" id="bPause" aria-label="إيقاف مؤقت" disabled></button><div class="bar"><i id="prog"></i></div></div>
   <div class="strip" id="queue"></div>
   <div class="strip" id="bals"></div>
 </section>
@@ -102,6 +107,7 @@ button{cursor:pointer}
 .rec.lead .d{box-shadow:0 0 0 2px var(--pink),0 0 18px var(--pink)}
 .rec.now .d{transform:scale(1.08);box-shadow:0 0 0 2px var(--gold),0 0 22px var(--gold);animation:spin 2.4s linear infinite}
 .rec.pop .d{animation:pop .5s}
+.paused .rec.now .d{animation-play-state:paused}
 @keyframes pop{40%{transform:scale(1.25)}}
 .rec:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:12px}
 .armed .rec .d{box-shadow:0 0 0 2px var(--pink),0 0 14px var(--pink)}
@@ -260,10 +266,17 @@ function strips(){
 const audio=new Audio();let cur=null,queue=[],fake=null,url=null,voteT=null;
 function markNow(){document.querySelectorAll('.rec').forEach(b=>b.classList.toggle('now',!!cur&&cur.i===+b.dataset.i))}
 let seg=null;
-function stop(){seg=null;audio.pause();clearInterval(fake);fake=null;if(url){URL.revokeObjectURL(url);url=null}}
+// إيقاف مؤقت بالتدريج: الصوت بينزل خلال ثانية ونص وبعدين بيوقف، والرجعة كمان بالتدريج
+const IC_PAUSE='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const IC_PLAY='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+let paused=false,master=1,lastTs=0;
+function pauseUI(){const b=$('bPause');b.disabled=!cur;b.innerHTML=paused?IC_PLAY:IC_PAUSE;b.classList.toggle('on',paused);document.body.classList.toggle('paused',paused);b.setAttribute('aria-label',paused?'كمّل':'إيقاف مؤقت');
+  if(cur)$('big').classList.toggle('spin',!paused)}
+function setPause(p){if(!cur)return;paused=p;if(!p&&!fake&&audio.src&&audio.paused)audio.play().catch(()=>{});pauseUI()}
+function stop(){seg=null;paused=false;master=1;audio.pause();clearInterval(fake);fake=null;if(url){URL.revokeObjectURL(url);url=null}}
 function setBg(r){const b=$('bgimg');if(r&&r.photo){b.style.backgroundImage=cssUrl(r.photo);b.classList.add('on')}else b.classList.remove('on')}
 async function start(item){
-  stop();clearTimeout(voteT);voteT=null;cur=item;
+  stop();clearTimeout(voteT);voteT=null;cur=item;pauseUI();
   const isSt=item.i<0,r=isSt?null:cfg.recs[item.i];
   $('npArtist').textContent=isSt?'أسطوانة البث':r.artist;
   $('npTag').textContent=isSt?'لحين وصول طلب أو أصوات':item.vip?'VIP · تشغيل فوري':item.vote?'ربحت بالتصويت':'يعزف الآن';
@@ -285,9 +298,9 @@ async function start(item){
     try{audio.currentTime=seg.a}catch(e){}
     try{await audio.play()}catch(e){toast('اكبس على الشاشة مرة لتشغيل الصوت')}}
   else if(isSt)idle();
-  else{let t=0;fake=setInterval(()=>{t+=.1;$('prog').style.width=(t/8*100)+'%';if(t>=8)next()},100);toast('ما في مقطع محمّل لهالأسطوانة، تشغيل تجريبي 8 ثواني')}
+  else{let t=0;fake=setInterval(()=>{if(paused)return;t+=.1;$('prog').style.width=(t/8*100)+'%';if(t>=8)next()},100);toast('ما في مقطع محمّل لهالأسطوانة، تشغيل تجريبي 8 ثواني')}
 }
-function idle(){cur=null;stop();setBg(null);$('big').classList.remove('spin');$('npTag').textContent='بانتظار أول طلب';$('npArtist').textContent='أغاني';$('npWho').textContent='التعليق برقم = صوت للأغنية الجاية';const l=$('bigLab');l.textContent='♪';l.style.backgroundImage='';l.style.backgroundColor='';$('prog').style.width='0';markNow();strips()}
+function idle(){cur=null;stop();pauseUI();setBg(null);$('big').classList.remove('spin');$('npTag').textContent='بانتظار أول طلب';$('npArtist').textContent='أغاني';$('npWho').textContent='التعليق برقم = صوت للأغنية الجاية';const l=$('bigLab');l.textContent='♪';l.style.backgroundImage='';l.style.backgroundColor='';$('prog').style.width='0';markNow();strips()}
 function next(){
   if(queue.length)return start(queue.shift());
   const L=leader(cur?cur.i:-1);
@@ -297,12 +310,15 @@ function next(){
 }
 audio.onended=()=>{if(seg&&seg.done)return;if(seg)seg.done=true;next()};
 audio.onerror=()=>{if(cur&&url)next()};
-(function tick(){
+(function tick(ts){
+  const dt=Math.min(.1,((ts||0)-lastTs)/1000)||0;lastTs=ts||0;
+  master=Math.max(0,Math.min(1,master+(paused?-dt:dt)/1.5));
+  if(paused&&master<=0&&!audio.paused)audio.pause();
   if(cur&&!fake&&seg&&!seg.done){const t=audio.currentTime,len=seg.b-seg.a;
     if(isFinite(len)){$('prog').style.width=Math.min(100,(t-seg.a)/len*100)+'%';
-      try{audio.volume=Math.max(0,Math.min(1,(t-seg.a)/3,(seg.b-t)/3))}catch(e){}
+      try{audio.volume=Math.max(0,Math.min(1,(t-seg.a)/3,(seg.b-t)/3))*master}catch(e){}
       if(t>=seg.b-.05){seg.done=true;next()}}
-    else{try{audio.volume=1}catch(e){}}}
+    else{try{audio.volume=master}catch(e){}}}
   requestAnimationFrame(tick)})();
 
 function request(i,user,vip,av=''){
@@ -406,6 +422,7 @@ $('bTest').onclick=()=>test(!testMode);
 $('bVip').onclick=()=>{arm('vip');if(armed)toast('اختار أي أسطوانة لتشتغل فوراً')};
 $('bVote').onclick=()=>{arm('vote');if(armed)toast('كل كبسة على أسطوانة = صوت من مشاهد جديد')};
 $('bSkip').onclick=()=>next();
+$('bPause').onclick=()=>setPause(!paused);
 $('bSet').onclick=()=>{rows();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
@@ -442,7 +459,7 @@ $('ov').addEventListener('click',e=>{
   const list=k==='st'?cfg.station:cfg.recs[k].clips;list.forEach(del);list.length=0;save();rows();
 });
 
-shelf();strips();save();
+shelf();strips();save();pauseUI();
 window.__jbx={handle};
 window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
 if(cfg.ws||(cfg.ttUser&&cfg.ttKey)){rows();connect()}

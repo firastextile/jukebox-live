@@ -107,7 +107,8 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
-            web.loadUrl(APP_URL);
+            // رقم جديد كل مرة لحتى ينفتح دايماً آخر تعديل وما يطلع نسخة قديمة محفوظة
+            web.loadUrl(APP_URL + "?v=" + System.currentTimeMillis());
         }
     }
 
