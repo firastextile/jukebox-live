@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+
+android {
+    namespace 'com.firas.sammiani'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.firas.sammiani'
+        minSdk 26
+        targetSdk 35
+        versionCode buildNumber
+        versionName "1.${buildNumber}"
+    }
+
+    signingConfigs {
+        shared {
+            storeFile file('sammiani.keystore')
+            storeType 'pkcs12'
+            storePassword 'sammiani123'
+            keyAlias 'sammiani'
+            keyPassword 'sammiani123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

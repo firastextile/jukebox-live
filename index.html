@@ -412,6 +412,7 @@ $('ov').addEventListener('click',e=>{
 
 shelf();strips();save();
 window.__jbx={handle};
+window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
 if(cfg.ws||(cfg.ttUser&&cfg.ttKey)){rows();connect()}
 }
 </script>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- علامة موسيقى مزدوجة ♫ ذهبية بالمنطقة الآمنة للأيقونة -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- العارضة -->
+    <path android:fillColor="#F2B84B" android:pathData="M43,34 L71,27 L71,35 L43,42 Z" />
+    <!-- الساقين -->
+    <path android:fillColor="#F2B84B" android:pathData="M43,34 h5 v38 h-5 z" />
+    <path android:fillColor="#F2B84B" android:pathData="M66,28.5 h5 v37 h-5 z" />
+    <!-- رأس النوتة الأولى -->
+    <path android:fillColor="#F2B84B"
+        android:pathData="M37.5,64 C43.5,63 49,65.5 48.5,70 C48,74.5 42,78.5 36,79.5 C30,80.5 26,77.5 27,73.5 C28,69 32,65 37.5,64 Z" />
+    <!-- رأس النوتة الثانية -->
+    <path android:fillColor="#F2B84B"
+        android:pathData="M60.5,57.5 C66.5,56.5 72,59 71.5,63.5 C71,68 65,72 59,73 C53,74 49,71 50,67 C51,62.5 55,58.5 60.5,57.5 Z" />
+</vector>

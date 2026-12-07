@@ -1,0 +1,50 @@
+name: بناء تطبيق سمعني
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: بناء الـAPK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: تسمية الملف
+        run: cp android/app/build/outputs/apk/release/app-release.apk sammiani.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sammiani-apk
+          path: sammiani.apk
+
+      - name: نشر رابط التنزيل
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: سمعني
+          body: 'آخر نسخة من تطبيق سمعني. نزّل ملف sammiani.apk وثبّته على الموبايل.'
+          files: sammiani.apk
+          make_latest: true
