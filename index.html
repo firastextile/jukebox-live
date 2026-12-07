@@ -203,6 +203,10 @@ button{cursor:pointer}
 .songs li{display:flex;align-items:center;gap:8px;background:#12050a;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 10px;color:var(--ink);font-size:14px}
 .songs li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .songs .x{flex:none;width:40px;height:40px;border:0;background:none;color:var(--pink);font-size:16px}
+.addb{width:100%;min-height:56px;margin:4px 0 6px;border-radius:16px;border:2px dashed var(--a);background:#ffffff0d;color:#fff;font-size:17px;font-weight:600}
+.addb small{opacity:.6;font-size:14px}
+.clr.del{border-color:#e5484d88;color:#ff8a8a}
+.clr.del.sure{background:#e5484d;color:#fff;border-color:#e5484d}
 .rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .rtabs button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0004;font-size:14px}
 .rtabs button.on{background:var(--a);color:#111;border-color:var(--a)}
@@ -214,7 +218,7 @@ button{cursor:pointer}
     <h2>الإعدادات</h2>
     <p>اكبس على الدائرة لتحمّل صورة الفنان. السعر هو عدد العملات يلي لازم توصل من المشاهد لتشتغل أغنيته، وبأي هدية.</p>
     <datalist id="prices"><option value="10"><option value="20"><option value="30"><option value="50"></datalist>
-    <div class="fld" style="margin-bottom:10px"><div><label for="cntIn">عدد الأغاني (10–50)</label><input id="cntIn" type="number" min="10" max="50" step="1" inputmode="numeric"></div><div><label for="rotIn">تقليب الصفحات كل (ثانية)</label><input id="rotIn" type="number" min="3" max="120" inputmode="numeric"></div></div>
+    <div class="fld" style="margin-bottom:10px;grid-template-columns:minmax(0,1fr)"><div><label for="rotIn">تقليب الصفحات كل (ثانية)</label><input id="rotIn" type="number" min="3" max="120" inputmode="numeric"></div></div>
     <div class="rtabs" id="rtabs"></div>
     <div id="rows"></div>
     <h3>أسطوانة البث</h3>
@@ -281,7 +285,7 @@ try{cfg=JSON.parse(localStorage.getItem('jbx')||'null')}catch(e){}
 if(!cfg)cfg={recs:DEFA.map(artist=>({artist,clips:[]})),station:[],vip:500,vipName:'',ws:''};
 cfg.recs.forEach((r,i)=>{if(!(r.price>0))r.price=DEFP[i];r.clips=r.clips||[]});
 while(cfg.recs.length<50)cfg.recs.push({artist:'أغنية '+(cfg.recs.length+1),price:30,clips:[]});
-cfg.count=Math.min(50,Math.max(10,+cfg.count||10));cfg.rot=Math.max(3,+cfg.rot||10);cfg.vol=cfg.vol??1;
+cfg.count=Math.min(50,Math.max(1,+cfg.count||10));cfg.rot=Math.max(3,+cfg.rot||10);cfg.vol=cfg.vol??1;
 const NS=()=>cfg.count;
 cfg.station=cfg.station||[];if(cfg.zt===11&&cfg.zb===35){cfg.zt=10;cfg.zb=33}cfg.vip=cfg.vip||500;
 // الصور ما بتنحفظ هون: بتنحفظ مع المقاطع بـIndexedDB لحتى يساع 50 صورة
@@ -337,7 +341,7 @@ function shelf(){
   const pages=Math.ceil(NS()/10);if(pg>=pages)pg=0;const from=pg*10;
   $('shelf').innerHTML=cfg.recs.slice(from,Math.min(NS(),from+10)).map((r,j)=>{const i=from+j;const t=themeOf(i),pct=Math.min(100,Math.round(pool[i]/r.price*100));
     return `<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" aria-label="${i+1} ${esc(r.artist)}"><span class="ph" style="--x:${t[0]};--y:${t[1]}${r.photo?';background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':`<span class="ini">${esc((r.artist||'♪').trim()[0])}</span>`}<span class="no">${i+1}</span><span class="v">${c[i]}</span>${pool[i]>0?`<span class="pg"><i style="width:${pct}%"></i></span>`:''}</span><span class="nm">${esc(r.artist)}</span><span class="g">${pool[i]>0?`<b>${pool[i]}</b>/`:''}${esc(r.price)} 🪙</span></button>`}).join('');
-  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<i class="${p===pg?'on':''}"></i>`).join('')+`<span>${from+1}–${Math.min(NS(),from+10)}</span>`:'';
+  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<i class="${p===pg?'on':''}"></i>`).join('')+`<span>${from+1===Math.min(NS(),from+10)?from+1:(from+1)+'–'+Math.min(NS(),from+10)}</span>`:'';
   $('vipCost').textContent='VIP '+cfg.vip+' 🪙';refit();
   markNow();
 }
@@ -531,11 +535,11 @@ $('vRange').addEventListener('input',e=>{cfg.vol=(+e.target.value)/100;if(cfg.vo
 $('vRange').addEventListener('change',()=>save());
 $('vMute').onclick=()=>{if(cfg.vol>0){lastVol=cfg.vol;cfg.vol=0}else cfg.vol=lastVol||1;save();volUI();volHide()};
 $('bPause').onclick=()=>setPause(!paused);
-function fillFields(){$('cntIn').value=cfg.count;$('rotIn').value=cfg.rot;$('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??10;$('zbIn').value=cfg.zb??33;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';}
+function fillFields(){$('rotIn').value=cfg.rot;$('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??10;$('zbIn').value=cfg.zb??33;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';}
 $('bSet').onclick=()=>{fillFields();rows();$('ov').classList.add('on')};
-$('bClose').onclick=()=>{cfg.count=Math.min(50,Math.max(10,Math.round(+$('cntIn').value||10)));cfg.rot=Math.min(120,Math.max(3,+$('rotIn').value||10));showPage(0,false);cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.zt=Math.min(40,Math.max(0,+$('ztIn').value||0));cfg.zb=Math.min(60,Math.max(0,+$('zbIn').value||0));zones();cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
+$('bClose').onclick=()=>{cfg.rot=Math.min(120,Math.max(3,+$('rotIn').value||10));showPage(0,false);cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.zt=Math.min(40,Math.max(0,+$('ztIn').value||0));cfg.zb=Math.min(60,Math.max(0,+$('zbIn').value||0));zones();cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
-$('cntIn').addEventListener('change',()=>{cfg.count=Math.min(50,Math.max(10,Math.round(+$('cntIn').value||10)));$('cntIn').value=cfg.count;save();rows();showPage(0,false);shelf()});
+
 $('bReset').onclick=()=>{st={bal:{},names:{},pend:{},votes:{},vt:{},av:{},t:Date.now()};saveSt();shelf();strips();toast('تصفّرت الأرصدة والأصوات')};
 
 // الإعدادات
@@ -543,12 +547,13 @@ function fileHtml(list,key){const nm=cfg.names||{};return `<label class="up">ز�
 let sp=0;
 function rows(){
   const sps=Math.ceil(NS()/10);if(sp>=sps)sp=0;
-  $('rtabs').innerHTML=sps>1?Array.from({length:sps},(_,p)=>`<button class="${p===sp?'on':''}" data-sp="${p}">${p*10+1}–${Math.min(NS(),p*10+10)}</button>`).join(''):'';
+  $('rtabs').innerHTML=sps>1?Array.from({length:sps},(_,p)=>`<button class="${p===sp?'on':''}" data-sp="${p}">${p*10+1===Math.min(NS(),p*10+10)?p*10+1:(p*10+1)+'–'+Math.min(NS(),p*10+10)}</button>`).join(''):'';
   $('rows').innerHTML=cfg.recs.slice(sp*10,Math.min(NS(),sp*10+10)).map((r,j)=>{const i=sp*10+j;return `<div class="row">
   <label class="ph-up${r.photo?' has':''}" style="${r.photo?'background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':i+1}<input type="file" accept="image/*" data-ph="${i}"><small>${r.photo?'غيّر':'صورة'}</small></label>
   <div><label>الفنان ${i+1}</label><input type="text" data-i="${i}" data-f="artist" value="${esc(r.artist)}"></div>
   <div><label>السعر 🪙</label><input type="number" list="prices" min="1" inputmode="numeric" data-i="${i}" data-f="price" value="${esc(r.price)}"></div>
-  <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}</div></div>`}).join('');
+  <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}<button class="clr del" data-delrec="${i}">احذف الفنان</button></div></div>`}).join('')
+    +(sp===sps-1&&NS()<50?`<button class="addb" id="addSong">+ إضافة فنان <small>(${NS()+1})</small></button>`:'');
   $('stFiles').innerHTML=fileHtml(cfg.station,'st');
 }
 function thumb(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);
@@ -566,6 +571,18 @@ $('ov').addEventListener('change',async e=>{
 });
 $('ov').addEventListener('click',e=>{
   const tb=e.target.dataset.sp;if(tb!=null){sp=+tb;rows();return}
+  if(e.target.closest('#addSong')){const i=NS();if(i>=50)return;
+    cfg.recs[i]={artist:'',price:cfg.recs[i-1]?.price||30,clips:[]};cfg.count=i+1;save();sp=Math.floor(i/10);rows();shelf();
+    const inp=document.querySelector(`input[data-i="${i}"][data-f="artist"]`);if(inp){inp.placeholder='اسم الفنان أو الأغنية';inp.scrollIntoView({block:'center'});inp.focus()}return}
+  const dr=e.target.dataset.delrec;if(dr!=null){const b=e.target;
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='متأكد؟ اكبس مرة تانية';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='احذف الفنان'}},3000);return}
+    if(NS()<=1)return toast('لازم يضل فنان واحد على الأقل');
+    const i=+dr,r=cfg.recs[i];r.clips.forEach(del);if(r.pid)del(r.pid);if(r.photo)URL.revokeObjectURL(r.photo);
+    cfg.recs.splice(i,1);cfg.recs.push({artist:'أغنية '+(cfg.recs.length+1),price:30,clips:[]});cfg.count--;
+    // الأرقام بعد المحذوف بتنزل رقم، فمنزبّط الأصوات والطلبات
+    for(const o of [st.votes,st.pend])for(const id in o){if(o[id]===i)delete o[id];else if(o[id]>i)o[id]--}
+    queue=queue.filter(q=>q.i!==i).map(q=>q.i>i?{...q,i:q.i-1}:q);if(cur&&cur.i>i)cur.i--;else if(cur&&cur.i===i)next();
+    saveSt();save();rows();shelf();strips();toast('انحذف الفنان');return}
   const rp=e.target.dataset.rmph;if(rp!=null){const rr=cfg.recs[rp];if(rr.pid)del(rr.pid);if(rr.photo)URL.revokeObjectURL(rr.photo);delete rr.pid;delete rr.photo;delete rr.theme;save();rows();shelf();return}
   const rm=e.target.dataset.rm;if(rm){const[key,id]=rm.split('|');const list=key==='st'?cfg.station:cfg.recs[key].clips;const n=list.indexOf(id);if(n>=0){list.splice(n,1);del(id);if(cfg.names)delete cfg.names[id]}save();rows();return}
   const k=e.target.dataset.clr;if(k==null)return;
