@@ -208,6 +208,8 @@ button{cursor:pointer}
 .songs li{display:flex;align-items:center;gap:8px;background:#12050a;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 10px;color:var(--ink);font-size:14px}
 .songs li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .songs .x{flex:none;width:40px;height:40px;border:0;background:none;color:var(--pink);font-size:16px}
+.nmrow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.row .nmrow input.numin{width:58px;min-height:32px;padding:2px 6px;text-align:center;font-size:15px;font-weight:600;border-color:var(--a)}
 .addb{width:100%;min-height:56px;margin:4px 0 6px;border-radius:16px;border:2px dashed var(--a);background:#ffffff0d;color:#fff;font-size:17px;font-weight:600}
 .addb small{opacity:.6;font-size:14px}
 .clr.del{border-color:#e5484d88;color:#ff8a8a}
@@ -224,6 +226,7 @@ button{cursor:pointer}
     <p>اكبس على الدائرة لتحمّل صورة الفنان. السعر هو عدد العملات يلي لازم توصل من المشاهد لتشتغل أغنيته، وبأي هدية.</p>
     <datalist id="prices"><option value="10"><option value="20"><option value="30"><option value="50"></datalist>
     <div class="fld" style="margin-bottom:10px;grid-template-columns:minmax(0,1fr)"><div><label for="rotIn">تقليب الصفحات كل (ثانية)</label><input id="rotIn" type="number" min="3" max="120" inputmode="numeric"></div></div>
+    <div id="addWrap"></div>
     <div class="rtabs" id="rtabs"></div>
     <div id="rows"></div>
     <h3>أسطوانة البث</h3>
@@ -563,19 +566,30 @@ function fileHtml(list,key){const nm=cfg.names||{};return `<label class="up">ز�
 let sp=0;
 function rows(){
   const sps=Math.ceil(NS()/10);if(sp>=sps)sp=0;
-  $('rtabs').innerHTML=sps>1?Array.from({length:sps},(_,p)=>`<button class="${p===sp?'on':''}" data-sp="${p}">${p*10+1===Math.min(NS(),p*10+10)?p*10+1:(p*10+1)+'–'+Math.min(NS(),p*10+10)}</button>`).join(''):'';
+  $('rtabs').innerHTML=sps>1?Array.from({length:sps},(_,p)=>`<button dir="ltr" class="${p===sp?'on':''}" data-sp="${p}">${p*10+1===Math.min(NS(),p*10+10)?p*10+1:(p*10+1)+'–'+Math.min(NS(),p*10+10)}</button>`).join(''):'';
   $('rows').innerHTML=cfg.recs.slice(sp*10,Math.min(NS(),sp*10+10)).map((r,j)=>{const i=sp*10+j;return `<div class="row">
   <label class="ph-up${r.photo?' has':''}" style="${r.photo?'background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':i+1}<input type="file" accept="image/*" data-ph="${i}"><small>${r.photo?'غيّر':'صورة'}</small></label>
-  <div><label>الفنان ${i+1}</label><input type="text" data-i="${i}" data-f="artist" value="${esc(r.artist)}"></div>
+  <div><div class="nmrow"><label for="mv${i}">الفنان رقم</label><input class="numin" id="mv${i}" type="number" min="1" max="${NS()}" inputmode="numeric" data-mv="${i}" value="${i+1}"></div><input type="text" data-i="${i}" data-f="artist" value="${esc(r.artist)}" placeholder="اسم الفنان أو الأغنية"></div>
   <div><label>السعر 🪙</label><input type="number" list="prices" min="1" inputmode="numeric" data-i="${i}" data-f="price" value="${esc(r.price)}"></div>
-  <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}<button class="clr del" data-delrec="${i}">احذف الفنان</button></div></div>`}).join('')
-    +(sp===sps-1&&NS()<50?`<button class="addb" id="addSong">+ إضافة فنان <small>(${NS()+1})</small></button>`:'');
+  <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}<button class="clr del" data-delrec="${i}">احذف الفنان</button></div></div>`}).join('');
+  $('addWrap').innerHTML=NS()<50?`<button class="addb" id="addSong">+ إضافة فنان جديد <small>(بيصير رقم 1)</small></button>`:'';
   $('stFiles').innerHTML=fileHtml(cfg.station,'st');
 }
 function thumb(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{const S=360,c=document.createElement('canvas');c.width=c.height=S;const s=Math.min(im.naturalWidth,im.naturalHeight);
     c.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,S,S);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+// نقل فنان لرقم تاني: الباقيين بيتزحزحوا، والأصوات والدور بيتزبّطوا
+function moveRec(from,to){const n=NS();to=Math.max(0,Math.min(n-1,to));if(from===to)return;
+  const old=cfg.recs.slice(0,n),arr=old.slice(),[r]=arr.splice(from,1);arr.splice(to,0,r);
+  const map=old.map(o=>arr.indexOf(o));cfg.recs.splice(0,n,...arr);
+  for(const o of [st.votes,st.pend])for(const id in o)if(o[id]<n)o[id]=map[o[id]];
+  queue=queue.map(q=>({...q,i:map[q.i]}));if(cur&&cur.i>=0)cur.i=map[cur.i];
+  saveSt();save();shelf();strips();markNow()}
+$('ov').addEventListener('change',e=>{const t=e.target;if(t.dataset.mv==null)return;
+  const from=+t.dataset.mv,to=Math.round(+t.value)-1;if(!(to>=0)){t.value=from+1;return}
+  moveRec(from,to);const nt=Math.max(0,Math.min(NS()-1,to));sp=Math.floor(nt/10);rows();
+  const row=document.querySelector(`input[data-mv="${nt}"]`);row&&row.closest('.row').scrollIntoView({block:'center'});toast('انتقل لرقم '+(nt+1))});
 $('ov').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){cfg.recs[t.dataset.i][t.dataset.f]=t.dataset.f==='price'?Math.max(1,+t.value||1):t.value;save();shelf()}});
 $('ov').addEventListener('change',async e=>{
   const t=e.target;if(t.type!=='file'||!t.files.length)return;
@@ -588,8 +602,8 @@ $('ov').addEventListener('change',async e=>{
 $('ov').addEventListener('click',e=>{
   const tb=e.target.dataset.sp;if(tb!=null){sp=+tb;rows();return}
   if(e.target.closest('#addSong')){const i=NS();if(i>=50)return;
-    cfg.recs[i]={artist:'',price:cfg.recs[i-1]?.price||30,clips:[]};cfg.count=i+1;save();sp=Math.floor(i/10);rows();shelf();
-    const inp=document.querySelector(`input[data-i="${i}"][data-f="artist"]`);if(inp){inp.placeholder='اسم الفنان أو الأغنية';inp.scrollIntoView({block:'center'});inp.focus()}return}
+    cfg.recs[i]={artist:'',price:cfg.recs[0]?.price||30,clips:[]};cfg.count=i+1;moveRec(i,0);sp=0;rows();
+    const inp=document.querySelector(`input[data-i="0"][data-f="artist"]`);if(inp){inp.scrollIntoView({block:'center'});inp.focus()}toast('انضاف فنان جديد برقم 1');return}
   const dr=e.target.dataset.delrec;if(dr!=null){const b=e.target;
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='متأكد؟ اكبس مرة تانية';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='احذف الفنان'}},3000);return}
     if(NS()<=1)return toast('لازم يضل فنان واحد على الأقل');
