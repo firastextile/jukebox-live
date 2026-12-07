@@ -111,6 +111,7 @@ button{cursor:pointer}
 .rec .no{position:absolute;top:5px;right:5px;min-width:21px;height:21px;padding:0 4px;border-radius:7px;background:#000b;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .rec .v{position:absolute;bottom:7px;left:5px;padding:0 6px;height:19px;border-radius:7px;background:var(--a);color:#111;font-size:12px;font-weight:700;display:none;place-items:center}
 .rec.has .v{display:grid}
+.rec.ghost{visibility:hidden;pointer-events:none}
 .rec .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0007}
 .rec .pg i{display:block;height:100%;background:var(--a)}
 .rec .nm{font-size:13px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
@@ -352,7 +353,9 @@ function shelf(){
   const {c,pool}=tally(),L=leader();
   const pages=Math.ceil(NS()/10);if(pg>=pages)pg=0;const from=pg*10;
   $('shelf').innerHTML=cfg.recs.slice(from,Math.min(NS(),from+10)).map((r,j)=>{const i=from+j;const t=themeOf(i),pct=Math.min(100,Math.round(pool[i]/r.price*100));
-    return `<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" aria-label="${i+1} ${esc(r.artist)}"><span class="ph" style="--x:${t[0]};--y:${t[1]}${r.photo?';background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':`<span class="ini">${esc((r.artist||'♪').trim()[0])}</span>`}<span class="no">${i+1}</span><span class="v">${c[i]}</span>${pool[i]>0?`<span class="pg"><i style="width:${pct}%"></i></span>`:''}</span><span class="nm">${esc(r.artist)}</span><span class="g">${pool[i]>0?`<b>${pool[i]}</b>/`:''}${esc(r.price)} 🪙</span></button>`}).join('');
+    return `<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" aria-label="${i+1} ${esc(r.artist)}"><span class="ph" style="--x:${t[0]};--y:${t[1]}${r.photo?';background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':`<span class="ini">${esc((r.artist||'♪').trim()[0])}</span>`}<span class="no">${i+1}</span><span class="v">${c[i]}</span>${pool[i]>0?`<span class="pg"><i style="width:${pct}%"></i></span>`:''}</span><span class="nm">${esc(r.artist)}</span><span class="g">${pool[i]>0?`<b>${pool[i]}</b>/`:''}${esc(r.price)} 🪙</span></button>`}).join('')
+    // الصفحة الناقصة بتحجز مكان العشرة، لحتى ما تتغيّر القياسات
+    +'<span class="rec ghost" aria-hidden="true"><span class="ph"></span><span class="nm">&nbsp;</span><span class="g">&nbsp;</span></span>'.repeat(Math.max(0,10-(Math.min(NS(),from+10)-from)));
   $('pager').innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<b class="${p===pg?'on':''}" data-pg="${p}" role="button" aria-label="صفحة ${p+1}"><i></i></b>`).join('')+`<span dir="ltr">${from+1===Math.min(NS(),from+10)?from+1:(from+1)+'–'+Math.min(NS(),from+10)}</span>`:'';
   $('vipCost').textContent='VIP '+cfg.vip+' 🪙';refit();
   markNow();
