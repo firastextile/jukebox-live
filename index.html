@@ -26,7 +26,7 @@ button{cursor:pointer}
 <div class="app" id="app">
 
 <style>
-.app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--zt,11%) minmax(0,1fr) var(--zb,35%)}
+.app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--zt,10%) minmax(0,1fr) var(--zb,33%)}
 .bgx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:var(--c);transition:background .8s}
 .bgx .bgimg{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(38px) saturate(1.2);opacity:0;transform:scale(1.15);transition:opacity 1s}
 .bgx .bgimg.on{opacity:.55}
@@ -36,7 +36,7 @@ button{cursor:pointer}
 .bgx .dim{position:absolute;inset:0;background:linear-gradient(180deg,#0003 0%,#0006 50%,#000a 100%)}
 .band,.zbot{position:relative;z-index:1}
 .band{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
-.fit{width:390px;flex:none;transform-origin:top center;padding:2px 10px;display:flex;flex-direction:column;gap:7px}
+.fit{width:390px;flex:none;transform-origin:top center;padding:2px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
 .zbot{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom))}
 </style>
 <div class="bgx" aria-hidden="true"><div class="bgimg" id="bgimg"></div><div class="imp"></div><svg class="wave" viewBox="0 0 360 110" preserveAspectRatio="none"><g fill="#fff" id="wave"></g></svg><div class="grain"></div><div class="dim"></div></div>
@@ -46,7 +46,7 @@ button{cursor:pointer}
 
 <style>
 .glass{position:relative;background:#ffffff14;border:1px solid #ffffff26;border-radius:24px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.np{display:flex;gap:12px;align-items:center;padding:12px}
+.np{display:flex;flex-direction:row-reverse;gap:12px;align-items:center;padding:12px}
 .art{position:relative;width:104px;height:104px;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px #0008;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
 .art.pop{transform:scale(1.06)}
 .lab{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,var(--a),var(--b)) center/cover no-repeat;font-weight:700;font-size:34px;color:#ffffffd0;transition:background .8s}
@@ -106,7 +106,7 @@ button{cursor:pointer}
 <style>
 .shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px;padding:10px}
 .rec{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:center;color:inherit;font:inherit}
-.rec .ph{position:relative;display:block;aspect-ratio:1;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,var(--x),var(--y)) center/cover no-repeat;box-shadow:0 6px 14px #0007;transition:transform .25s,box-shadow .25s}
+.rec .ph{position:relative;display:block;aspect-ratio:var(--ar,1);height:var(--th,auto);border-radius:16px;overflow:hidden;background:linear-gradient(150deg,var(--x),var(--y)) center/cover no-repeat;box-shadow:0 6px 14px #0007;transition:transform .25s,box-shadow .25s}
 .rec .ini{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:20px;color:#ffffffc0}
 .rec .no{position:absolute;top:5px;right:5px;min-width:21px;height:21px;padding:0 4px;border-radius:7px;background:#000b;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .rec .v{position:absolute;bottom:7px;left:5px;padding:0 6px;height:19px;border-radius:7px;background:var(--a);color:#111;font-size:12px;font-weight:700;display:none;place-items:center}
@@ -251,7 +251,7 @@ let cfg;
 try{cfg=JSON.parse(localStorage.getItem('jbx')||'null')}catch(e){}
 if(!cfg)cfg={recs:DEFA.map(artist=>({artist,clips:[]})),station:[],vip:500,vipName:'',ws:''};
 cfg.recs.forEach((r,i)=>{if(!(r.price>0))r.price=DEFP[i];r.clips=r.clips||[]});
-cfg.station=cfg.station||[];cfg.vip=cfg.vip||500;
+cfg.station=cfg.station||[];if(cfg.zt===11&&cfg.zb===35){cfg.zt=10;cfg.zb=33}cfg.vip=cfg.vip||500;
 const save=()=>{try{localStorage.setItem('jbx',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 
 // الأرصدة والأصوات: محفوظة لآخر البث (بتنمسح لحالها بعد 6 ساعات بدون نشاط)
@@ -298,7 +298,7 @@ function shelf(){
   const {c,pool}=tally(),L=leader();
   $('shelf').innerHTML=cfg.recs.map((r,i)=>{const t=themeOf(i),pct=Math.min(100,Math.round(pool[i]/r.price*100));
     return `<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" aria-label="${i+1} ${esc(r.artist)}"><span class="ph" style="--x:${t[0]};--y:${t[1]}${r.photo?';background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':`<span class="ini">${esc((r.artist||'♪').trim()[0])}</span>`}<span class="no">${i+1}</span><span class="v">${c[i]}</span>${pool[i]>0?`<span class="pg"><i style="width:${pct}%"></i></span>`:''}</span><span class="nm">${esc(r.artist)}</span><span class="g">${pool[i]>0?`<b>${pool[i]}</b>/`:''}${esc(r.price)} 🪙</span></button>`}).join('');
-  $('vipCost').textContent='VIP '+cfg.vip+' 🪙';
+  $('vipCost').textContent='VIP '+cfg.vip+' 🪙';refit();
   markNow();
 }
 function strips(){
@@ -307,6 +307,7 @@ function strips(){
   if(L.i>=0)q+=`<span class="vt">🗳 ${esc(cfg.recs[L.i].artist)} · ${L.n} صوت${L.pool?' · '+L.pool+'🪙':''}</span>`;
   $('queue').innerHTML=q;
   const b=Object.entries(st.bal).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  refit();
   $('bals').innerHTML=b.length?'<span class="k">الرصيد:</span>'+b.map(([k,v])=>`<span>${esc(st.names[k]||k)} ${v}🪙${st.pend[k]!=null?' ← '+(st.pend[k]+1):''}</span>`).join(''):'';
 }
 
@@ -495,7 +496,7 @@ function rows(){
   <div><label>السعر 🪙</label><input type="number" list="prices" min="1" inputmode="numeric" data-i="${i}" data-f="price" value="${esc(r.price)}"></div>
   <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}</div></div>`).join('');
   $('stFiles').innerHTML=fileHtml(cfg.station,'st');
-  $('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??11;$('zbIn').value=cfg.zb??35;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';
+  $('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??10;$('zbIn').value=cfg.zb??33;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';
 }
 function thumb(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{const S=360,c=document.createElement('canvas');c.width=c.height=S;const s=Math.min(im.naturalWidth,im.naturalHeight);
@@ -517,11 +518,18 @@ $('ov').addEventListener('click',e=>{
   const list=k==='st'?cfg.station:cfg.recs[k].clips;list.forEach(del);list.length=0;save();rows();
 });
 
-function zones(){const a=$('app');a.style.setProperty('--zt',(cfg.zt??11)+'%');a.style.setProperty('--zb',(cfg.zb??35)+'%');fit()}
+function zones(){const a=$('app');a.style.setProperty('--zt',(cfg.zt??10)+'%');a.style.setProperty('--zb',(cfg.zb??33)+'%');fit()}
 // الشريط بيتصغّر لحاله ليساع كل شي بين الخطين
-function fit(){const b=$('band'),f=$('fit');f.style.transform='none';
-  const sc=Math.min(b.clientWidth/390,b.clientHeight/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
-const fitRO=new ResizeObserver(()=>fit());fitRO.observe($('band'));fitRO.observe($('fit'));
+// الشريط بيتصغّر ليساع، وإذا ضلّ مساحة لتحت بتطول المربعات لحد خط التعليقات
+function fit(){const b=$('band'),f=$('fit');
+  f.style.transform='none';f.style.minHeight='';f.style.removeProperty('--th');f.style.removeProperty('--ar');
+  const W=b.clientWidth,H=b.clientHeight;if(!W||!H)return;
+  const sc=Math.min(W/390,H/f.scrollHeight,1.6),extra=H/sc-f.scrollHeight;
+  const ph=f.querySelector('.rec .ph');
+  if(extra>6&&ph){const tw=ph.offsetWidth;f.style.setProperty('--ar','auto');f.style.setProperty('--th',Math.min(tw*1.45,tw+extra/2)+'px')}
+  f.style.minHeight=(H/sc)+'px';f.style.transform=`scale(${sc})`}
+let fitQ=0;const refit=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fit)};
+new ResizeObserver(refit).observe($('band'));
 {let w='';for(let i=0;i<72;i++){const h=10+Math.abs(Math.sin(i*.55)*Math.cos(i*.21))*90;w+=`<rect x="${i*5}" y="${55-h/2}" width="2.4" height="${h}" rx="1.2"/>`}$('wave').innerHTML=w}
 zones();setTheme(DEF_THEME);
 shelf();strips();save();pauseUI();ensureThemes().then(()=>shelf());
