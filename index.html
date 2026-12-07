@@ -122,12 +122,20 @@ button{cursor:pointer}
 @keyframes pop{40%{transform:scale(1.15)}}
 .rec:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:14px}
 .armed .rec .ph{box-shadow:0 0 0 2px var(--a),0 0 14px var(--a)}
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;min-height:14px;margin-top:-2px;font-size:12px;color:#ffffffb0;font-variant-numeric:tabular-nums}
+.pager:empty{display:none}
+.pager i{width:7px;height:7px;border-radius:99px;background:#ffffff40;transition:width .3s,background .3s}
+.pager i.on{width:20px;background:var(--a)}
+.pager span{margin-inline-start:6px}
+.shelf.flip{animation:flip .45s ease}
+@keyframes flip{0%{opacity:0;transform:translateX(-24px)}100%{opacity:1;transform:none}}
 .vip{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:18px;background:#ffffff14;border:1px solid var(--a);transition:border-color .8s}
 .vip strong{flex:none;font-size:14px;font-weight:700;white-space:nowrap;padding:3px 9px;border-radius:10px;background:var(--a);color:#111;transition:background .8s}
 .vip p{margin:0;font-size:13px;line-height:1.3}
 .by{font-size:12px;color:#ffffff88;text-align:center;line-height:1.2;font-weight:300}
 </style>
 <section class="shelf glass" id="shelf" aria-label="الأغاني"></section>
+<div class="pager" id="pager"></div>
 <section class="vip"><strong id="vipCost">VIP 500 🪙</strong><p>تشغيل فوري. علّق الرقم وابعت السعر، بأي ترتيب</p></section>
 <div class="strip" id="bals"></div>
 <div class="by">تصميم فراس المحمود</div>
@@ -135,21 +143,27 @@ button{cursor:pointer}
 </div></main>
 
 <style>
-.tools{width:100%;max-width:520px;display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:6px;opacity:.85}
+.zcol{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px}
+.volr{display:flex;align-items:center;gap:8px;opacity:.85}
+.volr button{width:44px;height:36px;border-radius:12px;border:1px solid var(--line);background:#0005;font-size:22px;line-height:1;font-weight:600}
+.vbar{flex:1;height:6px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.vbar i{display:block;height:100%;width:100%;background:var(--a);border-radius:9px;transition:width .2s}
+#vTxt{min-width:42px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.tools{width:100%;display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:6px;opacity:.85}
 .tools button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:#2a0c19cc;font-weight:700;font-size:13px;padding:2px 4px;line-height:1.15}
 .tools button.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .gear{width:44px;border-radius:50%!important;color:var(--gold);display:grid;place-items:center;padding:0!important;border-color:var(--gold2)!important}
 .gear:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#000d;border:1px solid var(--gold2);padding:8px 14px;border-radius:14px;font-size:14px;transition:.3s;z-index:30;max-width:90vw;text-align:center;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#000d;border:1px solid var(--gold2);padding:8px 14px;border-radius:14px;font-size:14px;transition:.3s;z-index:30;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 </style>
-<div class="zbot"><div class="tools">
+<div class="zbot"><div class="zcol"><div class="volr"><button id="vDn" aria-label="وطّي الصوت">−</button><div class="vbar"><i id="vLvl"></i></div><span id="vTxt">100%</span><button id="vUp" aria-label="علّي الصوت">+</button></div><div class="tools">
   <button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button id="bTest" class="on">تجربة</button>
   <button id="bVote">صوت</button>
   <button id="bVip">VIP</button>
   <button id="bSkip">تخطّي</button>
-</div></div>
+</div></div></div>
 
 <style>
 .ov{position:fixed;inset:0;background:#0b0307f2;z-index:20;display:none;overflow-y:auto;padding:16px}
@@ -179,6 +193,9 @@ button{cursor:pointer}
 .songs li{display:flex;align-items:center;gap:8px;background:#12050a;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 10px;color:var(--ink);font-size:14px}
 .songs li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .songs .x{flex:none;width:40px;height:40px;border:0;background:none;color:var(--pink);font-size:16px}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rtabs button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0004;font-size:14px}
+.rtabs button.on{background:var(--a);color:#111;border-color:var(--a)}
 .stbox{border:1px solid var(--line);border-radius:16px;padding:10px;background:#1f0912;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 </style>
 <div class="ov" id="ov">
@@ -187,6 +204,8 @@ button{cursor:pointer}
     <h2>الإعدادات</h2>
     <p>اكبس على الدائرة لتحمّل صورة الفنان. السعر هو عدد العملات يلي لازم توصل من المشاهد لتشتغل أغنيته، وبأي هدية.</p>
     <datalist id="prices"><option value="10"><option value="20"><option value="30"><option value="50"></datalist>
+    <div class="fld" style="margin-bottom:10px"><div><label for="cntIn">عدد الأغاني (10–50)</label><input id="cntIn" type="number" min="10" max="50" step="1" inputmode="numeric"></div><div><label for="rotIn">تقليب الصفحات كل (ثانية)</label><input id="rotIn" type="number" min="3" max="120" inputmode="numeric"></div></div>
+    <div class="rtabs" id="rtabs"></div>
     <div id="rows"></div>
     <h3>أسطوانة البث</h3>
     <p>بتشتغل لما يخلص الدور وما في أصوات.</p>
@@ -231,7 +250,7 @@ const COLORS=['#f2b84b','#ff7aa8','#7fd4c1','#f59a5c','#c9a3ff','#ffd86b','#8fc7
 // ألوان جاهزة للأغاني يلي ما إلها صورة: [لمعة، عمق، خلفية]
 const PAL=[['#e8b04a','#7a3b1d','#1d120c'],['#e7c2b0','#8a4a44','#1a1112'],['#5fb3a6','#1f4e5a','#0c1a1d'],['#e39a62','#6a2f1f','#1d0f0b'],['#b08ad9','#40306b','#120f1e'],['#d8c27c','#4a4a2a','#14140c'],['#8fb7e8','#2a3f6b','#0c1220'],['#e48a95','#6b2a3a','#1d0c11'],['#a7c97a','#2e5a3a','#0e1a10'],['#e6b8c8','#6a4a6b','#181019']];
 const DEF_THEME=['#d9b98a','#4a3a5a','#120e14'];
-const themeOf=i=>(i>=0&&cfg.recs[i].theme)||(i>=0?PAL[i]:DEF_THEME);
+const themeOf=i=>(i>=0&&cfg.recs[i].theme)||(i>=0?PAL[i%10]:DEF_THEME);
 function setTheme(t){const r=document.documentElement.style;r.setProperty('--a',t[0]);r.setProperty('--b',t[1]);r.setProperty('--c',t[2])}
 // بنسحب ألوان الأغنية من صورة الفنان: لون لامع، ولون عميق، وخلفية غامقة من نفس اللون
 function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;
@@ -251,8 +270,12 @@ let cfg;
 try{cfg=JSON.parse(localStorage.getItem('jbx')||'null')}catch(e){}
 if(!cfg)cfg={recs:DEFA.map(artist=>({artist,clips:[]})),station:[],vip:500,vipName:'',ws:''};
 cfg.recs.forEach((r,i)=>{if(!(r.price>0))r.price=DEFP[i];r.clips=r.clips||[]});
+while(cfg.recs.length<50)cfg.recs.push({artist:'أغنية '+(cfg.recs.length+1),price:30,clips:[]});
+cfg.count=Math.min(50,Math.max(10,+cfg.count||10));cfg.rot=Math.max(3,+cfg.rot||10);cfg.vol=cfg.vol??1;
+const NS=()=>cfg.count;
 cfg.station=cfg.station||[];if(cfg.zt===11&&cfg.zb===35){cfg.zt=10;cfg.zb=33}cfg.vip=cfg.vip||500;
-const save=()=>{try{localStorage.setItem('jbx',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
+// الصور ما بتنحفظ هون: بتنحفظ مع المقاطع بـIndexedDB لحتى يساع 50 صورة
+const save=()=>{try{localStorage.setItem('jbx',JSON.stringify(cfg,(k,v)=>k==='photo'||k==='_t'?undefined:v))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 
 // الأرصدة والأصوات: محفوظة لآخر البث (بتنمسح لحالها بعد 6 ساعات بدون نشاط)
 let st={bal:{},names:{},pend:{},votes:{},vt:{},av:{},t:Date.now()};
@@ -268,9 +291,9 @@ const saveSt=()=>{st.t=Date.now();try{localStorage.setItem('jbxSt',JSON.stringif
 
 // المقاطع في IndexedDB
 const mem=new Map();let db=null;
-try{const r=indexedDB.open('jbx',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>{db=r.result};}catch(e){}
-const put=(k,b)=>new Promise(res=>{mem.set(k,b);if(!db)return res();try{const t=db.transaction('c','readwrite');t.objectStore('c').put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}});
-const get=k=>new Promise(res=>{if(mem.has(k))return res(mem.get(k));if(!db)return res(null);try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>{if(q.result)mem.set(k,q.result);res(q.result||null)};q.onerror=()=>res(null)}catch(e){res(null)}});
+const dbReady=new Promise(done=>{try{const r=indexedDB.open('jbx',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>{db=r.result;done()};r.onerror=()=>done()}catch(e){done()}});
+const put=(k,b)=>dbReady.then(()=>new Promise(res=>{mem.set(k,b);if(!db)return res();try{const t=db.transaction('c','readwrite');t.objectStore('c').put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}}));
+const get=k=>dbReady.then(()=>new Promise(res=>{if(mem.has(k))return res(mem.get(k));if(!db)return res(null);try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>{if(q.result)mem.set(k,q.result);res(q.result||null)};q.onerror=()=>res(null)}catch(e){res(null)}}));
 const del=k=>{mem.delete(k);try{db&&db.transaction('c','readwrite').objectStore('c').delete(k)}catch(e){}};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -280,24 +303,31 @@ const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(t
 
 // حساب الأصوات
 // كل أغنية: عدد الأصوات، مجموع أرصدة يلي صوّتولها، ووقت آخر صوت
-function tally(){const c=Array(10).fill(0),pool=Array(10).fill(0),last=Array(10).fill(0);
-  for(const id in st.votes){const k=st.votes[id];c[k]++;pool[k]+=st.bal[id]||0;last[k]=Math.max(last[k],st.vt[id]||0)}return {c,pool,last}}
+function tally(){const n=cfg.recs.length,c=Array(n).fill(0),pool=Array(n).fill(0),last=Array(n).fill(0);
+  for(const id in st.votes){const k=st.votes[id];if(k>=n)continue;c[k]++;pool[k]+=st.bal[id]||0;last[k]=Math.max(last[k],st.vt[id]||0)}return {c,pool,last}}
 // الرابحة: الأكتر أصوات، وإذا تعادلوا الأكبر رصيد، وإذا تعادلوا آخر وحدة انكتبت
 function leader(skip=-1){const {c,pool,last}=tally();let best=-1;
   const ok=i=>c[i]>0&&i!==skip&&!busy(i);
-  for(let i=0;i<10;i++){if(!ok(i))continue;
+  for(let i=0;i<NS();i++){if(!ok(i))continue;
     if(best<0||c[i]>c[best]||(c[i]===c[best]&&(pool[i]>pool[best]||(pool[i]===pool[best]&&last[i]>last[best]))))best=i}
   if(best<0)return {i:-1,n:0,pool:0,byBal:false};
-  let byBal=false;for(let i=0;i<10;i++)if(i!==best&&ok(i)&&c[i]===c[best]&&pool[i]<pool[best])byBal=true;
+  let byBal=false;for(let i=0;i<NS();i++)if(i!==best&&ok(i)&&c[i]===c[best]&&pool[i]<pool[best])byBal=true;
   return {i:best,n:c[best],pool:pool[best],byBal}}
 // الأغنية ما بتتكرر: إذا شغالة هلق أو موجودة بالدور
 const busy=i=>(!!cur&&cur.i===i)||queue.some(q=>q.i===i);
 
-// الرف
+// الرف: 10 أغاني بالصفحة، والصفحات بتقلب لحالها. إذا حدا علّق لأغنية بصفحة تانية، الرف بيروح لعندها وبيوقف شوي
+let pg=0,nextFlip=Date.now()+10000;
+function showPage(p,hold){const pages=Math.ceil(NS()/10);p=((p%pages)+pages)%pages;
+  if(p!==pg){pg=p;shelf();const e=$('shelf');e.classList.remove('flip');void e.offsetWidth;e.classList.add('flip')}
+  nextFlip=Date.now()+(hold?Math.max(10,cfg.rot):cfg.rot)*1000}
+setInterval(()=>{if(NS()>10&&Date.now()>=nextFlip)showPage(pg+1,false)},500);
 function shelf(){
   const {c,pool}=tally(),L=leader();
-  $('shelf').innerHTML=cfg.recs.map((r,i)=>{const t=themeOf(i),pct=Math.min(100,Math.round(pool[i]/r.price*100));
+  const pages=Math.ceil(NS()/10);if(pg>=pages)pg=0;const from=pg*10;
+  $('shelf').innerHTML=cfg.recs.slice(from,Math.min(NS(),from+10)).map((r,j)=>{const i=from+j;const t=themeOf(i),pct=Math.min(100,Math.round(pool[i]/r.price*100));
     return `<button class="rec${c[i]?' has':''}${L.i===i?' lead':''}" data-i="${i}" aria-label="${i+1} ${esc(r.artist)}"><span class="ph" style="--x:${t[0]};--y:${t[1]}${r.photo?';background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':`<span class="ini">${esc((r.artist||'♪').trim()[0])}</span>`}<span class="no">${i+1}</span><span class="v">${c[i]}</span>${pool[i]>0?`<span class="pg"><i style="width:${pct}%"></i></span>`:''}</span><span class="nm">${esc(r.artist)}</span><span class="g">${pool[i]>0?`<b>${pool[i]}</b>/`:''}${esc(r.price)} 🪙</span></button>`}).join('');
+  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<i class="${p===pg?'on':''}"></i>`).join('')+`<span>${from+1}–${Math.min(NS(),from+10)}</span>`:'';
   $('vipCost').textContent='VIP '+cfg.vip+' 🪙';refit();
   markNow();
 }
@@ -367,13 +397,13 @@ audio.onerror=()=>{if(cur&&url)next()};
   if(paused&&master<=0&&!audio.paused)audio.pause();
   if(cur&&!fake&&seg&&!seg.done){const t=audio.currentTime,len=seg.b-seg.a;
     if(isFinite(len)){$('prog').style.width=Math.min(100,(t-seg.a)/len*100)+'%';const el=Math.max(0,t-seg.a);$('tm').textContent=Math.floor(el/60)+':'+String(Math.floor(el%60)).padStart(2,'0');
-      try{audio.volume=Math.max(0,Math.min(1,(t-seg.a)/3,(seg.b-t)/3))*master}catch(e){}
+      try{audio.volume=Math.max(0,Math.min(1,(t-seg.a)/3,(seg.b-t)/3))*master*cfg.vol}catch(e){}
       if(t>=seg.b-.05){seg.done=true;next()}}
-    else{try{audio.volume=master}catch(e){}}}
+    else{try{audio.volume=master*cfg.vol}catch(e){}}}
   requestAnimationFrame(tick)})();
 
 function request(i,user,vip,av=''){
-  if(!(i>=0&&i<10))return;
+  if(!(i>=0&&i<NS()))return;
   if(vip){if(cur&&cur.i===i)return false;queue=queue.filter(q=>q.i!==i);vipShow(i,user,av);start({i,user,av,vip:true});return true}
   if(busy(i)){toast(`${cfg.recs[i].artist} ${cur&&cur.i===i?'شغالة هلق':'موجودة بالدور'}، اختار أغنية تانية`);return false}
   const it={i,user,av};
@@ -397,13 +427,13 @@ function voteKick(){
 const AR='٠١٢٣٤٥٦٧٨٩';
 function pickFrom(text){
   text=String(text||'').replace(/[٠-٩]/g,d=>AR.indexOf(d));
-  const m=text.match(/(?:^|\D)(10|[1-9])(?!\d)/);if(m)return +m[1]-1;
-  const k=cfg.recs.findIndex(r=>r.artist&&text.includes(r.artist));return k>=0?k:null;
+  const m=text.match(/(?:^|\D)([1-9]\d?)(?!\d)/);if(m&&+m[1]<=NS())return +m[1]-1;
+  const k=cfg.recs.slice(0,NS()).findIndex(r=>r.artist&&text.includes(r.artist));return k>=0?k:null;
 }
 // الأرصدة بتنجمع: إذا مجموع أرصدة يلي اختاروا نفس الأغنية وصل سعرها، بتنزل عالدور
 function checkPools(){
   const {pool}=tally();
-  for(let k=0;k<10;k++){const price=cfg.recs[k].price;if(pool[k]<price||busy(k))continue;
+  for(let k=0;k<NS();k++){const price=cfg.recs[k].price;if(pool[k]<price||busy(k))continue;
     const sup=Object.keys(st.votes).filter(id=>st.votes[id]===k).sort((a,b)=>(st.bal[b]||0)-(st.bal[a]||0));
     let need=price;const payers=[];
     for(const id of sup){if(need<=0)break;const t=Math.min(st.bal[id]||0,need);if(t>0){st.bal[id]-=t;need-=t;payers.push(id)}}
@@ -416,7 +446,7 @@ function onChat(id,name,text){
   const k=pickFrom(text);if(k==null)return;
   st.names[id]=name;
   if(busy(k)){if(st.bal[id])toast(`${cfg.recs[k].artist} شغالة أو بالدور. ${name}، رصيدك محفوظ، اختار رقم تاني`);return}
-  st.pend[id]=k;st.votes[id]=k;st.vt[id]=Date.now();
+  st.pend[id]=k;st.votes[id]=k;st.vt[id]=Date.now();showPage(Math.floor(k/10),true);
   checkPools();saveSt();shelf();strips();
   if(st.votes[id]!=null)voteKick();
 }
@@ -424,10 +454,10 @@ function onGift(id,name,giftName,coins,count){
   const total=(+coins||0)*(count||1);if(!total)return;
   st.names[id]=name;
   const isVip=(cfg.vipName&&String(giftName).toLowerCase()===cfg.vipName.toLowerCase())||total>=cfg.vip;
-  if(isVip){let k=st.pend[id]??st.votes[id];if(k==null){const free=[...Array(10).keys()].filter(i=>!(cur&&cur.i===i));k=free[Math.floor(Math.random()*free.length)]}delete st.pend[id];
+  if(isVip){let k=st.pend[id]??st.votes[id];if(k==null){const free=[...Array(NS()).keys()].filter(i=>!(cur&&cur.i===i));k=free[Math.floor(Math.random()*free.length)]}delete st.pend[id];
     if(!request(k,name,true,st.av[id])){st.bal[id]=(st.bal[id]||0)+total;toast(`${cfg.recs[k].artist} شغالة هلق، انضافت ${total}🪙 لرصيد ${name}`)}
     saveSt();shelf();strips();return}
-  st.bal[id]=(st.bal[id]||0)+total;const had=st.votes[id];
+  st.bal[id]=(st.bal[id]||0)+total;const had=st.votes[id];if(had!=null)showPage(Math.floor(had/10),true);
   checkPools();
   if(had==null||st.votes[id]!=null)toast(`${name} صار رصيده ${st.bal[id]}🪙`);
   saveSt();
@@ -481,38 +511,46 @@ $('bTest').onclick=()=>test(!testMode);
 $('bVip').onclick=()=>{arm('vip');if(armed)toast('اختار أي أسطوانة لتشتغل فوراً')};
 $('bVote').onclick=()=>{arm('vote');if(armed)toast('كل كبسة على أسطوانة = صوت من مشاهد جديد')};
 $('bSkip').onclick=()=>next();
+function volUI(){const p=Math.round(cfg.vol*100);$('vLvl').style.width=p+'%';$('vTxt').textContent=p+'%'}
+function setVol(d){cfg.vol=Math.round(Math.max(0,Math.min(1,cfg.vol+d))*10)/10;save();volUI();toast('الصوت '+Math.round(cfg.vol*100)+'%')}
+$('vUp').onclick=()=>setVol(.1);$('vDn').onclick=()=>setVol(-.1);
 $('bPause').onclick=()=>setPause(!paused);
-$('bSet').onclick=()=>{rows();$('ov').classList.add('on')};
-$('bClose').onclick=()=>{cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.zt=Math.min(40,Math.max(0,+$('ztIn').value||0));cfg.zb=Math.min(60,Math.max(0,+$('zbIn').value||0));zones();cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
+function fillFields(){$('cntIn').value=cfg.count;$('rotIn').value=cfg.rot;$('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??10;$('zbIn').value=cfg.zb??33;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';}
+$('bSet').onclick=()=>{fillFields();rows();$('ov').classList.add('on')};
+$('bClose').onclick=()=>{cfg.count=Math.min(50,Math.max(10,Math.round(+$('cntIn').value||10)));cfg.rot=Math.min(120,Math.max(3,+$('rotIn').value||10));showPage(0,false);cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.zt=Math.min(40,Math.max(0,+$('ztIn').value||0));cfg.zb=Math.min(60,Math.max(0,+$('zbIn').value||0));zones();cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
+$('cntIn').addEventListener('change',()=>{cfg.count=Math.min(50,Math.max(10,Math.round(+$('cntIn').value||10)));$('cntIn').value=cfg.count;save();rows();showPage(0,false);shelf()});
 $('bReset').onclick=()=>{st={bal:{},names:{},pend:{},votes:{},vt:{},av:{},t:Date.now()};saveSt();shelf();strips();toast('تصفّرت الأرصدة والأصوات')};
 
 // الإعدادات
 function fileHtml(list,key){const nm=cfg.names||{};return `<label class="up">زيد أغاني<input type="file" accept="audio/*" multiple data-k="${key}"></label><span>${list.length?list.length+' أغنية':'ما في أغاني'}</span>${list.length?`<button class="clr" data-clr="${key}">امسح الكل</button>`:''}${list.length?`<ul class="songs">${list.map((k,n)=>`<li><span>${esc(nm[k]||('أغنية '+(n+1)))}</span><button class="x" data-rm="${key}|${k}" aria-label="احذف">✕</button></li>`).join('')}</ul>`:''}`}
+let sp=0;
 function rows(){
-  $('rows').innerHTML=cfg.recs.map((r,i)=>`<div class="row">
+  const sps=Math.ceil(NS()/10);if(sp>=sps)sp=0;
+  $('rtabs').innerHTML=sps>1?Array.from({length:sps},(_,p)=>`<button class="${p===sp?'on':''}" data-sp="${p}">${p*10+1}–${Math.min(NS(),p*10+10)}</button>`).join(''):'';
+  $('rows').innerHTML=cfg.recs.slice(sp*10,Math.min(NS(),sp*10+10)).map((r,j)=>{const i=sp*10+j;return `<div class="row">
   <label class="ph-up${r.photo?' has':''}" style="${r.photo?'background-image:'+esc(cssUrl(r.photo)):''}">${r.photo?'':i+1}<input type="file" accept="image/*" data-ph="${i}"><small>${r.photo?'غيّر':'صورة'}</small></label>
   <div><label>الفنان ${i+1}</label><input type="text" data-i="${i}" data-f="artist" value="${esc(r.artist)}"></div>
   <div><label>السعر 🪙</label><input type="number" list="prices" min="1" inputmode="numeric" data-i="${i}" data-f="price" value="${esc(r.price)}"></div>
-  <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}</div></div>`).join('');
+  <div class="files">${fileHtml(r.clips,i)}${r.photo?`<button class="clr" data-rmph="${i}">شيل الصورة</button>`:''}</div></div>`}).join('');
   $('stFiles').innerHTML=fileHtml(cfg.station,'st');
-  $('vipIn').value=cfg.vip;$('ztIn').value=cfg.zt??10;$('zbIn').value=cfg.zb??33;$('durIn').value=cfg.dur||180;$('vipName').value=cfg.vipName||'';$('wsIn').value=cfg.ws||'';$('ttUser').value=cfg.ttUser||'';$('ttKey').value=cfg.ttKey||'';
 }
 function thumb(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{const S=360,c=document.createElement('canvas');c.width=c.height=S;const s=Math.min(im.naturalWidth,im.naturalHeight);
-    c.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,S,S);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};
+    c.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,S,S);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 $('ov').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){cfg.recs[t.dataset.i][t.dataset.f]=t.dataset.f==='price'?Math.max(1,+t.value||1):t.value;save();shelf()}});
 $('ov').addEventListener('change',async e=>{
   const t=e.target;if(t.type!=='file'||!t.files.length)return;
-  if(t.dataset.ph!=null){try{{const rr=cfg.recs[t.dataset.ph];rr.photo=await thumb(t.files[0]);rr.theme=await computeTheme(rr.photo);}save();rows();shelf();toast('تم حفظ الصورة')}catch(err){toast('ما قدرت افتح هالصورة')}return}
+  if(t.dataset.ph!=null){try{{const rr=cfg.recs[t.dataset.ph];const blob=await thumb(t.files[0]);if(rr.pid)del(rr.pid);if(rr.photo)URL.revokeObjectURL(rr.photo);rr.pid='p'+Date.now()+Math.random().toString(36).slice(2,6);await put(rr.pid,blob);rr.photo=URL.createObjectURL(blob);rr.theme=await computeTheme(rr.photo);}save();rows();shelf();toast('تم حفظ الصورة')}catch(err){toast('ما قدرت افتح هالصورة')}return}
   const list=t.dataset.k==='st'?cfg.station:cfg.recs[t.dataset.k].clips;
   cfg.names=cfg.names||{};for(const f of t.files){const k='c'+Date.now()+Math.random().toString(36).slice(2,7);await put(k,f);list.push(k);cfg.names[k]=f.name.replace(/\.[^.]+$/,'')}
   save();rows();toast('تم تحميل '+t.files.length+' مقطع');
   if(t.dataset.k==='st'&&!cur)next();
 });
 $('ov').addEventListener('click',e=>{
-  const rp=e.target.dataset.rmph;if(rp!=null){delete cfg.recs[rp].photo;delete cfg.recs[rp].theme;save();rows();shelf();return}
+  const tb=e.target.dataset.sp;if(tb!=null){sp=+tb;rows();return}
+  const rp=e.target.dataset.rmph;if(rp!=null){const rr=cfg.recs[rp];if(rr.pid)del(rr.pid);if(rr.photo)URL.revokeObjectURL(rr.photo);delete rr.pid;delete rr.photo;delete rr.theme;save();rows();shelf();return}
   const rm=e.target.dataset.rm;if(rm){const[key,id]=rm.split('|');const list=key==='st'?cfg.station:cfg.recs[key].clips;const n=list.indexOf(id);if(n>=0){list.splice(n,1);del(id);if(cfg.names)delete cfg.names[id]}save();rows();return}
   const k=e.target.dataset.clr;if(k==null)return;
   const list=k==='st'?cfg.station:cfg.recs[k].clips;list.forEach(del);list.length=0;save();rows();
@@ -532,7 +570,13 @@ let fitQ=0;const refit=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFram
 new ResizeObserver(refit).observe($('band'));
 {let w='';for(let i=0;i<72;i++){const h=10+Math.abs(Math.sin(i*.55)*Math.cos(i*.21))*90;w+=`<rect x="${i*5}" y="${55-h/2}" width="2.4" height="${h}" rx="1.2"/>`}$('wave').innerHTML=w}
 zones();setTheme(DEF_THEME);
-shelf();strips();save();pauseUI();ensureThemes().then(()=>shelf());
+volUI();shelf();strips();pauseUI();
+// تحميل الصور من IndexedDB، ونقل الصور القديمة المحفوظة كنص لهونيك
+(async()=>{await dbReady;let ch=false;
+  for(const r of cfg.recs){
+    if(typeof r.photo==='string'&&r.photo.startsWith('data:')){try{const b=await (await fetch(r.photo)).blob();r.pid='p'+Date.now()+Math.random().toString(36).slice(2,6);await put(r.pid,b);r.photo=URL.createObjectURL(b);ch=true}catch(e){delete r.photo}}
+    else if(r.pid){const b=await get(r.pid);if(b)r.photo=URL.createObjectURL(b);else delete r.pid}}
+  save();await ensureThemes();shelf();if(cur&&cur.i>=0)setBg(cfg.recs[cur.i],cur.i)})();
 window.__jbx={handle};
 window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
 if(cfg.ws||(cfg.ttUser&&cfg.ttKey)){rows();connect()}
