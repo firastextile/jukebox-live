@@ -54,8 +54,20 @@ button{cursor:pointer}
 .strip span{flex:none;font-size:13px;background:#00000066;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
 .strip .k{color:var(--mute);border:0;background:none;padding:0}
 .strip .vt{border-color:var(--pink);color:#fff}
-.vipflash{position:absolute;inset:0;display:grid;place-items:center;background:#ff3d7fcc;font:clamp(34px,10vw,56px)/1 Lalezar,sans-serif;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}
-.vipflash.on{opacity:1}
+.av{position:relative;flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--gold2);color:#fff;font:700 12px/1 Tajawal,sans-serif;font-style:normal;vertical-align:middle;box-shadow:0 0 0 1.5px var(--gold)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qc{display:inline-flex!important;align-items:center;gap:6px;padding:2px 10px 2px 4px!important}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who .av{width:44px;height:44px;font-size:20px;box-shadow:0 0 0 2px var(--pink)}
+.vov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,#ff6fa0 0%,#ff3d7f 45%,#b3155a 100%);opacity:0;pointer-events:none;transition:opacity .35s}
+.vov.on{opacity:1}
+.vov .vt{font:clamp(56px,18vw,96px)/1 Lalezar,sans-serif;letter-spacing:2px;text-shadow:0 4px 0 #8a0f45}
+.vov .vr{width:min(62vw,280px);aspect-ratio:1;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px);box-shadow:0 0 0 4px #000,0 20px 50px #0007;transform:scale(.6);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}
+.vov.on .vr{transform:scale(1)}
+.vov .vr i{position:absolute;inset:16%;border-radius:50%;background:var(--c) center/cover no-repeat;animation:spin 3s linear infinite;box-shadow:0 0 0 3px #0006}
+.vov .va{font:clamp(30px,9vw,48px)/1.1 Lalezar,sans-serif}
+.vov .vn{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:800;background:#0003;border-radius:99px;padding:6px 18px 6px 6px}
+.vov .vn .av{width:48px;height:48px;font-size:22px;box-shadow:0 0 0 3px #fff}
 </style>
 <section class="stage" id="stage">
   <div class="bgimg" id="bgimg"></div>
@@ -71,7 +83,6 @@ button{cursor:pointer}
   <div class="bar"><i id="prog"></i></div>
   <div class="strip" id="queue"></div>
   <div class="strip" id="bals"></div>
-  <div class="vipflash" id="vipflash">VIP<br>تشغيل فوري</div>
 </section>
 
 <style>
@@ -181,6 +192,7 @@ button{cursor:pointer}
     <div id="wsState"></div>
   </div>
 </div>
+<div class="vov" id="vov" aria-live="polite"><div class="vt">VIP</div><div class="vr"><i id="vovRec"></i></div><div class="va" id="vovArtist"></div><div class="vn" id="vovWho"></div></div>
 <div class="toast" id="toast"></div>
 
 </div>
@@ -199,8 +211,15 @@ cfg.station=cfg.station||[];cfg.vip=cfg.vip||500;
 const save=()=>{try{localStorage.setItem('jbx',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 
 // الأرصدة والأصوات: محفوظة لآخر البث (بتنمسح لحالها بعد 6 ساعات بدون نشاط)
-let st={bal:{},names:{},pend:{},votes:{},t:Date.now()};
-try{const o=JSON.parse(localStorage.getItem('jbxSt')||'null');if(o&&Date.now()-o.t<6*3600e3)st=Object.assign(st,o)}catch(e){}
+let st={bal:{},names:{},pend:{},votes:{},av:{},t:Date.now()};
+try{const o=JSON.parse(localStorage.getItem('jbxSt')||'null');if(o&&Date.now()-o.t<6*3600e3)st=Object.assign(st,o);st.av=st.av||{}}catch(e){}
+const avatar=(name,url)=>`<i class="av">${esc((String(name||'؟').trim()[0])||'؟')}${url?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</i>`;
+function avatarOf(u,d=0){if(!u||typeof u!=='object'||d>3)return '';
+  for(const k of ['profilePictureUrl','avatarUrl','avatar','profilePicture','avatarThumb','avatarMedium']){const v=u[k];
+    if(typeof v==='string'&&/^https?:/.test(v))return v;
+    if(v&&typeof v==='object'){const l=v.url_list||v.urlList||v.urls||v.url;if(Array.isArray(l)&&l[0])return l[0];if(typeof l==='string')return l}}
+  for(const[k,v]of Object.entries(u)){if(typeof v==='string'&&/^https?:/.test(v)&&/(avatar|profile|picture)/i.test(k))return v}
+  for(const v of Object.values(u)){if(v&&typeof v==='object'&&!Array.isArray(v)){const r=avatarOf(v,d+1);if(r)return r}}return ''}
 const saveSt=()=>{st.t=Date.now();try{localStorage.setItem('jbxSt',JSON.stringify(st))}catch(e){}};
 
 // المقاطع في IndexedDB
@@ -230,7 +249,7 @@ function shelf(){
 }
 function strips(){
   const L=leader();
-  let q=queue.length?'<span class="k">الدور:</span>'+queue.map(x=>`<span>${esc(cfg.recs[x.i].artist)} · ${esc(x.user)}</span>`).join(''):'<span class="k">الدور: فاضي</span>';
+  let q=queue.length?'<span class="k">الدور:</span>'+queue.map(x=>`<span class="qc">${avatar(x.user,x.av)}${esc(x.user)} · ${esc(cfg.recs[x.i].artist)}</span>`).join(''):'<span class="k">الدور: فاضي</span>';
   if(L.i>=0)q+=`<span class="vt">🗳 ${esc(cfg.recs[L.i].artist)} · ${L.n} صوت</span>`;
   $('queue').innerHTML=q;
   const b=Object.entries(st.bal).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -248,7 +267,7 @@ async function start(item){
   const isSt=item.i<0,r=isSt?null:cfg.recs[item.i];
   $('npArtist').textContent=isSt?'أسطوانة البث':r.artist;
   $('npTag').textContent=isSt?'لحين وصول طلب أو أصوات':item.vip?'VIP · تشغيل فوري':item.vote?'ربحت بالتصويت':'يعزف الآن';
-  $('npWho').innerHTML=isSt?'علّق برقم لتصوّت للأغنية الجاية':item.vote?`<b>${item.vote}</b> صوت من الجمهور`:`بطلب من <b>${esc(item.user)}</b>`;
+  $('npWho').innerHTML=isSt?'علّق برقم لتصوّت للأغنية الجاية':item.vote?`<b>${item.vote}</b> صوت من الجمهور`:`${avatar(item.user,item.av)}<span>بطلب من <b>${esc(item.user)}</b></span>`;
   const lab=$('bigLab');lab.textContent=isSt||r.photo?'':item.i+1;
   lab.style.backgroundImage=!isSt&&r.photo?cssUrl(r.photo):'';lab.style.backgroundColor=isSt?'':COLORS[item.i];
   if(isSt)lab.textContent='♪';
@@ -286,15 +305,20 @@ audio.onerror=()=>{if(cur&&url)next()};
     else{try{audio.volume=1}catch(e){}}}
   requestAnimationFrame(tick)})();
 
-function request(i,user,vip){
+function request(i,user,vip,av=''){
   if(!(i>=0&&i<10))return;
-  if(vip){if(cur&&cur.i===i)return false;queue=queue.filter(q=>q.i!==i);flash();toast(`${user} شغّل ${cfg.recs[i].artist} فوراً`);start({i,user,vip:true});return true}
+  if(vip){if(cur&&cur.i===i)return false;queue=queue.filter(q=>q.i!==i);vipShow(i,user,av);start({i,user,av,vip:true});return true}
   if(busy(i)){toast(`${cfg.recs[i].artist} ${cur&&cur.i===i?'شغالة هلق':'موجودة بالدور'}، اختار أغنية تانية`);return false}
-  const it={i,user};
-  if(!cur||cur.i<0)return start(it);
-  queue.push(it);strips();toast(`${cfg.recs[i].artist} انضافت عالدور · ${user}`);
+  const it={i,user,av};
+  if(!cur||cur.i<0){start(it);return true}
+  queue.push(it);strips();toast(`${cfg.recs[i].artist} انضافت عالدور · ${user}`);return true
 }
-function flash(){const f=$('vipflash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1400)}
+let vovT;
+function vipShow(i,user,av){const r=cfg.recs[i],e=$('vovRec');
+  e.style.setProperty('--c',COLORS[i]);e.style.backgroundImage=r.photo?cssUrl(r.photo):'';
+  $('vovArtist').textContent=(i+1)+' · '+r.artist;
+  $('vovWho').innerHTML=avatar(user,av)+`<span>اختارها ${esc(user)}</span>`;
+  const o=$('vov');o.classList.add('on');clearTimeout(vovT);vovT=setTimeout(()=>o.classList.remove('on'),4000)}
 // إذا ما في شي شغال ووصل صوت: عدّ تنازلي 15 ثانية وبعدها بتشتغل الأغنية الرابحة
 function voteKick(){
   if(cur||voteT)return;
@@ -314,7 +338,7 @@ function pay(id,name){
   const p=cfg.recs[k].price;if((st.bal[id]||0)<p)return false;
   if(busy(k)){delete st.pend[id];saveSt();toast(`${cfg.recs[k].artist} شغالة أو بالدور. ${name}، رصيدك محفوظ، علّق رقم تاني`);return true}
   st.bal[id]-=p;delete st.pend[id];if(st.votes[id]===k)delete st.votes[id];
-  saveSt();request(k,name,false);return true;
+  saveSt();request(k,name,false,st.av[id]);return true;
 }
 function onChat(id,name,text){
   const k=pickFrom(text);if(k==null)return;
@@ -328,7 +352,7 @@ function onGift(id,name,giftName,coins,count){
   st.names[id]=name;
   const isVip=(cfg.vipName&&String(giftName).toLowerCase()===cfg.vipName.toLowerCase())||total>=cfg.vip;
   if(isVip){let k=st.pend[id]??st.votes[id];if(k==null){const free=[...Array(10).keys()].filter(i=>!(cur&&cur.i===i));k=free[Math.floor(Math.random()*free.length)]}delete st.pend[id];
-    if(!request(k,name,true)){st.bal[id]=(st.bal[id]||0)+total;toast(`${cfg.recs[k].artist} شغالة هلق، انضافت ${total}🪙 لرصيد ${name}`)}
+    if(!request(k,name,true,st.av[id])){st.bal[id]=(st.bal[id]||0)+total;toast(`${cfg.recs[k].artist} شغالة هلق، انضافت ${total}🪙 لرصيد ${name}`)}
     saveSt();shelf();strips();return}
   st.bal[id]=(st.bal[id]||0)+total;
   if(!pay(id,name)){saveSt();toast(`${name} صار رصيده ${st.bal[id]}🪙`)}
@@ -340,6 +364,7 @@ function handle(raw){
   const u=d.user&&typeof d.user==='object'?d.user:d;
   const name=u.nickname||u.uniqueId||(typeof d.user==='string'?d.user:'')||'ضيف';
   const id=u.uniqueId||u.userId||name;
+  const pic=avatarOf(u);if(pic&&st.av[id]!==pic){st.av[id]=pic;saveSt()}
   if(type==='chat'||type==='comment')onChat(id,name,d.comment||d.text);
   if(type==='gift'){
     if(d.giftType===1&&d.repeatEnd===false)return;
@@ -384,7 +409,7 @@ $('bSkip').onclick=()=>next();
 $('bSet').onclick=()=>{rows();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
-$('bReset').onclick=()=>{st={bal:{},names:{},pend:{},votes:{},t:Date.now()};saveSt();shelf();strips();toast('تصفّرت الأرصدة والأصوات')};
+$('bReset').onclick=()=>{st={bal:{},names:{},pend:{},votes:{},av:{},t:Date.now()};saveSt();shelf();strips();toast('تصفّرت الأرصدة والأصوات')};
 
 // الإعدادات
 function fileHtml(list,key){const nm=cfg.names||{};return `<label class="up">زيد أغاني<input type="file" accept="audio/*" multiple data-k="${key}"></label><span>${list.length?list.length+' أغنية':'ما في أغاني'}</span>${list.length?`<button class="clr" data-clr="${key}">امسح الكل</button>`:''}${list.length?`<ul class="songs">${list.map((k,n)=>`<li><span>${esc(nm[k]||('أغنية '+(n+1)))}</span><button class="x" data-rm="${key}|${k}" aria-label="احذف">✕</button></li>`).join('')}</ul>`:''}`}
