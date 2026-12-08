@@ -29,7 +29,7 @@ button{cursor:pointer}
 .hint{text-align:center;font-weight:700;font-size:15px;opacity:.55;margin-top:2px}
 .bar{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--blue) 0 50%,var(--red) 50%);box-shadow:inset 0 0 0 2px #0005;margin:2px 14px 0}
 .bar i{position:absolute;top:-6px;left:50%;width:6px;margin-left:-3px;height:24px;background:var(--gold);border-radius:3px;box-shadow:0 0 10px var(--gold);transition:left .4s ease}
-.tug{position:relative;height:250px}
+.tug{position:relative;height:232px}
 .tug svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .dot{position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0003;z-index:3}
 .dot.on{background:#34d399;box-shadow:0 0 0 2px #fff,0 0 10px #34d399}
@@ -40,6 +40,14 @@ button{cursor:pointer}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .feed{min-height:28px;background:#1d2b4ad9;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed b{color:var(--gold)}
+.qz{position:relative;display:flex;align-items:center;gap:8px;min-height:64px;background:linear-gradient(90deg,#1d2b4af2,#2a2350f2);border:2px solid var(--gold);border-radius:16px;padding:6px 10px;box-shadow:0 6px 16px #0006;transition:border-color .3s,background .3s}
+.qz.off{display:none}
+.qz .qn{flex:none;font:14px/1 Lalezar,sans-serif;background:var(--gold);color:var(--navy);border-radius:10px;padding:7px 8px 4px}
+.qz b{flex:1;font-size:17px;font-weight:800;line-height:1.3}
+.qz i{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font:16px/1 Lalezar,sans-serif;font-style:normal;color:var(--gold)}
+.qz.ok{border-color:#34d399;background:linear-gradient(90deg,#0f3b2ef2,#1d2b4af2)}
+.qz.miss{border-color:#ffffff55}
+.qz .av{width:28px;height:28px}
 .winbar{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:var(--navy);border:3px solid var(--gold);border-radius:20px;padding:8px 22px;text-align:center;transition:.35s cubic-bezier(.3,1.4,.5,1);z-index:4;white-space:nowrap}
 .winbar.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .winbar b{display:block;font:30px/1.1 Lalezar,sans-serif;font-weight:400}
@@ -133,6 +141,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div class="hint" id="hint">علّق باسم شخصيتك وشدّ معها 💪</div>
   <div class="bar" aria-hidden="true"><i id="mk"></i></div>
   <div class="tug" id="tug" aria-hidden="true"><i class="dot" id="dot"></i><svg viewBox="-24 22 460 230" preserveAspectRatio="xMidYMax meet" id="tugSvg"></svg><div class="chipfx" id="chipfx"></div><div class="winbar" id="winbar"></div></div>
+  <div class="qz" id="qz" aria-live="polite"><span class="qn">سؤال</span><b id="qtext">…</b><i id="qtime"></i></div>
   <div class="feed" id="feed">علّق اسم شخصية لتنضم لفريقها</div>
 </div></main>
 <div class="zbot"><button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
@@ -154,6 +163,10 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div class="mv-list" id="moves"></div>
   <h3>تجربة</h3>
   <div class="rowb"><button class="btn ghost" id="tJoin">انضمام 5 أشخاص</button><button class="btn ghost" id="tR">تعليقات للأحمر</button><button class="btn ghost" id="tB">تعليقات للأزرق</button><button class="btn ghost" id="tAct">حركة عشوائية</button></div>
+  <h3>الأسئلة</h3>
+  <p>سؤال بيطلع تحت الحبل، وأول واحد بيجاوب صح بالتعليقات بتصير معه ضربة. بيستعملها لما يكتب «ضربة» بالتعليقات، فبتعمل حركة شخصيته عالفريق التاني.</p>
+  <div class="fld"><div><label class="l" for="qsIn">وقت السؤال (ثانية)</label><input id="qsIn" type="number" min="5" inputmode="numeric"></div><div><label class="l" for="qgIn">الاستراحة بين الأسئلة</label><input id="qgIn" type="number" min="2" inputmode="numeric"></div></div>
+  <div class="rowb"><button class="btn ghost" id="qOn">الأسئلة شغالة</button><button class="btn ghost" id="tQ">جاوب السؤال (تجربة)</button></div>
   <h3>حدود الشاشة</h3>
   <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" inputmode="numeric"></div></div>
   <h3>الربط مع tik.tools</h3>
@@ -170,7 +183,7 @@ let sound=true,AC=null;
 function getAC(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
 document.addEventListener('pointerdown',()=>getAC(),{capture:true});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={r:['hussein','albad','thief'],b:['masi','hawari','croc'],secs:180,goal:500,coin:1,act:40,actGift:'Finger Heart',bigGift:'Hand Hearts',sound:true};
+const DEF={r:['hussein','albad','thief'],b:['masi','hawari','croc'],secs:180,goal:500,coin:1,act:40,actGift:'Finger Heart',bigGift:'Hand Hearts',sound:true,quiz:true,qsecs:20,qgap:6};
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('tug')||'{}')||{}}catch(e){}
 cfg=Object.assign({},DEF,cfg);
 const save=()=>{try{localStorage.setItem('tug',JSON.stringify(cfg))}catch(e){}};
@@ -328,6 +341,167 @@ async function swing(a,deg=-30,ms=320){await a.cw.animate([{transform:'none'},{t
 function launch(v){if(!v)return;v.cw.animate([{transform:'none'},{transform:'translateY(-46px) rotate(-40deg)',offset:.45},{transform:'rotate(-62deg)',offset:.75},{transform:'rotate(-62deg)',offset:.9},{transform:'none'}],{duration:1500,easing:'ease-out'})}
 function bandage(v){if(!v||v.cw.querySelector('.aid'))return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','aid');g.innerHTML=`<g transform="translate(-34,-97) rotate(-25)"><rect x="-9" y="-3" width="18" height="6" rx="2" fill="#f5d6b0" stroke="${K}" stroke-width="1.3"/><rect x="-3" y="-9" width="6" height="18" rx="2" fill="#f5d6b0" stroke="${K}" stroke-width="1.3"/></g>`;v.cw.querySelector('.gbody').appendChild(g)}
 async function joinPull(a,pickT,ms=1600,flip){const L=roster[pickT].length;await go(a,behind(pickT,L-1,28),800);if(flip)a.cw.classList.add('oops');a.cw.classList.add('pull');await wait(ms);a.cw.classList.remove('pull');if(flip)a.cw.classList.remove('oops')}
+// ---- بنك الأسئلة: سؤال|جواب,جواب بديل ----
+const QBANK=`عاصمة اليابان؟|طوكيو
+عاصمة تركيا؟|انقرة
+عاصمة المغرب؟|الرباط
+عاصمة أستراليا؟|كانبرا
+عاصمة كندا؟|اوتاوا,أوتاوا
+عاصمة البرازيل؟|برازيليا
+عاصمة إيطاليا؟|روما
+عاصمة إسبانيا؟|مدريد
+عاصمة السودان؟|الخرطوم
+عاصمة ليبيا؟|طرابلس
+عاصمة اليمن؟|صنعاء,صنعا
+عاصمة سلطنة عُمان؟|مسقط
+عاصمة روسيا؟|موسكو
+عاصمة الصين؟|بكين
+عاصمة موريتانيا؟|نواكشوط
+عاصمة البحرين؟|المنامة
+عاصمة قطر؟|الدوحة
+عاصمة الإمارات؟|ابوظبي,أبو ظبي
+عاصمة العراق؟|بغداد
+عاصمة لبنان؟|بيروت
+عاصمة ألمانيا؟|برلين
+عاصمة فرنسا؟|باريس
+عاصمة اليونان؟|اثينا
+عاصمة كوريا الجنوبية؟|سيول,سول
+عاصمة إيران؟|طهران
+عاصمة أفغانستان؟|كابول,كابل
+عاصمة كينيا؟|نيروبي
+عاصمة البرتغال؟|لشبونة
+عاصمة هولندا؟|امستردام
+عاصمة النمسا؟|فيينا
+عاصمة السويد؟|ستوكهولم
+عاصمة النرويج؟|اوسلو
+عاصمة الهند؟|نيودلهي,دلهي
+عاصمة مصر؟|القاهرة
+عاصمة فلسطين؟|القدس
+عاصمة سوريا؟|دمشق,الشام
+أكبر محيط بالعالم؟|الهادي,الهادئ,الباسيفيكي
+أطول نهر بالعالم؟|النيل
+أكبر قارة؟|اسيا
+أصغر قارة؟|استراليا,اوقيانوسيا
+أعلى جبل بالعالم؟|ايفرست,افرست
+أكبر دولة بالمساحة؟|روسيا
+أكثر دولة بعدد السكان؟|الهند
+البحر يلي بين السعودية ومصر؟|الاحمر
+البحر المالح كتير وما حدا بيغرق فيه بسهولة؟|الميت
+الدولة يلي خريطتها متل الجزمة؟|ايطاليا
+جزيرة كان اسمها سيلان؟|سريلانكا
+مدينة الضباب؟|لندن
+بلد المليون شهيد؟|الجزائر
+البلد يلي على علمه شجرة الأرز؟|لبنان
+عملة اليابان؟|الين
+عملة تركيا؟|الليرة
+عملة الهند؟|الروبية
+عملة روسيا؟|الروبل
+عملة الصين؟|اليوان
+عملة المغرب؟|الدرهم
+عملة الكويت؟|الدينار
+عملة بريطانيا؟|الجنيه,الاسترليني,باوند
+الكوكب الأحمر؟|المريخ
+أكبر كوكب بالمجموعة الشمسية؟|المشتري
+أقرب كوكب للشمس؟|عطارد
+الكوكب المشهور بالحلقات حواليه؟|زحل
+الغاز يلي بنتنفسه لنعيش؟|الاكسجين,اكسجين
+أقسى مادة طبيعية؟|الالماس,الماس
+المعدن يلي بيكون سائل بحرارة الغرفة؟|الزئبق
+العضو يلي بيضخ الدم؟|القلب
+أكبر عضو بجسم الإنسان؟|الجلد
+كم رجل للعنكبوت؟|8,ثمانية,ثمان,تمانية,تمنية
+كم ضلع للمسدس؟|6,ستة,ست
+كم لون بقوس قزح؟|7,سبعة,سبع
+كم قلب للأخطبوط؟|3,ثلاثة,تلاتة,تلات,ثلاث
+كم لاعب بفريق كرة القدم عالملعب؟|11,احدعش,احدعشر,حداعش,احد عشر
+كم لاعب بفريق كرة السلة عالملعب؟|5,خمسة,خمس
+كم كوكب بالمجموعة الشمسية؟|8,ثمانية,ثمان,تمانية
+كم يوم بالسنة الكبيسة؟|366
+كم سنة بالقرن؟|100,مية,مئة,ميه
+كم سورة بالقرآن الكريم؟|114
+كم سن عند الإنسان البالغ؟|32
+أسرع حيوان عاليابسة؟|الفهد,الشيتا
+أكبر حيوان بالعالم؟|الحوت
+أطول حيوان بالعالم؟|الزرافة,زرافه
+سفينة الصحراء؟|الجمل,الابل,البعير,الناقة
+الحيوان يلي بيغيّر لونه؟|الحرباء
+أكبر طير بالعالم وما بيطير؟|النعامة
+صغير الأسد شو اسمه؟|الشبل
+صغير الحصان شو اسمه؟|المهر
+صغير البقرة شو اسمه؟|العجل
+صوت الحصان شو اسمه؟|الصهيل
+صوت الأسد شو اسمه؟|الزئير
+بيت النحل شو اسمه؟|الخلية
+أنثى الأسد شو اسمها؟|اللبوة,اللبؤة
+العالِم يلي اكتشف الجاذبية؟|نيوتن
+مخترع المصباح الكهربائي المشهور؟|اديسون
+صاحب النظرية النسبية؟|اينشتاين,انشتاين
+مؤسس علم الجبر؟|الخوارزمي
+صاحب كتاب القانون في الطب؟|ابن سينا,ابنسينا
+عاصمة الدولة الأموية؟|دمشق
+عاصمة الدولة العباسية؟|بغداد
+أول إنسان مشي عالقمر؟|ارمسترونغ,ارمسترونج,ارمسترونق
+اللغة الرسمية بالبرازيل؟|البرتغالية
+اللغة الرسمية بالمكسيك؟|الاسبانية,الاسباني
+لاعب لقبه البرغوث؟|ميسي
+لاعب لقبه الدون؟|رونالدو,كريستيانو
+اللاعب المصري الملقب بالفرعون المصري؟|صلاح
+مين ربح كأس العالم 2022؟|الارجنتين
+وين انلعب كأس العالم 2022؟|قطر
+آلة موسيقية عربية بأوتار ورقبة قصيرة؟|العود
+الشهر الهجري يلي منصوم فيه؟|رمضان
+أول شهر بالسنة الهجرية؟|محرم
+أطول سورة بالقرآن؟|البقرة
+أقصر سورة بالقرآن؟|الكوثر
+السورة يلي بيسموها قلب القرآن؟|يس,ياسين
+النبي يلي ابتلعه الحوت؟|يونس
+النبي يلي بنى السفينة؟|نوح
+أبو البشر؟|ادم
+أزرق مع أصفر بيعطي شو لون؟|الاخضر,اخضر
+أحمر مع أصفر بيعطي شو لون؟|البرتقالي,برتقالي
+أحمر مع أبيض بيعطي شو لون؟|الوردي,الزهري,زهري,وردي
+عكس كلمة صعب؟|سهل
+جمع كلمة قلم؟|اقلام
+مفرد كلمة أشجار؟|شجرة
+الأكلة الأردنية باللبن الجميد؟|المنسف
+حلوى نابلسية بالجبنة؟|الكنافة,كنافه,الكنافه
+أكلة فلسطينية بتنقلب بالقدر؟|المقلوبة
+أكلة شامية من البرغل واللحم؟|الكبة
+المشروب يلي بينعمل من حبوب البن؟|القهوة
+الجهاز يلي بيقيس الحرارة؟|الترمومتر,ميزان الحرارة,الميزان
+الجهاز يلي منشوف فيه النجوم البعيدة؟|التلسكوب,المقراب
+الأخوين يلي اخترعوا الطيارة؟|رايت
+أعلى جبل بأفريقيا؟|كليمنجارو,كلمنجارو,كيليمانجارو
+النهر يلي بيمر ببغداد؟|دجلة
+النهر يلي بيمر بدمشق؟|بردى
+أكبر بحيرة بالعالم؟|قزوين
+القناة يلي بتربط البحر المتوسط بالأحمر؟|السويس
+برج إيفل بأي دولة؟|فرنسا
+الأهرامات بأي دولة؟|مصر
+مدينة البترا بأي دولة؟|الاردن
+ساعة بيغ بن بأي مدينة؟|لندن
+تمثال الحرية بأي مدينة؟|نيويورك
+الكعبة بأي مدينة؟|مكة
+المسجد الأقصى بأي مدينة؟|القدس
+مدينة البندقية بأي دولة؟|ايطاليا
+أكبر جزيرة بالعالم؟|غرينلاند,جرينلاند,كرينلاند
+الحيوان الوطني لأستراليا المشهور بالقفز؟|الكنغر,الكانغرو,كنغر
+الحشرة يلي بتعمل العسل؟|النحلة,النحل
+لون دم الأخطبوط؟|ازرق,الازرق
+أسرع طير بالعالم؟|الشاهين,الصقر
+الطير رمز السلام؟|الحمامة,الحمام
+المادة يلي بتعطي النبات لونه الأخضر؟|الكلوروفيل,اليخضور
+عاصمة الدنمارك؟|كوبنهاغن,كوبنهاجن
+عاصمة بولندا؟|وارسو
+عاصمة الأرجنتين؟|بوينس ايرس,بوينسايرس
+عاصمة المكسيك؟|مكسيكو
+عاصمة إندونيسيا؟|جاكرتا
+عاصمة ماليزيا؟|كوالالمبور,كوالا لمبور
+عاصمة تايلاند؟|بانكوك
+عاصمة الفلبين؟|مانيلا
+عاصمة نيجيريا؟|ابوجا
+عاصمة الصومال؟|مقديشو`.split('\n').map(l=>{const [q,a]=l.split('|');return {q,a:a.split(',')}});
+
 // ---- الشخصيات الجديدة: الوافي، عيدان، كهلان، وسام ----
 const torso=c=>`<path d="M-12 -36 L-24 -66" stroke="${K}" stroke-width="26" stroke-linecap="round"/><path d="M-12 -36 L-24 -66" stroke="${c}" stroke-width="21" stroke-linecap="round"/>`;
 Object.assign(CH,{
@@ -338,7 +512,7 @@ Object.assign(CH,{
 });
 const ALL=['hussein','albad','hawari','wafi','masi','eidan','kahlan','wisam','mukhtara','croc','thief'];
 const NAME={hussein:'العم حسين',albad:'باندا',hawari:'الهواري',wafi:'الوافي',masi:'أميرة الثلج',eidan:'عيدان',kahlan:'كهلان',wisam:'وسام',mukhtara:'مختارة',croc:'التمساح',thief:'أسعد'};
-const norm=s=>String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9ء-ي\s]/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>String(s||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9ء-ي\s]/g,' ').replace(/\s+/g,' ').trim();
 const ALIAS={hussein:['العم حسين','عم حسين','حسين','عمي حسين'],albad:['باندا','بندا','البد','الباندا'],hawari:['الهواري','هواري'],wafi:['الوافي','وافي'],masi:['اميره الثلج','الاميره','اميره','ماسي','الثلج'],eidan:['عيدان'],kahlan:['كهلان'],wisam:['وسام'],mukhtara:['مختاره'],croc:['التمساح','تمساح'],thief:['اسعد']};
 const MOVE={hussein:'ركلة 🦶',albad:'صرخة 😱',hawari:'رفش 🪏',wafi:'صنارة 🎣',masi:'كرات ثلج ❄️',eidan:'طابة ⚽',kahlan:'سكوتر 🛵',wisam:'نقيفة 🪨',mukhtara:'حبل وجرّ 🪢',croc:'عضّة 🐊',thief:'جاجات 🐔'};
 const VOICE={hussein:'v59e',albad:'v03e',hawari:'v57e',wafi:'v42e',masi:'v01e',eidan:'v18g',kahlan:'v08e',wisam:'v54g',mukhtara:'v27g',croc:'v06e',thief:'v47e'};
@@ -448,7 +622,31 @@ function matchChar(text){const s=' '+norm(text)+' ';let best=null,bl=0;
   for(const id of [...roster.r,...roster.b])for(const a of ALIAS[id]||[]){const n=' '+norm(a)+' ';if(s.includes(n)&&n.length>bl){best=id;bl=n.length}}return best}
 function who(d){const u=d.user&&typeof d.user==='object'?d.user:d;const id=String(u.uniqueId||u.userId||u.nickname||'?');
   const o=users[id]||(users[id]={name:'',pic:'',ch:null,bal:0});o.name=u.nickname||u.uniqueId||o.name||'ضيف';const p=avatarOf(u);if(p)o.pic=p;return [id,o]}
-function onChat(d,text){const [id,u]=who(d);const c=matchChar(text);
+// ---- الأسئلة ----
+let Q=null,qLeft=0,qOrder=[],qTimer=0;
+const tok=w=>w.replace(/^ال(?=..)/,'');
+function isAns(text,q){const n=norm(text);if(!n)return false;const toks=n.split(' ').map(tok),flat=n.replace(/\s/g,'');
+  return q.a.some(a=>{const an=norm(a);const af=an.replace(/\s/g,'');if(flat===af||tok(flat)===tok(af))return true;return !an.includes(' ')&&toks.includes(tok(an))})}
+function qShow(html,cls){const z=$('qz');z.className='qz'+(cls?' '+cls:'')+(cfg.quiz?'':' off');$('qtext').innerHTML=html;requestAnimationFrame(fit)}
+function qNext(){clearTimeout(qTimer);if(!cfg.quiz){Q=null;$('qz').classList.add('off');fit();return}
+  if(over){qTimer=setTimeout(qNext,2000);return}
+  if(!qOrder.length)qOrder=QBANK.map((_,i)=>i).sort(()=>Math.random()-.5);
+  Q=QBANK[qOrder.pop()];qLeft=cfg.qsecs;qShow(esc(Q.q));$('qtime').textContent=qLeft;qTick()}
+function qTick(){if(!Q)return;if(qLeft<=0){const a=Q.a[0];Q=null;qShow(`⏱ ما حدا جاوب · الجواب: <span style="color:var(--gold)">${esc(a)}</span>`,'miss');$('qtime').textContent='';qTimer=setTimeout(qNext,cfg.qgap*1000);return}
+  $('qtime').textContent=qLeft--;qTimer=setTimeout(qTick,1000)}
+function qWin(u){const a=Q.a[0];Q=null;clearTimeout(qTimer);u.strikes=(u.strikes||0)+1;saveU();
+  const av=`<i class="av">${esc((String(u.name||'؟').trim()[0])||'؟')}${u.pic?`<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</i>`;
+  qShow(`<span style="display:flex;align-items:center;gap:6px">${av}<span>${esc(u.name)} جاوب صح: <span style="color:var(--gold)">${esc(a)}</span><br><small style="font-weight:700;opacity:.85">معه ${u.strikes>1?u.strikes+' ضربات':'ضربة'} 👊 يكتب «ضربة» ليستعملها</small></span></span>`,'ok');$('qtime').textContent='✓';
+  try{sfx('puff')}catch(e){}qTimer=setTimeout(qNext,cfg.qgap*1000)}
+const STRIKE=['ضربه','اضرب','ضرب','ضربة'].map(norm);
+function useStrike(u){if(!(u.strikes>0))return false;const t=u.ch&&sideOf(u.ch);
+  if(!t){feed(`👊 <b>${esc(u.name)}</b> معك ضربة، بس انضم لشخصية أول (علّق اسمها)`);return true}
+  if(over){feed(`👊 <b>${esc(u.name)}</b> استنى الجولة الجاية لتضرب`);return true}
+  u.strikes--;saveU();action(t,u.ch,u,false);feed(`👊 <b>${esc(u.name)}</b> استعمل ضربته مع ${NAME[u.ch]}`);return true}
+function onChat(d,text){const [id,u]=who(d);
+  if(Q&&isAns(text,Q))qWin(u);
+  else if(norm(text).split(' ').some(w=>STRIKE.includes(w))&&useStrike(u)){}
+  const c=matchChar(text);
   if(c&&u.ch!==c){u.ch=c;const t=sideOf(c);feed(`<b>${esc(u.name)}</b> انضم ${li(NAME[c])} ${t==='r'?'🔴':'🔵'}`);decoSoon();
     if(u.bal>0){const b=u.bal;u.bal=0;add(t,b*cfg.coin);feed(`🎁 <b>${esc(u.name)}</b> حوّل رصيده ${b} ${li(NAME[c])}`)}saveU()}
   const t=u.ch&&sideOf(u.ch);if(t)add(t,1)}
@@ -487,13 +685,15 @@ function rosUI(){for(const t of['r','b']){const o=opp(t);$(t==='r'?'rosR':'rosB'
   $('moves').innerHTML=ALL.map(id=>`${NAME[id]}: ${MOVE[id]}`).join(' · ')}
 document.addEventListener('click',e=>{const c=e.target.closest('.ch');if(!c)return;const id=c.dataset.id,t=c.dataset.t,L=cfg[t];const k=L.indexOf(id);
   if(k>=0){if(L.length<=1)return toast('لازم شخصية وحدة عالأقل');L.splice(k,1)}else{if(L.length>=4)return toast('الحد 4 شخصيات لكل فريق، شيل وحدة أول');L.push(id)}rosUI()});
-function fill(){$('secsIn').value=cfg.secs;$('goalIn').value=cfg.goal;$('coinIn').value=cfg.coin;$('actIn').value=cfg.act;$('actGift').value=cfg.actGift;$('bigGift').value=cfg.bigGift;$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';$('bSnd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت طافي';rosUI()}
+function fill(){$('qsIn').value=cfg.qsecs;$('qgIn').value=cfg.qgap;$('qOn').textContent=cfg.quiz?'الأسئلة شغالة ✓':'الأسئلة طافية';$('secsIn').value=cfg.secs;$('goalIn').value=cfg.goal;$('coinIn').value=cfg.coin;$('actIn').value=cfg.act;$('actGift').value=cfg.actGift;$('bigGift').value=cfg.bigGift;$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';$('bSnd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت طافي';rosUI()}
 $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{const num=(id,d,mn)=>{const v=+$(id).value;return isFinite(v)&&v>=mn?v:d};
   cfg.secs=Math.round(num('secsIn',180,30));cfg.goal=Math.round(num('goalIn',500,20));cfg.coin=num('coinIn',1,0);cfg.act=num('actIn',40,0);
-  cfg.actGift=$('actGift').value.trim();cfg.bigGift=$('bigGift').value.trim();cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
+  cfg.qsecs=Math.round(num('qsIn',20,5));cfg.qgap=Math.round(num('qgIn',6,2));cfg.actGift=$('actGift').value.trim();cfg.bigGift=$('bigGift').value.trim();cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
   const changed=JSON.stringify(roster)!==JSON.stringify({r:cfg.r.slice(0,4),b:cfg.b.slice(0,4)});save();fixRoster();zones();
   if(changed)newRound();else{st.max=cfg.goal;ui()}$('ov').classList.remove('on')};
+$('qOn').onclick=()=>{cfg.quiz=!cfg.quiz;save();fill();if(cfg.quiz){$('qz').classList.remove('off');qNext()}else qNext()};
+$('tQ').onclick=()=>{if(!Q)return toast('استنى السؤال الجاي');const ids=Object.keys(users).filter(k=>users[k].ch);const id=ids[0]||'t_رنا';handle({event:'chat',data:{user:{uniqueId:id,nickname:(users[id]||{}).name||'رنا'},comment:Q.a[0]}});$('ov').classList.remove('on')};
 $('bSnd').onclick=()=>{sound=!sound;cfg.sound=sound;save();fill()};
 $('wsGo').onclick=()=>{jb.ttUser=$('ttUser').value.trim().replace(/^@/,'');jb.ttKey=$('ttKey').value.trim();saveJb();fails=0;connect()};
 $('bReset').onclick=()=>{if(!confirm('تصفّر الانتصارات وكل الجمهور المنضم؟'))return;users={};wins={r:0,b:0};saveU();newRound();toast('صفّرنا')};
@@ -510,8 +710,8 @@ window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();retu
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
 function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,b.clientHeight/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
 new ResizeObserver(()=>fit()).observe($('band'));
-window.__tug={handle,action,state:()=>({pts,left,over,wins,users:Object.keys(users).length,roster})};
-zones();$('clock').textContent=clockTxt(left);build();
+window.__tug={handle,action,quiz:()=>Q,state:()=>({pts,left,over,wins,users:Object.keys(users).length,roster})};
+zones();$('clock').textContent=clockTxt(left);build();if(cfg.quiz)setTimeout(qNext,1500);else $('qz').classList.add('off');
 if(jb.ttUser&&jb.ttKey)connect();
 
 </script>
