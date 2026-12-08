@@ -142,6 +142,8 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
 .addl{width:100%;min-height:52px;border-radius:14px;border:2px dashed var(--gold);background:#ffffff0d;color:#fff;font-size:16px;font-weight:800}
 #wsState{font-size:13px;margin-top:6px}
 .emo{width:72px!important}
+.glog{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:#ffffffa8}
+.glog span{direction:ltr;background:#ffffff14;border:1px solid #ffffff2a;border-radius:99px;padding:3px 10px;color:#fff}
 </style>
 <div class="ov" id="ov"><div class="panel">
   <button class="close" id="bClose">تم</button>
@@ -151,6 +153,9 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <h3>السلالم</h3>
   <div id="teams"></div>
   <button class="addl" id="addT">+ زيد سلم</button>
+  <h3>آخر الهدايا يلي وصلت</h3>
+  <p>هون بتشوف اسم كل هدية متل ما بيبعته تيك توك بالضبط، لتنسخه للخانات فوق.</p>
+  <div id="glog" class="glog">لسا ما وصلت هدايا</div>
   <h3>مساحة تيك توك</h3>
   <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" min="0" max="40" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" min="0" max="60" inputmode="numeric"></div></div>
   <h3>ربط البث</h3>
@@ -193,9 +198,12 @@ const FLAGS={
 $('defs').insertAdjacentHTML('beforeend',Object.entries(FLAGS).map(([k,[,svg]])=>`<symbol id="F_${k}" viewBox="0 0 30 20" preserveAspectRatio="none">${svg}</symbol>`).join(''));
 
 // ---- الإعدادات ----
-const DEF=[['sy','TikTok','🎵','Doughnut','🍩',30],['tr','Cake','🎂','Perfume','🧴',20],['eg','GG','🎮','Rosa','🌹',10],['iq','Heart Me','💗','Hand Hearts','💞',30],['sa','Ice Cream Cone','🍦','Paper Crane','🕊',30],['jo','Rose','🌹','Confetti','🎊',30]];
+const DEF=[['sy','GG','gifts/gg.png','Doughnut','🍩',30],['tr','Ice Cream Cone','gifts/icecream.png','Perfume','🧴',20],['eg','Heart Me','gifts/heartme.png','Rosa','🌹',10],['iq','Rose','gifts/rose.png','Hand Hearts','💞',30],['sa','TikTok','gifts/tiktok.png','Paper Crane','🕊',30],['jo','','🎁','Confetti','🎊',30]];
+const OLD=['TikTok','Cake','GG','Heart Me','Ice Cream Cone','Rose'];
 let cfg;try{cfg=JSON.parse(localStorage.getItem('climb')||'null')}catch(e){}
 if(!cfg)cfg={top:500,vol:80,teams:DEF.map(([f,cn,ci,hn,hi,p])=>({flag:f,cg:{name:cn,icon:ci},hg:{name:hn,icon:hi,power:p}}))};
+// تحديث: هدايا الطلوع الحقيقية بصورها، بس إذا لسا الهدية القديمة المؤقتة
+if((cfg.v||1)<2){cfg.teams.forEach((t,i)=>{if(DEF[i]&&t.cg&&t.cg.name===OLD[i])t.cg={name:DEF[i][1],icon:DEF[i][2]}});cfg.v=2}
 const save=()=>{try{localStorage.setItem('climb',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 // الربط مشترك مع سمعني
 let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
@@ -235,7 +243,8 @@ const W=370,TOP=98,BOT=320;
 const X=i=>W-(i+.5)*(W/N());
 const scale=()=>Math.max(.7,Math.min(1.5,(W/N())/42));
 const Y=i=>BOT-Math.min(1,st.pts[i]/cfg.top)*(BOT-TOP)-22*scale();
-const icon=(g,x,y,s)=>g&&g.icon&&String(g.icon).startsWith('data:')?`<image href="${esc(g.icon)}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`:`<text x="${x}" y="${y+s*.35}" text-anchor="middle" font-size="${s}">${esc(g&&g.icon||'🎁')}</text>`;
+const isImg=v=>/^data:|\.(png|webp|jpe?g|gif)$/i.test(String(v||''));
+const icon=(g,x,y,s)=>g&&isImg(g.icon)?`<image href="${esc(g.icon)}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`:`<text x="${x}" y="${y+s*.35}" text-anchor="middle" font-size="${s}">${esc(g&&g.icon||'🎁')}</text>`;
 function draw(){
   norm();const sp=W/N(),s=scale();let L='',P='',C='';
   cfg.teams.forEach((t,i)=>{const x=X(i),hw=Math.min(14,sp*.32);
@@ -248,7 +257,7 @@ function draw(){
       <use href="#F_${t.flag}" x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${(cw-10)*.6}"/>
       <rect x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${(cw-10)*.6}" fill="none" stroke="#fff6"/>
       <circle cx="${x+cw/2-4}" cy="${cy+4}" r="8" fill="#ffd34d"/><text x="${x+cw/2-4}" y="${cy+8}" text-anchor="middle" font-size="11" fill="#1d2b4a" font-family="Lalezar">${i+1}</text>
-      ${icon(t.cg,x-cw/4,cy+(cw-10)*.6+18,16)}${icon(t.hg,x+cw/4,cy+(cw-10)*.6+18,16)}
+      ${icon(t.cg,x-cw/4,cy+(cw-10)*.6+19,20)}${icon(t.hg,x+cw/4,cy+(cw-10)*.6+19,18)}
       <text x="${x+cw/4+8}" y="${cy+(cw-10)*.6+12}" font-size="8" fill="#ff6b5a">⚔</text>
       <text x="${x}" y="${cy+84}" text-anchor="middle" font-size="16" fill="#fff" font-family="Lalezar" id="pt${i}">${st.pts[i]}</text>
       ${st.wins[i]?`<text x="${x-cw/2+2}" y="${cy+4}" font-size="11">👑</text><text x="${x-cw/2+14}" y="${cy+5}" font-size="9" fill="#1d2b4a" font-weight="800" font-family="Tajawal">${st.wins[i]}</text>`:''}</g>`;
@@ -311,8 +320,10 @@ function avatarOf(u,d=0){if(!u||typeof u!=='object'||d>3)return '';
   for(const k of ['profilePictureUrl','avatarUrl','avatar','profilePicture','avatarThumb','avatarMedium']){const v=u[k];if(typeof v==='string'&&/^https?:/.test(v))return v;
     if(v&&typeof v==='object'){const l=v.url_list||v.urlList||v.urls||v.url;if(Array.isArray(l)&&l[0])return l[0];if(typeof l==='string')return l}}
   for(const v of Object.values(u)){if(v&&typeof v==='object'&&!Array.isArray(v)){const r=avatarOf(v,d+1);if(r)return r}}return ''}
+const glog=[];
+function logGift(g){if(!g||glog.includes(g))return;glog.unshift(g);glog.length=Math.min(glog.length,20);const e=$('glog');if(e)e.innerHTML=glog.map(x=>`<span>${esc(x)}</span>`).join('')}
 function onGift(name,pic,gift,count){
-  const g=lc(gift);if(!g)return;
+  logGift(String(gift||'').trim());const g=lc(gift);if(!g)return;
   let i=cfg.teams.findIndex(t=>lc(t.cg.name)===g);if(i>=0)return climb(i,count,name,pic);
   i=cfg.teams.findIndex(t=>lc(t.hg.name)===g);if(i>=0)return strike(i,(+cfg.teams[i].hg.power||0)*count,name,pic);
 }
@@ -349,11 +360,11 @@ $('bSnd').onclick=()=>{cfg.vol=cfg.vol>0?0:80;save();$('bSnd').textContent=cfg.v
 
 // ---- الإعدادات ----
 function flagOpts(sel){return Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('')}
-function icoBox(g,i,kind){const img=String(g.icon||'').startsWith('data:');return `<label class="ico" style="${img?'background-image:url('+esc(g.icon)+')':''}" title="صورة الهدية">${img?'':esc(g.icon||'🎁')}<input type="file" accept="image/*" data-ico="${i}" data-k="${kind}"></label>`}
+function icoBox(g,i,kind){const img=isImg(g.icon);return `<label class="ico" style="${img?'background-image:url('+esc(g.icon)+')':''}" title="صورة الهدية">${img?'':esc(g.icon||'🎁')}<input type="file" accept="image/*" data-ico="${i}" data-k="${kind}"></label>`}
 function teams(){
   $('teams').innerHTML=cfg.teams.map((t,i)=>`<div class="tm">
     <div class="tmh"><span class="n">${i+1}</span><svg viewBox="0 0 30 20"><use href="#F_${t.flag}"/></svg><select data-i="${i}" data-f="flag" aria-label="العلم">${flagOpts(t.flag)}</select>${N()>2?`<button class="btn alt" data-del="${i}">احذف</button>`:''}</div>
-    <div class="gr"><span class="t">هدية الطلوع (كل وحدة بدرجة)</span>${icoBox(t.cg,i,'cg')}<input dir="ltr" data-i="${i}" data-f="cg.name" value="${esc(t.cg.name)}" placeholder="Rose"><input class="emo" data-i="${i}" data-f="cg.icon" value="${String(t.cg.icon).startsWith('data:')?'':esc(t.cg.icon)}" placeholder="🌹" aria-label="إيموجي"></div>
+    <div class="gr"><span class="t">هدية الطلوع (كل وحدة بدرجة)</span>${icoBox(t.cg,i,'cg')}<input dir="ltr" data-i="${i}" data-f="cg.name" value="${esc(t.cg.name)}" placeholder="Rose"><input class="emo" data-i="${i}" data-f="cg.icon" value="${isImg(t.cg.icon)?'':esc(t.cg.icon)}" placeholder="🌹" aria-label="إيموجي"></div>
     <div class="gr"><span class="t">هدية الضرب ⚔ وقوتها</span>${icoBox(t.hg,i,'hg')}<input dir="ltr" data-i="${i}" data-f="hg.name" value="${esc(t.hg.name)}" placeholder="Doughnut"><input type="number" inputmode="numeric" data-i="${i}" data-f="hg.power" value="${esc(t.hg.power)}" aria-label="قوة الضربة"></div>
   </div>`).join('');
   $('addT').style.display=N()<8?'':'none';
