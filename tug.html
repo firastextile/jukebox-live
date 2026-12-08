@@ -636,19 +636,20 @@ function qTick(){if(!Q)return;if(qLeft<=0){const a=Q.a[0];Q=null;qShow(`⏱ ما
   $('qtime').textContent=qLeft--;qTimer=setTimeout(qTick,1000)}
 function qWin(u){const a=Q.a[0];Q=null;clearTimeout(qTimer);u.strikes=(u.strikes||0)+1;saveU();
   const av=`<i class="av">${esc((String(u.name||'؟').trim()[0])||'؟')}${u.pic?`<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</i>`;
-  qShow(`<span style="display:flex;align-items:center;gap:6px">${av}<span>${esc(u.name)} جاوب صح: <span style="color:var(--gold)">${esc(a)}</span><br><small style="font-weight:700;opacity:.85">معه ${u.strikes>1?u.strikes+' ضربات':'ضربة'} 👊 يكتب «ضربة» ليستعملها</small></span></span>`,'ok');$('qtime').textContent='✓';
+  qShow(`<span style="display:flex;align-items:center;gap:6px">${av}<span>${esc(u.name)} جاوب صح: <span style="color:var(--gold)">${esc(a)}</span><br><small style="font-weight:700;opacity:.85">معه ${u.strikes>1?u.strikes+' ضربات':'ضربة'} 👊 ${u.ch?'يكتب «ضربة» ليستعملها':'يعلّق اسم شخصية ليضرب فيها'}</small></span></span>`,'ok');$('qtime').textContent='✓';
   try{sfx('puff')}catch(e){}qTimer=setTimeout(qNext,cfg.qgap*1000)}
 const STRIKE=['ضربه','اضرب','ضرب','ضربة'].map(norm);
 function useStrike(u){if(!(u.strikes>0))return false;const t=u.ch&&sideOf(u.ch);
-  if(!t){feed(`👊 <b>${esc(u.name)}</b> معك ضربة، بس انضم لشخصية أول (علّق اسمها)`);return true}
+  if(!t){feed(`👊 <b>${esc(u.name)}</b> معك ضربة، علّق اسم شخصية وبتضرب فيها فوراً`);return true}
   if(over){feed(`👊 <b>${esc(u.name)}</b> استنى الجولة الجاية لتضرب`);return true}
   u.strikes--;saveU();action(t,u.ch,u,false);feed(`👊 <b>${esc(u.name)}</b> استعمل ضربته مع ${NAME[u.ch]}`);return true}
 function onChat(d,text){const [id,u]=who(d);
   if(Q&&isAns(text,Q))qWin(u);
   else if(norm(text).split(' ').some(w=>STRIKE.includes(w))&&useStrike(u)){}
   const c=matchChar(text);
-  if(c&&u.ch!==c){u.ch=c;const t=sideOf(c);feed(`<b>${esc(u.name)}</b> انضم ${li(NAME[c])} ${t==='r'?'🔴':'🔵'}`);decoSoon();
-    if(u.bal>0){const b=u.bal;u.bal=0;add(t,b*cfg.coin);feed(`🎁 <b>${esc(u.name)}</b> حوّل رصيده ${b} ${li(NAME[c])}`)}saveU()}
+  if(c&&u.ch!==c){const fresh=!u.ch;u.ch=c;const t=sideOf(c);feed(`<b>${esc(u.name)}</b> انضم ${li(NAME[c])} ${t==='r'?'🔴':'🔵'}`);decoSoon();
+    if(u.bal>0){const b=u.bal;u.bal=0;add(t,b*cfg.coin);feed(`🎁 <b>${esc(u.name)}</b> حوّل رصيده ${b} ${li(NAME[c])}`)}
+    if(fresh&&u.strikes>0)setTimeout(()=>useStrike(u),300);saveU()}
   const t=u.ch&&sideOf(u.ch);if(t)add(t,1)}
 function onLike(d){const [,u]=who(d);const t=u.ch&&sideOf(u.ch);const n=+(d.likeCount||d.count||1);if(t)add(t,Math.min(n,30)*.2)}
 const glog=[];
