@@ -198,12 +198,13 @@ const FLAGS={
 $('defs').insertAdjacentHTML('beforeend',Object.entries(FLAGS).map(([k,[,svg]])=>`<symbol id="F_${k}" viewBox="0 0 30 20" preserveAspectRatio="none">${svg}</symbol>`).join(''));
 
 // ---- الإعدادات ----
-const DEF=[['sy','GG','gifts/gg.png','Doughnut','🍩',30],['tr','Ice Cream Cone','gifts/icecream.png','Perfume','🧴',20],['eg','Heart Me','gifts/heartme.png','Rosa','🌹',10],['iq','Rose','gifts/rose.png','Hand Hearts','💞',30],['sa','TikTok','gifts/tiktok.png','Paper Crane','🕊',30],['jo','','🎁','Confetti','🎊',30]];
+const DEF=[['sy','GG','gifts/gg.png','Doughnut','🍩',30],['tr','Ice Cream Cone','gifts/icecream.png','Perfume','🧴',20],['eg','Heart Me','gifts/heartme.png','Rosa','🌹',10],['iq','Rose','gifts/rose.png','Hand Hearts','💞',30],['sa','TikTok','gifts/tiktok.png','Paper Crane','🕊',30],['jo','Tulip','gifts/tulip.png','Confetti','🎊',30]];
 const OLD=['TikTok','Cake','GG','Heart Me','Ice Cream Cone','Rose'];
 let cfg;try{cfg=JSON.parse(localStorage.getItem('climb')||'null')}catch(e){}
 if(!cfg)cfg={top:500,vol:80,teams:DEF.map(([f,cn,ci,hn,hi,p])=>({flag:f,cg:{name:cn,icon:ci},hg:{name:hn,icon:hi,power:p}}))};
 // تحديث: هدايا الطلوع الحقيقية بصورها، بس إذا لسا الهدية القديمة المؤقتة
 if((cfg.v||1)<2){cfg.teams.forEach((t,i)=>{if(DEF[i]&&t.cg&&t.cg.name===OLD[i])t.cg={name:DEF[i][1],icon:DEF[i][2]}});cfg.v=2}
+if(cfg.v<3){const j=cfg.teams.find(t=>t.flag==='jo');if(j&&(!j.cg.name||j.cg.name==='Rose'&&cfg.teams.filter(t=>t.cg.name==='Rose').length>1))j.cg={name:'Tulip',icon:'gifts/tulip.png'};cfg.v=3}
 const save=()=>{try{localStorage.setItem('climb',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 // الربط مشترك مع سمعني
 let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
