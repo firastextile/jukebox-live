@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أغاني</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: حديث وهادي، متل تطبيقات الموسيقى اليوم
    IDEA: الخلفية عليها بصمة الأغنية الشغالة: صورة الفنان ضبابية وموجة صوت
@@ -20,6 +20,73 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ---- ثيم الأسطوانات ---- */
+.skin-vinyl{font-family:Tajawal,'Readex Pro',sans-serif}
+.skin-vinyl .bgx{background:radial-gradient(110% 32% at 50% 0%,#5a1530 0%,transparent 70%),radial-gradient(110% 38% at 50% 100%,#4a1024 0%,transparent 70%),#1a0710}
+.skin-vinyl .bgx .imp,.skin-vinyl .bgx .wave,.skin-vinyl .bgx .grain,.skin-radio .bgx .imp,.skin-radio .bgx .wave,.skin-radio .bgx .grain{display:none}
+.skin-vinyl .bgx .bgimg.on,.skin-radio .bgx .bgimg.on{opacity:.16}
+.skin-vinyl .glass{background:linear-gradient(180deg,#3b0f22eb,#230812eb);border:1.5px solid #a8701c;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 3px #1a0710,0 10px 30px #0007}
+.skin-vinyl .np h1{font-family:Lalezar,sans-serif;font-weight:400;font-size:30px;color:#f2b84b}
+.skin-vinyl .art,.skin-vinyl .rec .ph{border-radius:50%;box-shadow:0 0 0 2px #000,0 8px 18px #000a}
+.skin-vinyl .art::before,.skin-vinyl .rec .ph::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;background:repeating-radial-gradient(circle,#0e0e0e 0 1.5px,#1d1d1d 1.5px 3px);-webkit-mask:radial-gradient(circle,transparent 0 54%,#000 55%);mask:radial-gradient(circle,transparent 0 54%,#000 55%);pointer-events:none}
+.skin-vinyl .art::after,.skin-vinyl .rec .ph::after{content:"";position:absolute;left:50%;top:50%;width:7%;height:7%;transform:translate(-50%,-50%);border-radius:50%;background:#1a0710;z-index:1}
+.skin-vinyl .art .lab{font-family:Lalezar,sans-serif;font-weight:400;font-size:22px}
+.skin-vinyl .art .eq{display:none!important}
+.skin-vinyl.playing .art,.skin-vinyl .rec.now .ph{animation:spin 2.4s linear infinite}
+.skin-vinyl.paused .art,.skin-vinyl.paused .rec.now .ph{animation-play-state:paused}
+.skin-vinyl .rec .no{z-index:2;font-family:Lalezar,sans-serif;font-weight:400;font-size:14px;background:#f2b84b;color:#1a0710;border-radius:99px}
+.skin-vinyl .rec .v,.skin-vinyl .rec .pg{z-index:2}
+.skin-vinyl .rec .v{background:#ff3d7f;color:#fff}
+.skin-vinyl .rec .nm{font-weight:800}
+.skin-vinyl .rec .g,.skin-vinyl .rec .g b{color:#f2b84b}
+.skin-vinyl .rec.lead .ph{box-shadow:0 0 0 2px #ff3d7f,0 0 16px #ff3d7f}
+.skin-vinyl .rec.now .ph{box-shadow:0 0 0 2.5px #f2b84b,0 0 18px #f2b84b}
+.skin-vinyl .vip{background:linear-gradient(90deg,#ff3d7f,#b3155a);border:0}
+.skin-vinyl .vip strong{background:#ffffff33;color:#fff;font-family:Lalezar,sans-serif;font-weight:400;font-size:18px}
+.skin-vinyl .live{background:#ff3d7f;border:0}
+.skin-vinyl .pp{background:#f2b84b}
+
+/* ---- ثيم الراديو ---- */
+.skin-radio{font-family:Tajawal,'Readex Pro',sans-serif}
+.skin-radio .bgx{background:radial-gradient(120% 40% at 50% 0%,#3b2230 0%,transparent 70%),radial-gradient(100% 40% at 50% 100%,#2a1a14 0%,transparent 70%),#170d10}
+.skin-radio .glass{background:linear-gradient(160deg,#5a3824 0%,#3a2418 55%,#2b190f 100%);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 0 #0006,0 12px 30px #000a}
+.skin-radio .np .inf{background:linear-gradient(180deg,#f6e7c8,#e9d3a8);color:#3a2418;border-radius:16px;padding:8px 10px;box-shadow:inset 0 2px 6px #0003}
+.skin-radio .tl{color:#7a5236}
+.skin-radio .live{background:#3a24181a;border-color:#3a241840;color:#3a2418}
+.skin-radio .np h1{font-family:Lalezar,sans-serif;font-weight:400;font-size:28px;color:#3a2418}
+.skin-radio .who{color:#3a2418}.skin-radio .who b{color:#d2432f}
+.skin-radio .bar{background:#3a241833}.skin-radio .bar i{background:#d2432f}
+.skin-radio .tm{color:#7a5236}
+.skin-radio .pp{background:radial-gradient(circle at 35% 30%,#f2c27a,#a8763e 60%,#6b4424);color:#2b190f}
+.skin-radio .art{border-radius:50%;overflow:visible;background:radial-gradient(circle,#2b190f 1.6px,transparent 2px) 0 0/8px 8px,#4a2e1d;box-shadow:inset 0 2px 8px #000a,0 0 0 3px #2b190f,0 0 0 5px #a8763e}
+.skin-radio .art .lab{inset:18%;border-radius:50%;box-shadow:0 0 0 3px #f6e7c8,0 0 18px #ffb54799;font-family:Lalezar,sans-serif;font-weight:400}
+.skin-radio.playing .art .lab{animation:glow 1.4s ease-in-out infinite}
+.skin-radio.paused .art .lab{animation-play-state:paused}
+@keyframes glow{50%{box-shadow:0 0 0 3px #f6e7c8,0 0 30px #ffb547}}
+.skin-radio .art .eq{display:none!important}
+.dial{display:none}
+.skin-radio .dial{display:block;position:relative;height:18px;margin:4px 0 2px;border-radius:7px;background:repeating-linear-gradient(90deg,#7a523670 0 1.5px,transparent 1.5px 10%) 5% 0/90% 55% no-repeat,linear-gradient(180deg,#fff6e0,#f2dfb6);box-shadow:inset 0 0 0 1px #3a241833}
+.skin-radio .dial i{position:absolute;top:2px;bottom:2px;width:3px;border-radius:3px;background:#d2432f;box-shadow:0 0 8px #ff6b5a;right:4%;transition:right .8s}
+.skin-radio .rec .ph{border-radius:18px;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 0 #0003,0 4px 10px #0007}
+.skin-radio .rec .no{background:#170d10cc;color:#ffcf7a;font-family:Lalezar,sans-serif;font-weight:400;font-size:14px}
+.skin-radio .rec .v{background:#ff6b5a;color:#fff}
+.skin-radio .rec .nm{color:#f6e7c8;font-weight:800}
+.skin-radio .rec .g{color:#e9c99a}.skin-radio .rec .g b{color:#ff8a6a}
+.skin-radio .rec.now .ph{box-shadow:0 0 0 2.5px #ffcf7a,0 0 16px #ffb547aa}
+.skin-radio .rec.lead .ph{box-shadow:0 0 0 2.5px #ff8a6a,0 0 14px #ff6b5a88}
+.skin-radio .vip{background:linear-gradient(90deg,#ff6b5a,#d2432f);border:0;box-shadow:inset 0 1px 0 #ffffff44}
+.skin-radio .vip strong{background:#ffffff33;color:#fff}
+
+/* اختيار الثيم بالإعدادات */
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.skins button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:#0004;font-size:14px;font-weight:600}
+.skins button.on{border-color:var(--a);background:#ffffff14}
+.skins i{width:54px;height:54px;border-radius:14px;display:block}
+.skins .sm i{background:linear-gradient(150deg,#d9b98a,#4a3a5a);box-shadow:inset 0 0 0 1px #fff3}
+.skins .sv i{border-radius:50%;background:radial-gradient(circle,#f2b84b 0 26%,transparent 27%),repeating-radial-gradient(circle,#0e0e0e 0 2px,#1d1d1d 2px 4px)}
+.skins .sr i{background:radial-gradient(circle,#ffcf7a 0 24%,transparent 25%),radial-gradient(circle,#2b190f 1.4px,transparent 1.8px) 0 0/6px 6px,linear-gradient(160deg,#5a3824,#2b190f)}
 </style>
 </head>
 <body>
@@ -97,6 +164,7 @@ button{cursor:pointer}
   <div class="inf">
     <div class="tl"><span class="live" id="live"><i></i>مباشر</span><span id="npTag">بانتظار أول طلب</span></div>
     <h1 id="npArtist">سمعني</h1>
+    <div class="dial" aria-hidden="true"><i id="needle"></i></div>
     <div class="who" id="npWho">التعليق برقم = صوت للأغنية الجاية</div>
     <div class="ctl"><button class="pp" id="bPause" aria-label="إيقاف مؤقت" disabled></button><div class="bar"><i id="prog"></i></div><span class="tm" id="tm"></span></div>
   </div>
@@ -239,6 +307,8 @@ button{cursor:pointer}
       <div><label for="vipIn">عدد العملات</label><input id="vipIn" type="number" min="1" inputmode="numeric"></div>
       <div><label for="vipName">أو اسم الهدية (اختياري)</label><input id="vipName" dir="ltr" placeholder="Money Gun"></div>
     </div>
+    <h3>الثيم</h3>
+    <div class="skins" id="skins"><button class="sm" data-skin="modern"><i></i>الحالي</button><button class="sv" data-skin="vinyl"><i></i>أسطوانات</button><button class="sr" data-skin="radio"><i></i>راديو</button></div>
     <h3>مساحة تيك توك</h3>
     <p>اللعبة بتنحصر بين أزرار تيك توك فوق ومنطقة التعليقات تحت. غيّر النسب إذا شي مغطّى عندك.</p>
     <div class="fld" style="margin-bottom:4px">
@@ -279,7 +349,13 @@ const COLORS=['#f2b84b','#ff7aa8','#7fd4c1','#f59a5c','#c9a3ff','#ffd86b','#8fc7
 const PAL=[['#e8b04a','#7a3b1d','#1d120c'],['#e7c2b0','#8a4a44','#1a1112'],['#5fb3a6','#1f4e5a','#0c1a1d'],['#e39a62','#6a2f1f','#1d0f0b'],['#b08ad9','#40306b','#120f1e'],['#d8c27c','#4a4a2a','#14140c'],['#8fb7e8','#2a3f6b','#0c1220'],['#e48a95','#6b2a3a','#1d0c11'],['#a7c97a','#2e5a3a','#0e1a10'],['#e6b8c8','#6a4a6b','#181019']];
 const DEF_THEME=['#d9b98a','#4a3a5a','#120e14'];
 const themeOf=i=>(i>=0&&cfg.recs[i].theme)||(i>=0?PAL[i%10]:DEF_THEME);
-function setTheme(t){const r=document.documentElement.style;r.setProperty('--a',t[0]);r.setProperty('--b',t[1]);r.setProperty('--c',t[2])}
+// الثيم: الحالي بياخد ألوانه من صورة الفنان، والأسطوانات والراديو إلهم ألوان ثابتة
+const SKIN_PAL={vinyl:['#f2b84b','#5a1530','#1a0710'],radio:['#ffcf7a','#5a3824','#170d10']};
+function applySkin(){const b=document.body;b.classList.remove('skin-vinyl','skin-radio');if(SKIN_PAL[cfg.skin])b.classList.add('skin-'+cfg.skin);
+  setTheme(typeof cur!=='undefined'&&cur&&cur.i>=0?themeOf(cur.i):DEF_THEME);
+  document.querySelectorAll('#skins button').forEach(x=>x.classList.toggle('on',x.dataset.skin===(cfg.skin||'modern')));if(typeof refit==='function')refit()}
+function setNeedle(i){const n=$('needle');if(n)n.style.right=(i>=0?4+(i%10)/9*90:4)+'%'}
+function setTheme(t){if(SKIN_PAL[cfg.skin])t=SKIN_PAL[cfg.skin];const r=document.documentElement.style;r.setProperty('--a',t[0]);r.setProperty('--b',t[1]);r.setProperty('--c',t[2])}
 // بنسحب ألوان الأغنية من صورة الفنان: لون لامع، ولون عميق، وخلفية غامقة من نفس اللون
 function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;
   if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s,l]}
@@ -399,7 +475,7 @@ async function start(item){
   $('npWho').innerHTML=isSt?'علّق برقم لتصوّت للأغنية الجاية':item.vote?`<b>${item.vote}</b> صوت من الجمهور`:`${avatar(item.user,item.av)}<span>بطلب من <b>${esc(item.user)}</b></span>`;
   const lab=$('bigLab');lab.textContent=isSt?'♪':r.photo?'':(r.artist||'♪').trim()[0];
   lab.style.backgroundImage=!isSt&&r.photo?cssUrl(r.photo):'';
-  setBg(r,item.i);document.body.classList.add('playing');
+  setBg(r,item.i);setNeedle(item.i);document.body.classList.add('playing');
   const art=$('big');art.classList.add('pop');setTimeout(()=>art.classList.remove('pop'),500);
   if(!isSt){shelf();const b=document.querySelector(`.rec[data-i="${item.i}"]`);b&&b.classList.add('pop')}
   markNow();strips();
@@ -416,7 +492,7 @@ async function start(item){
   else if(isSt)idle();
   else{let t=0;fake=setInterval(()=>{if(paused)return;t+=.1;$('prog').style.width=(t/8*100)+'%';if(t>=8)next()},100);toast('ما في مقطع محمّل لهالأسطوانة، تشغيل تجريبي 8 ثواني')}
 }
-function idle(){cur=null;stop();pauseUI();setBg(null);document.body.classList.remove('playing');$('npTag').textContent='بانتظار أول طلب';$('npArtist').textContent='سمعني';$('npWho').textContent='التعليق برقم = صوت للأغنية الجاية';const l=$('bigLab');l.textContent='♪';l.style.backgroundImage='';$('tm').textContent='';$('prog').style.width='0';markNow();strips()}
+function idle(){cur=null;stop();pauseUI();setBg(null);setNeedle(-1);document.body.classList.remove('playing');$('npTag').textContent='بانتظار أول طلب';$('npArtist').textContent='سمعني';$('npWho').textContent='التعليق برقم = صوت للأغنية الجاية';const l=$('bigLab');l.textContent='♪';l.style.backgroundImage='';$('tm').textContent='';$('prog').style.width='0';markNow();strips()}
 function next(){
   if(queue.length)return start(queue.shift());
   const L=leader(cur?cur.i:-1);
@@ -564,6 +640,7 @@ function fillFields(){$('rotIn').value=cfg.rot;$('vipIn').value=cfg.vip;$('ztIn'
 $('bSet').onclick=()=>{fillFields();rows();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{cfg.rot=Math.min(120,Math.max(3,+$('rotIn').value||10));showPage(0,false);cfg.vip=Math.max(1,+$('vipIn').value||500);cfg.zt=Math.min(40,Math.max(0,+$('ztIn').value||0));cfg.zb=Math.min(60,Math.max(0,+$('zbIn').value||0));zones();cfg.dur=Math.max(10,+$('durIn').value||180);cfg.vipName=$('vipName').value.trim();save();shelf();$('ov').classList.remove('on')};
 $('wsGo').onclick=connect;
+$('skins').addEventListener('click',e=>{const b=e.target.closest('[data-skin]');if(!b)return;cfg.skin=b.dataset.skin;save();applySkin();toast('الثيم: '+b.textContent.trim())});
 
 // ---- حفظ واسترجاع نسخة كاملة: ملف واحد فيه الإعدادات وكل المقاطع والصور ----
 // الشكل: "SMN1" + طول الوصف (4 بايت) + وصف JSON + الملفات ورا بعض
@@ -685,7 +762,7 @@ function fit(){const b=$('band'),f=$('fit');
 let fitQ=0;const refit=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fit)};
 new ResizeObserver(refit).observe($('band'));
 {let w='';for(let i=0;i<72;i++){const h=10+Math.abs(Math.sin(i*.55)*Math.cos(i*.21))*90;w+=`<rect x="${i*5}" y="${55-h/2}" width="2.4" height="${h}" rx="1.2"/>`}$('wave').innerHTML=w}
-zones();setTheme(DEF_THEME);
+zones();applySkin();
 volUI();shelf();strips();pauseUI();
 // تحميل الصور من IndexedDB، ونقل الصور القديمة المحفوظة كنص لهونيك
 (async()=>{await dbReady;let ch=false;
