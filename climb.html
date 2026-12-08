@@ -32,12 +32,12 @@ button{cursor:pointer}
 .cloud::before{width:40%;height:180%;left:15%;bottom:20%}.cloud::after{width:30%;height:140%;right:18%;bottom:25%}
 @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
 .city{position:absolute;left:0;right:0;bottom:30%;height:12%;background:linear-gradient(180deg,#8aa6c8,#6d86a8);opacity:.5;clip-path:polygon(0 60%,6% 60%,6% 30%,14% 30%,14% 50%,22% 50%,22% 15%,30% 15%,30% 45%,40% 45%,40% 25%,48% 25%,48% 55%,58% 55%,58% 10%,66% 10%,66% 40%,76% 40%,76% 28%,84% 28%,84% 50%,92% 50%,92% 35%,100% 35%,100% 100%,0 100%)}
-.shade{position:absolute;left:0;right:0;bottom:0;height:var(--zb,33%);z-index:0;pointer-events:none;background:#0d1426e0}
+.shade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--zb,33%) + 13%);z-index:0;pointer-events:none;background:linear-gradient(180deg,#0d142600 0%,#0d14268c 18%,#0d1426e6 34%,#0d1426f2 100%)}
 .band{position:relative;z-index:1;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 .fit{width:390px;flex:none;transform-origin:top center;padding:4px 10px;display:flex;flex-direction:column;gap:6px}
 .zbot{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding:0 10px 10px}
 </style>
-<div class="shade" aria-hidden="true"></div><div class="bg"><span class="cloud" style="width:90px;top:12%;animation-delay:-10s"></span><span class="cloud" style="width:60px;top:22%;animation-delay:-35s;animation-duration:80s"></span><span class="cloud" style="width:110px;top:6%;animation-delay:-50s;animation-duration:95s"></span><div class="city"></div></div>
+<div class="bg"><span class="cloud" style="width:90px;top:12%;animation-delay:-10s"></span><span class="cloud" style="width:60px;top:22%;animation-delay:-35s;animation-duration:80s"></span><span class="cloud" style="width:110px;top:6%;animation-delay:-50s;animation-duration:95s"></span><div class="city"></div></div><div class="shade" aria-hidden="true"></div>
 <div></div>
 
 <main class="band" id="band"><div class="fit" id="fit">
@@ -77,6 +77,14 @@ button{cursor:pointer}
 .heli .rot{transform-origin:60px 6px;animation:rot .09s linear infinite alternate}
 @keyframes rot{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
 .cl.lift{transition:transform 1.8s ease-in-out}
+.heli.landed .rot{animation-duration:.35s}
+.pilot{position:absolute;left:0;top:0}
+.pilot .phug{display:none}.pilot.hug .phug{display:inline}.pilot.hug .pwalk{display:none}
+.pilot .pb{animation:idle .35s ease-in-out infinite alternate}.pilot.hug .pb{animation:cheer .6s ease-in-out infinite alternate}
+.cf{position:absolute;top:-12px;width:6px;height:10px;border-radius:1px;animation:cf 3s linear forwards}
+@keyframes cf{to{transform:translateY(470px) rotate(600deg)}}
+.hrt{position:absolute;font-size:16px;transform:translate(-50%,0);animation:dmg 1.5s ease-out forwards}
+.winbar .cd{display:inline-block;margin-top:4px;font-size:11px;color:#fff9;font-weight:700}
 .sup{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:99px;background:var(--navy);box-shadow:0 4px 10px #0004;font-size:12px;font-weight:800;white-space:nowrap;max-width:120px;animation:pop .3s cubic-bezier(.3,1.5,.5,1);transition:opacity .4s}
 .sup.out{opacity:0}
 .sup b{overflow:hidden;text-overflow:ellipsis;font-weight:800}
@@ -192,6 +200,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <h2>الإعدادات</h2>
   <p>لكل سلم: العلم، وهدية الطلوع (كل وحدة بدرجة)، وهدية الضرب وقوتها. اسم الهدية لازم يكون متل ما بيبعته تيك توك، متل Rose أو Doughnut. اكبس على المربع لتحط صورة الهدية.</p>
   <div class="fld"><div><label class="l" for="topIn">القمة (كم نقطة لحتى يوصل)</label><input id="topIn" type="number" min="10" inputmode="numeric"></div><div><label class="l" for="volIn">الصوت %</label><input id="volIn" type="number" min="0" max="100" inputmode="numeric"></div></div>
+  <div class="fld" style="grid-template-columns:1fr"><div><label class="l" for="vppIn">كم تكبيسة (رقم بالتعليق) = نقطة</label><input id="vppIn" type="number" min="1" max="50" inputmode="numeric"></div></div>
   <h3>أغاني الدول</h3>
   <p>الأغنية بتشتغل لما دولتها تتصدّر، وإذا تقدّمت دولة تانية بتنتقل لأغنيتها بالتدريج، وإذا رجعت بتكمّل من مكان ما وقفت. اختار كل الأغاني مرة وحدة، والتطبيق بيعرف كل وحدة لمين من اسمها.</p>
   <label class="btn" style="display:inline-grid;place-items:center;cursor:pointer">🎵 حمّل أغاني الدول<input type="file" id="songsIn" accept="audio/*" multiple hidden></label>
@@ -286,7 +295,7 @@ let st={pts:[],wins:[]};try{st=JSON.parse(localStorage.getItem('climbSt')||'null
 const N=()=>cfg.teams.length;
 function norm(){st.votes=st.votes||[];while(st.votes.length<N())st.votes.push(0);st.votes.length=N();while(st.pts.length<N())st.pts.push(0);st.pts.length=N();while(st.wins.length<N())st.wins.push(0);st.wins.length=N()}norm();
 const saveSt=()=>{try{localStorage.setItem('climbSt',JSON.stringify(st))}catch(e){}};
-let over=false,pending=null;
+let over=false,pending=null;const vpp=()=>Math.max(1,Math.round(+cfg.vpp||4)),CELEB=60;
 
 // ---- أغاني الدول: بتنحفظ مع أغاني سمعني بنفس المخزن (وبتدخل بالنسخة الكاملة) ----
 cfg.songs=cfg.songs||{};
@@ -327,7 +336,7 @@ function tensionOn(){if(tens)return;const a=ac();if(!a)return;const g=a.createGa
   tens.timer=setInterval(tick,60);tick()}
 function tensionOff(){if(!tens)return;const t=tens,a=ac();tens=null;try{t.g.gain.linearRampToValueAtTime(0,a.currentTime+.8)}catch(e){}setTimeout(()=>{clearInterval(t.timer);try{t.g.disconnect()}catch(e){}},900)}
 function tied(){const v=[...st.pts].sort((a,b)=>b-a);return v.length>1&&v[0]>0&&v[1]>0&&v[0]-v[1]<=Math.max(2,cfg.top*.01)}
-function music(){if(!over&&tied()){switchSong(null);tensionOn()}else{tensionOff();switchSong(songLeader())}refreshBubbles()}
+function music(){tensionOff();if(!over&&tied())switchSong(null);else switchSong(songLeader());refreshBubbles()}
 function stopSongs(){curF=null;for(const f in players){const a=players[f];fadeTo(a,0,700,()=>{a.pause();a._started=false})}}
 function resetPlayer(f){const a=players[f];if(a){a.pause();URL.revokeObjectURL(a.src);delete players[f]}if(curF===f)curF=null}
 
@@ -345,9 +354,9 @@ function noise(d,v,f1,f2){const a=ac();if(!a||!vol())return;const t=a.currentTim
   s.connect(fl).connect(g).connect(a.destination);s.start(t)}
 let lastStep=0;
 const sfx={
-  step(){const n=performance.now();if(n-lastStep<110)return;lastStep=n;tone(520+Math.random()*120,.07,'square',.06)},
+  step(){const n=performance.now();if(n-lastStep<110)return;lastStep=n;tone(700+Math.random()*120,.05,'triangle',.035)},
   whoosh(){noise(.45,.35,500,3500)},
-  hit(){noise(.18,.6,600,120);tone(110,.25,'sine',.6,-60);tone(1400,.08,'square',.08)},
+  hit(){noise(.22,.95,900,110);noise(.06,.7,2500,800);tone(95,.32,'sine',.95,-55);tone(190,.12,'triangle',.35,-90);tone(1400,.06,'square',.08)},
   fall(){tone(1000,1,'triangle',.16,-850)},
   win(){[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'square',.13),i*120));setTimeout(()=>noise(.6,.25,2000,6000),700)}
 };
@@ -379,7 +388,7 @@ function draw(){
       <text x="${x+cw/4}" y="${iy+21}" text-anchor="middle" font-size="9.5" fill="#7ee0a8" font-family="Tajawal" font-weight="800">أمام</text>
       <text x="${x-cw/4}" y="${iy+21}" text-anchor="middle" font-size="9.5" fill="#ff8a6a" font-family="Tajawal" font-weight="800">ضرب</text>
       <text x="${x}" y="${iy+38}" text-anchor="middle" font-size="10" fill="#fff" font-family="Tajawal" font-weight="800">صوت ${i+1}</text>
-      <rect x="${x-cw/2+7}" y="${iy+43}" width="${cw-14}" height="4" rx="2" fill="#ffffff26"/><rect id="vb${i}" x="${x-cw/2+7}" y="${iy+43}" width="${(cw-14)*(st.votes[i]%10)/10}" height="4" rx="2" fill="#7ee0a8" data-w="${cw-14}"/>
+      <rect x="${x-cw/2+7}" y="${iy+43}" width="${cw-14}" height="4" rx="2" fill="#ffffff26"/><rect id="vb${i}" x="${x-cw/2+7}" y="${iy+43}" width="${(cw-14)*(st.votes[i]%vpp())/vpp()}" height="4" rx="2" fill="#7ee0a8" data-w="${cw-14}"/>
       ${t.vg&&t.vg.name?`<g><circle cx="${x+cw/2-9}" cy="${cy+fh+1}" r="12" fill="#1d2b4a" stroke="#ffd34d" stroke-width="1.2"/>${icon(t.vg,x+cw/2-9,cy+fh+1,19)}</g>`:''}
       ${st.wins[i]?`<text x="${x-cw/2+2}" y="${cy+4}" font-size="11">👑</text><text x="${x-cw/2+14}" y="${cy+5}" font-size="9" fill="#1d2b4a" font-weight="800" font-family="Tajawal">${st.wins[i]}</text>`:''}</g>`;
   });
@@ -463,17 +472,50 @@ function heli(i,name,pic){
   h.animate([{transform:pos(-80,10)},{transform:pos(x,y-12*s)}],{duration:1300,easing:'ease-out',fill:'forwards'}).onfinish=()=>{
     w.classList.add('win','lift');w.style.transform=`translate(${x}px,${ty}px)`;
     h.animate([{transform:pos(x,y-12*s)},{transform:pos(x,ty-12*s)}],{duration:1800,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
-      setTimeout(()=>{h.animate([{transform:pos(x,ty-12*s)},{transform:pos(W+120,-60)}],{duration:1300,easing:'ease-in',fill:'forwards'}).onfinish=()=>h.remove()},300);
-      w.classList.remove('lift');st.pts[i]=cfg.top;saveSt();over=false;win(i)}}}
-function win(i){
-  over=true;tensionOff();switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
-  const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${X(i)}px,${PLAT-26*scale()}px)`;
-  $('winbar').innerHTML=`<svg width="54" height="36" viewBox="0 0 30 20" style="border-radius:4px"><use href="#F_${cfg.teams[i].flag}"/></svg><b>${esc(tname(i))}</b>وصل القمة!`;$('winbar').classList.add('on');
+      h.querySelector('line')?.remove();w.classList.remove('lift');st.pts[i]=cfg.top;saveSt();over=false;win(i,h,pos(x,ty-12*s))}}}
+const HELI_SVG=`<svg viewBox="0 0 120 80" width="120" height="80"><g class="rot"><rect x="8" y="4" width="104" height="4" rx="2" fill="#333"/></g><rect x="57" y="7" width="6" height="8" fill="#444"/>
+    <path d="M30 18h46a18 18 0 0 1 0 36H38a14 14 0 0 1-14-14V24a6 6 0 0 1 6-6z" fill="#e23b3b"/><path d="M62 22h14a14 14 0 0 1 12 14H62z" fill="#9fd8ff"/>
+    <rect x="-6" y="28" width="34" height="6" rx="3" fill="#c42f2f"/><rect x="-8" y="20" width="5" height="16" rx="2" fill="#333"/>
+    <rect x="32" y="58" width="50" height="3" rx="1.5" fill="#333"/><rect x="40" y="53" width="3" height="6" fill="#333"/><rect x="70" y="53" width="3" height="6" fill="#333"/></svg>`;
+const PILOT_SVG=`<svg viewBox="-24 -22 48 54" width="48" height="54" style="overflow:visible"><g class="pb">
+  <line x1="-3.5" y1="17" x2="-6" y2="28" stroke="#2f3b2a" stroke-width="3.2" stroke-linecap="round"/><line x1="3.5" y1="17" x2="6" y2="28" stroke="#2f3b2a" stroke-width="3.2" stroke-linecap="round"/>
+  <rect x="-6.5" y="0" width="13" height="17" rx="3" fill="#5b6b3a"/><rect x="-1" y="2" width="2" height="13" fill="#3f4a28"/>
+  <circle cx="0" cy="-6" r="5.5" fill="#e0b088"/><path d="M-6.5-6.5a6.5 6.5 0 0 1 13 0z" fill="#3f4a28"/><rect x="-5" y="-8" width="10" height="3" rx="1.5" fill="#222" opacity=".85"/>
+  <path d="M-2.3-3.4q2.3 2 4.6 0" fill="none" stroke="#2b1a10" stroke-width=".9"/>
+  <g class="pwalk"><line x1="-6" y1="4" x2="-8" y2="13" stroke="#e0b088" stroke-width="3" stroke-linecap="round"/><line x1="6" y1="4" x2="8" y2="13" stroke="#e0b088" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="phug"><path d="M6 4q10 1 17 6" fill="none" stroke="#e0b088" stroke-width="3" stroke-linecap="round"/><path d="M-6 5q8 9 26 8" fill="none" stroke="#e0b088" stroke-width="3" stroke-linecap="round"/></g></g></svg>`;
+let celeb=null;
+function endCeleb(){if(!celeb)return;const c=celeb;celeb=null;c.timers.forEach(clearTimeout);clearInterval(c.iv);c.els.forEach(e=>e.remove())}
+function confetti(fx){const C=['#ffd34d','#ff6b5a','#7ee0a8','#6fbdf7','#c9a3ff'];for(let k=0;k<6;k++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*W)+'px';e.style.background=C[k%5];e.style.animationDuration=(2.2+Math.random()*1.6)+'s';fx.append(e);setTimeout(()=>e.remove(),4000)}}
+function win(i,h,hpos){
+  over=true;tensionOff();endCeleb();switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
+  const fx=$('fx'),s=scale(),x=X(i),wy=PLAT-26*s;
+  const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${x}px,${wy}px)`;
+  let left0=CELEB;const cd=()=>`<small class="cd">الاحتفال ${Math.floor(left0/60)}:${String(left0%60).padStart(2,'0')}</small>`;
+  const wb=$('winbar');wb.innerHTML=`<svg width="54" height="36" viewBox="0 0 30 20" style="border-radius:4px"><use href="#F_${cfg.teams[i].flag}"/></svg><b>${esc(tname(i))}</b>وصل القمة!<br>${cd()}`;wb.classList.add('on');
   feed(`👑 <b>${esc(tname(i))}</b> وصل القمة!`);
-  setTimeout(()=>{sfx.fall();cfg.teams.forEach((_,k)=>{if(k===i)return;st.pts[k]=0;const e=$('cl'+k);e.classList.add('fall');e.style.transform=`translate(${X(k)}px,${BOT+20}px)`;setTimeout(()=>{e.classList.remove('fall');place(k)},1150)});saveSt()},900);
-  setTimeout(()=>{$('winbar').classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;st.sup=[];refreshBubbles();
+  const c=celeb={timers:[],els:[],iv:0},T=(f,ms)=>c.timers.push(setTimeout(()=>{if(celeb===c)f()},ms));
+  c.iv=setInterval(()=>{left0=Math.max(0,left0-1);const e=wb.querySelector('.cd');if(e)e.outerHTML=cd();if(left0%2===0)confetti(fx)},1000);confetti(fx);
+  T(()=>{sfx.fall();cfg.teams.forEach((_,k)=>{if(k===i)return;st.pts[k]=0;const e=$('cl'+k);e.classList.add('fall');e.style.transform=`translate(${X(k)}px,${BOT+20}px)`;setTimeout(()=>{e.classList.remove('fall');place(k)},1150)});saveSt()},900);
+  // الهليكوبتر بتهبط عالقمة جنب الفائز، والطيار بينزل يحضنه
+  const pos=(px,py)=>`translate(${px-57}px,${py-80}px)`,ly=PLAT+22,gap=15*s;
+  let side=-1,hx=x-gap-10-63;if(hx-57<0){side=1;hx=x+gap+10+57}
+  if(!h){h=document.createElement('div');h.className='heli';h.innerHTML=HELI_SVG;fx.append(h);hpos=pos(side<0?-80:W+80,-40);heliSound(3.2)}else heliSound(2.4);
+  c.els.push(h);
+  const fly=(a,b,d,e)=>h.animate([{transform:a},{transform:b}],{duration:d,easing:e,fill:'forwards'});
+  T(()=>{fly(hpos,pos(hx,ly),1800,'ease-in-out').onfinish=()=>{if(celeb!==c)return;h.classList.add('landed');
+    const p=document.createElement('div');p.className='pilot';p.innerHTML=PILOT_SVG;fx.append(p);c.els.push(p);
+    const pp=px=>`translate(${px-24}px,${wy-22}px) scale(${side<0?s:-s},${s})`;p.style.transformOrigin='24px 22px';
+    const door=hx-57+44,tx=x+side*gap;p.style.transform=pp(door);
+    p.animate([{transform:pp(door),opacity:0},{transform:pp(door),opacity:1,offset:.15},{transform:pp(tx),opacity:1}],{duration:1500,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+      if(celeb!==c)return;p.classList.add('hug');tone(660,.12,'triangle',.1);setTimeout(()=>tone(880,.16,'triangle',.1),130);
+      const heart=()=>{const e=document.createElement('div');e.className='hrt';e.textContent='💛';e.style.left=(x+side*gap/2)+'px';e.style.top=(wy-14*s)+'px';fx.append(e);setTimeout(()=>e.remove(),1600)};
+      heart();c.iv2=setInterval(()=>{if(celeb!==c)return clearInterval(c.iv2);heart()},1700)}}},150);
+  // آخر الاحتفال: الطيار بيرجع والهليكوبتر بتطير
+  T(()=>{clearInterval(c.iv2);const p=fx.querySelector('.pilot');if(p)p.remove();heliSound(2);h.classList.remove('landed');fly(pos(hx,ly),pos(side<0?W+140:-140,-70),2000,'ease-in')},(CELEB-3)*1000);
+  T(()=>{endCeleb();wb.classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;st.sup=[];refreshBubbles();
     if(pending){pending.forEach((n,k)=>{if(n)st.pts[k]=Math.min(cfg.top-1,n)});pending=null}
-    saveSt();draw();stopSongs();setTimeout(music,800);feed('جولة جديدة! ابعت هدية بلدك')},8000);
+    saveSt();draw();stopSongs();setTimeout(music,800);feed('جولة جديدة! ابعت هدية بلدك')},CELEB*1000);
 }
 
 // ---- أحداث البث ----
@@ -490,8 +532,8 @@ function vote(id,name,pic,text){setId(id);
   const t=String(text||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
   const m=t.match(/^\D*?([1-9])\D*$/);if(!m)return;const i=+m[1]-1;if(i>=N())return;
   st.votes[i]=(st.votes[i]||0)+1;
-  const bar=$('vb'+i);if(bar)bar.setAttribute('width',(+bar.dataset.w)*(st.votes[i]%10)/10);
-  if(st.votes[i]%10===0){climb(i,1,name,pic);feed(`🗳 أصوات ${esc(tname(i))} كمّلت 10 · +1`)}else saveSt();
+  const v=vpp(),bar=$('vb'+i);if(bar)bar.setAttribute('width',(+bar.dataset.w)*(st.votes[i]%v)/v);
+  if(st.votes[i]%v===0){climb(i,1,name,pic);feed(`🗳 أصوات ${esc(tname(i))} كمّلت ${v} · +1`)}else saveSt();
 }
 function onGift(name,pic,gift,count,id){setId(id||name);
   logGift(String(gift||'').trim());const g=lc(gift);if(!g)return;
@@ -528,7 +570,7 @@ $('bHit').onclick=()=>{mode=mode==='hit'?'':'hit';$('bHit').classList.toggle('on
 $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;
   let i=Math.floor((W-sx)/(UW/N()));if(i<0||i>=N())return;
   setId('test');if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
-$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);st.sup=[];refreshBubbles();saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
+$('bReset').onclick=()=>{endCeleb();$('winbar').classList.remove('on');document.querySelectorAll('.cl.win').forEach(e=>e.classList.remove('win'));st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);st.sup=[];refreshBubbles();saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
 $('bBack').onclick=()=>{location.href='index.html'};
 // بتطبيق السلالم لحاله ما في رجعة لسمعني
 if(/solo/.test(location.search)){$('bBack').remove();document.querySelector('.tools').style.gridTemplateColumns='44px 44px repeat(3,minmax(0,1fr))'}
@@ -574,7 +616,7 @@ function teams(){
   </div>`).join('');
   $('addT').style.display=N()<8?'':'none';
 }
-function fill(){$('topIn').value=cfg.top;$('volIn').value=cfg.vol??80;$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';teams()}
+function fill(){$('topIn').value=cfg.top;$('volIn').value=cfg.vol??80;$('vppIn').value=vpp();$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';teams()}
 // الترس: كبسة بتظهّر أو بتخبّي الأزرار، وكبستين ورا بعض بيفتحوا الإعدادات
 let gearT=0,gearTap=0,toolsHide=0;
 function toolsAuto(){clearTimeout(toolsHide);toolsHide=setTimeout(()=>$('tools').classList.add('min'),8000)}
@@ -582,7 +624,7 @@ $('bSet').onclick=()=>{const now=Date.now();
   if(now-gearTap<350){clearTimeout(gearT);gearTap=0;fill();$('ov').classList.add('on');return}
   gearTap=now;gearT=setTimeout(()=>{const t=$('tools');t.classList.toggle('min');if(!t.classList.contains('min'))toolsAuto()},360)};
 $('tools').addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('#bSet')==null)toolsAuto()});
-$('bClose').onclick=()=>{if(prevA){prevA.pause()}cfg.top=Math.max(10,Math.round(+$('topIn').value||500));cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
+$('bClose').onclick=()=>{if(prevA){prevA.pause()}cfg.top=Math.max(10,Math.round(+$('topIn').value||500));cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));cfg.vpp=Math.max(1,Math.min(50,Math.round(+$('vppIn').value||4)));cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
   $('bSnd').textContent=cfg.vol>0?'🔊':'🔇';save();zones();norm();st.pts=st.pts.map(p=>Math.min(p,cfg.top));saveSt();draw();$('ov').classList.remove('on')};
 $('ov').addEventListener('input',e=>{const t=e.target,i=t.dataset.i,f=t.dataset.f;if(i==null||!f)return;const tm=cfg.teams[i];
   if(f==='flag')tm.flag=t.value;else{const[a,b]=f.split('.');tm[a]=tm[a]||{icon:'🚁'};if(b==='icon'){if(t.value)tm[a].icon=t.value}else tm[a][b]=b==='power'?Math.max(0,+t.value||0):t.value}
