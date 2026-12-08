@@ -32,11 +32,12 @@ button{cursor:pointer}
 .cloud::before{width:40%;height:180%;left:15%;bottom:20%}.cloud::after{width:30%;height:140%;right:18%;bottom:25%}
 @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
 .city{position:absolute;left:0;right:0;bottom:30%;height:12%;background:linear-gradient(180deg,#8aa6c8,#6d86a8);opacity:.5;clip-path:polygon(0 60%,6% 60%,6% 30%,14% 30%,14% 50%,22% 50%,22% 15%,30% 15%,30% 45%,40% 45%,40% 25%,48% 25%,48% 55%,58% 55%,58% 10%,66% 10%,66% 40%,76% 40%,76% 28%,84% 28%,84% 50%,92% 50%,92% 35%,100% 35%,100% 100%,0 100%)}
+.shade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--zb,33%) + 30px);z-index:0;pointer-events:none;background:linear-gradient(180deg,#0d142600 0,#0d1426b3 30px,#0d1426e6 100%)}
 .band{position:relative;z-index:1;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 .fit{width:390px;flex:none;transform-origin:top center;padding:4px 10px;display:flex;flex-direction:column;gap:6px}
 .zbot{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding:0 10px 10px}
 </style>
-<div class="bg"><span class="cloud" style="width:90px;top:12%;animation-delay:-10s"></span><span class="cloud" style="width:60px;top:22%;animation-delay:-35s;animation-duration:80s"></span><span class="cloud" style="width:110px;top:6%;animation-delay:-50s;animation-duration:95s"></span><div class="city"></div></div>
+<div class="shade" aria-hidden="true"></div><div class="bg"><span class="cloud" style="width:90px;top:12%;animation-delay:-10s"></span><span class="cloud" style="width:60px;top:22%;animation-delay:-35s;animation-duration:80s"></span><span class="cloud" style="width:110px;top:6%;animation-delay:-50s;animation-duration:95s"></span><div class="city"></div></div>
 <div></div>
 
 <main class="band" id="band"><div class="fit" id="fit">
@@ -50,6 +51,10 @@ button{cursor:pointer}
 .cl.win .pole{display:inline}
 .cl.win .backflag{display:none}
 .cl .body{transform-box:fill-box;transform-origin:center}
+.cl .idle{animation:idle .7s ease-in-out infinite alternate}
+@keyframes idle{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+.cl.win .idle{animation:cheer .5s ease-in-out infinite alternate}
+@keyframes cheer{to{transform:translateY(-5px)}}
 .cl.hit .body{animation:hit .12s ease-in-out 5 alternate}
 @keyframes hit{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .cl.fall{transition:transform 1.1s cubic-bezier(.5,0,.9,.6)}
@@ -58,6 +63,10 @@ button{cursor:pointer}
 .cl.climb .body{animation:step .25s ease-in-out}
 @keyframes step{50%{transform:translateY(-3px)}}
 .fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.heli{position:absolute;left:0;top:0;filter:drop-shadow(0 6px 6px #0004)}
+.heli .rot{transform-origin:60px 6px;animation:rot .09s linear infinite alternate}
+@keyframes rot{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
+.cl.lift{transition:transform 1.8s ease-in-out}
 .sup{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:99px;background:var(--navy);box-shadow:0 4px 10px #0004;font-size:12px;font-weight:800;white-space:nowrap;max-width:120px;animation:pop .3s cubic-bezier(.3,1.5,.5,1);transition:opacity .4s}
 .sup.out{opacity:0}
 .sup b{overflow:hidden;text-overflow:ellipsis;font-weight:800}
@@ -81,15 +90,15 @@ button{cursor:pointer}
   <svg id="svg" viewBox="0 0 370 430" aria-hidden="true">
     <defs id="defs">
       <g id="worker">
-        <line x1="-6" y1="4" x2="-10" y2="-4" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/>
-        <line x1="6" y1="4" x2="10" y2="-4" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/>
-        <line x1="-3.5" y1="17" x2="-7" y2="26" stroke="#3a4a6b" stroke-width="3.2" stroke-linecap="round"/>
-        <line x1="3.5" y1="17" x2="7" y2="24" stroke="#3a4a6b" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="-6" y1="4" x2="-10" y2="-4" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"><animate attributeName="y2" values="-4;0;-4" dur=".7s" repeatCount="indefinite"/></line>
+        <line x1="6" y1="4" x2="10" y2="-4" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"><animate attributeName="y2" values="0;-4;0" dur=".7s" repeatCount="indefinite"/></line>
+        <line x1="-3.5" y1="17" x2="-7" y2="26" stroke="#3a4a6b" stroke-width="3.2" stroke-linecap="round"><animate attributeName="y2" values="26;23;26" dur=".7s" repeatCount="indefinite"/></line>
+        <line x1="3.5" y1="17" x2="7" y2="24" stroke="#3a4a6b" stroke-width="3.2" stroke-linecap="round"><animate attributeName="y2" values="23;26;23" dur=".7s" repeatCount="indefinite"/></line>
         <circle cx="0" cy="-6" r="5.5" fill="#c98b5a"/>
         <path d="M-6.5-7a6.5 6.5 0 0 1 13 0v1.5h-13z" fill="#ffc400"/><rect x="-7.5" y="-6.5" width="15" height="2" rx="1" fill="#e0a800"/>
       </g>
     </defs>
-    <rect x="0" y="90" width="370" height="5" rx="2" fill="#1d2b4a" opacity=".35"/>
+    <rect x="0" y="124" width="370" height="5" rx="2" fill="#1d2b4a" opacity=".35"/>
     <g id="lad"></g><g id="ppl"></g><g id="chips"></g>
   </svg>
   <div class="fx" id="fx"></div>
@@ -282,7 +291,21 @@ async function switchSong(f){
   a._v=0;try{a.volume=0}catch(e){}a.play().catch(()=>{});fadeTo(a,1,1500)}
 function songLeader(){let b=-1,m=0;st.pts.forEach((p,i)=>{if(p>m){m=p;b=i}});
   if(b<0)return null;const cf=cfg.teams.findIndex(t=>t.flag===curF);if(cf>=0&&st.pts[cf]===m)return curF;return cfg.teams[b].flag}
-function music(){switchSong(songLeader())}
+// موسيقى تنافسية بالكود لما أول اثنين بنفس المستوى
+let tens=null;
+function tensionOn(){if(tens)return;const a=ac();if(!a)return;const g=a.createGain();g.gain.value=0;g.connect(a.destination);
+  g.gain.linearRampToValueAtTime(.55*vol(),a.currentTime+1);tens={g,next:a.currentTime+.1,step:0,timer:null};
+  const bass=[55,55,65.4,55,49,55,73.4,65.4];
+  const hit=(t,f,d,type,v,slide)=>{const o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e).connect(g);o.start(t);o.stop(t+d+.02)};
+  const nz=(t,d,v,f)=>{const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='highpass';fl.frequency.value=f;const e=a.createGain();e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(e).connect(g);s.start(t)};
+  const tick=()=>{if(!tens)return;while(tens.next<a.currentTime+.3){const t=tens.next,st8=tens.step%16;
+      if(st8%4===0)hit(t,150,.18,'sine',.9,-110);if(st8%8===4)nz(t,.12,.5,1500);nz(t,.03,.12,7000);
+      if(st8%2===0)hit(t,bass[(tens.step>>1)%8],.2,'sawtooth',.18);if(st8===14||st8===15)hit(t,880,.06,'square',.08);
+      tens.step++;tens.next+=60/150/4}};
+  tens.timer=setInterval(tick,60);tick()}
+function tensionOff(){if(!tens)return;const t=tens,a=ac();tens=null;try{t.g.gain.linearRampToValueAtTime(0,a.currentTime+.8)}catch(e){}setTimeout(()=>{clearInterval(t.timer);try{t.g.disconnect()}catch(e){}},900)}
+function tied(){const v=[...st.pts].sort((a,b)=>b-a);return v.length>1&&v[0]>0&&v[1]>0&&v[0]-v[1]<=Math.max(2,cfg.top*.01)}
+function music(){if(!over&&tied()){switchSong(null);tensionOn()}else{tensionOff();switchSong(songLeader())}refreshBubbles()}
 function stopSongs(){curF=null;for(const f in players){const a=players[f];fadeTo(a,0,700,()=>{a.pause();a._started=false})}}
 function resetPlayer(f){const a=players[f];if(a){a.pause();URL.revokeObjectURL(a.src);delete players[f]}if(curF===f)curF=null}
 
@@ -308,7 +331,7 @@ const sfx={
 };
 
 // ---- الرسم ----
-const W=370,TOP=98,BOT=320;
+const W=370,TOP=132,BOT=320,PLAT=124;
 const X=i=>W-(i+.5)*(W/N());
 const scale=()=>Math.max(.7,Math.min(1.5,(W/N())/42));
 const Y=i=>BOT-Math.min(1,st.pts[i]/cfg.top)*(BOT-TOP)-22*scale();
@@ -319,21 +342,25 @@ function draw(){
   cfg.teams.forEach((t,i)=>{const x=X(i),hw=Math.min(14,sp*.32);
     L+=`<rect x="${x-hw-2.6}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/><rect x="${x+hw}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/>`;
     for(let y=TOP+6;y<BOT;y+=12)L+=`<rect x="${x-hw}" y="${y}" width="${hw*2}" height="2.4" rx="1" fill="#b07a42"/>`;
-    P+=`<g class="cl" id="cl${i}" style="transform:translate(${x}px,${Y(i)}px)"><g transform="scale(${s})"><g class="body"><use href="#worker"/><g class="backflag"><use href="#F_${t.flag}" x="-6.5" y="0" width="13" height="17"/><rect x="-6.5" y="0" width="13" height="17" rx="3" fill="none" stroke="#0004"/></g></g>
-      <g class="pole"><g><animateTransform attributeName="transform" type="rotate" values="-28 9 -5;28 9 -5;-28 9 -5" dur="1s" repeatCount="indefinite"/><line x1="9" y1="-3" x2="9" y2="-36" stroke="#6b3b14" stroke-width="1.6" stroke-linecap="round"/><use href="#F_${t.flag}" x="9" y="-36" width="24" height="16"/></g></g></g></g>`;
+    P+=`<g class="cl" id="cl${i}" style="transform:translate(${x}px,${Y(i)}px)"><g transform="scale(${s})"><g class="body"><g class="idle" style="animation-delay:-${(i*.23)%0.7}s"><use href="#worker"/><g class="backflag"><use href="#F_${t.flag}" x="-6.5" y="0" width="13" height="17"/><rect x="-6.5" y="0" width="13" height="17" rx="3" fill="none" stroke="#0004"/></g>
+      <g class="pole"><g><animateTransform attributeName="transform" type="rotate" values="-12 9 -4;12 9 -4;-12 9 -4" dur="1.2s" repeatCount="indefinite"/>
+        <line x1="9" y1="-2" x2="9" y2="-50" stroke="#5a3010" stroke-width="2.2" stroke-linecap="round"/><circle cx="9" cy="-51" r="1.8" fill="#ffd34d"/>
+        <g><animateTransform attributeName="transform" type="skewY" values="0;-10;0;10;0" dur=".9s" repeatCount="indefinite" additive="sum"/><use href="#F_${t.flag}" x="10" y="-50" width="33" height="22"/><rect x="10" y="-50" width="33" height="22" fill="none" stroke="#0003"/></g></g></g></g></g></g></g>`;
     const cw=Math.min(58,sp-6),cy=BOT+12;
-    C+=`<g><rect x="${x-cw/2}" y="${cy}" width="${cw}" height="92" rx="10" fill="#1d2b4a" stroke="#ffffff40" id="chip${i}"/>
-      <use href="#F_${t.flag}" x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${(cw-10)*.6}"/>
-      <rect x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${(cw-10)*.6}" fill="none" stroke="#fff6"/>
+    const fh=(cw-10)*.6,iy=cy+fh+22;
+    C+=`<g><rect x="${x-cw/2}" y="${cy}" width="${cw}" height="${fh+58}" rx="10" fill="#1d2b4a" stroke="#ffffff40" id="chip${i}"/>
+      <use href="#F_${t.flag}" x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${fh}"/>
+      <rect x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${fh}" fill="none" stroke="#fff6"/>
       <circle cx="${x+cw/2-4}" cy="${cy+4}" r="8" fill="#ffd34d"/><text x="${x+cw/2-4}" y="${cy+8}" text-anchor="middle" font-size="11" fill="#1d2b4a" font-family="Lalezar">${i+1}</text>
-      ${icon(t.cg,x-cw/4,cy+(cw-10)*.6+19,20)}${icon(t.hg,x+cw/4,cy+(cw-10)*.6+19,18)}
-      <text x="${x+cw/4+8}" y="${cy+(cw-10)*.6+12}" font-size="8" fill="#ff6b5a">⚔</text>
-      <text x="${x}" y="${cy+84}" text-anchor="middle" font-size="16" fill="#fff" font-family="Lalezar" id="pt${i}">${st.pts[i]}</text>
+      ${icon(t.cg,x+cw/4,iy,19)}${icon(t.hg,x-cw/4,iy,19)}
+      <text x="${x+cw/4}" y="${iy+21}" text-anchor="middle" font-size="9.5" fill="#7ee0a8" font-family="Tajawal" font-weight="800">أمام</text>
+      <text x="${x-cw/4}" y="${iy+21}" text-anchor="middle" font-size="9.5" fill="#ff8a6a" font-family="Tajawal" font-weight="800">ضرب</text>
+      ${t.vg&&t.vg.name?`<g>${icon(t.vg,x+cw/2-3,cy+fh+4,13)}</g>`:''}
       ${st.wins[i]?`<text x="${x-cw/2+2}" y="${cy+4}" font-size="11">👑</text><text x="${x-cw/2+14}" y="${cy+5}" font-size="9" fill="#1d2b4a" font-weight="800" font-family="Tajawal">${st.wins[i]}</text>`:''}</g>`;
   });
   $('lad').innerHTML=L;$('ppl').innerHTML=P;$('chips').innerHTML=C;
 }
-function place(i,cls){const e=$('cl'+i);if(!e)return;e.style.transform=`translate(${X(i)}px,${Y(i)}px)`;const p=$('pt'+i);if(p)p.textContent=Math.round(st.pts[i]);
+function place(i,cls){const e=$('cl'+i);if(!e)return;e.style.transform=`translate(${X(i)}px,${Y(i)}px)`;
   if(cls){e.classList.remove(cls);void e.getBBox;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),600)}}
 const leader=()=>{let b=0;st.pts.forEach((p,i)=>{if(p>st.pts[b])b=i});return b};
 const feed=h=>{$('feed').innerHTML=h};
@@ -344,7 +371,11 @@ const avatar=(name,url)=>`<i class="av">${esc((String(name||'؟').trim()[0])||'�
 const bubbles={};
 function support(i,name,pic){if(!name)return;let b=bubbles[i];if(!b){b=document.createElement('div');b.className='sup';$('fx').append(b);bubbles[i]=b}
   b.innerHTML=avatar(name,pic)+`<b>${esc(name)}</b>`;b.classList.remove('out');b.style.left=X(i)+'px';b.style.top=(Y(i)-12*scale())+'px';
-  clearTimeout(b._t);b._t=setTimeout(()=>b.classList.add('out'),3200)}
+  b._at=Date.now();clearTimeout(b._t);b._t=setTimeout(refreshBubbles,3300)}
+// فقاعة داعم المتصدّر بتضل فوقه، والباقي بيختفوا بعد 3 ثواني
+function refreshBubbles(){const L=over?-1:(()=>{let b=-1,m=0;st.pts.forEach((p,k)=>{if(p>m){m=p;b=k}});return b})();
+  for(const k in bubbles){const b=bubbles[k];if(+k===L)b.classList.remove('out');else if(Date.now()-(b._at||0)>3100)b.classList.add('out')}}
+setInterval(refreshBubbles,1000);
 function moveBubbles(){for(const i in bubbles){const b=bubbles[i];if(+i<N()){b.style.left=X(+i)+'px';b.style.top=(Y(+i)-12*scale())+'px'}}}
 
 // ---- اللعب ----
@@ -372,9 +403,30 @@ function strike(i,power,name,pic){
     feed(`<b>${esc(name||tname(i))}</b> ${esc(tname(i))} ضرب ${esc(tname(tgt))} · −${Math.round(before-st.pts[tgt])}`);
   };
 }
+// هدية VIP: هليكوبتر بتشيل العامل للقمة وهو عم يلوّح بالعلم
+function heliSound(sec){const a=ac();if(!a||!vol())return;const t0=a.currentTime,g=a.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5*vol(),t0+.6);g.gain.setValueAtTime(.5*vol(),t0+sec-.8);g.gain.linearRampToValueAtTime(0,t0+sec);g.connect(a.destination);
+  const o=a.createOscillator();o.type='sawtooth';o.frequency.value=58;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;const og=a.createGain();og.gain.value=.25;o.connect(lp).connect(og).connect(g);o.start(t0);o.stop(t0+sec);
+  const n=a.sampleRate*.05,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=(Math.random()*2-1)*(1-k/n);
+  for(let t=t0;t<t0+sec;t+=.075){const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const e=a.createGain();e.gain.value=.9;s.connect(f).connect(e).connect(g);s.start(t)}}
+function heli(i,name,pic){
+  if(over)return;over=true;tensionOff();switchSong(cfg.teams[i].flag);support(i,name,pic);heliSound(5);
+  feed(`🚁 <b>${esc(name||'')}</b> بعت هليكوبتر لـ${esc(tname(i))}!`);
+  const fx=$('fx'),h=document.createElement('div');h.className='heli';
+  h.innerHTML=`<svg viewBox="0 0 120 80" width="120" height="80"><g class="rot"><rect x="8" y="4" width="104" height="4" rx="2" fill="#333"/></g><rect x="57" y="7" width="6" height="8" fill="#444"/>
+    <path d="M30 18h46a18 18 0 0 1 0 36H38a14 14 0 0 1-14-14V24a6 6 0 0 1 6-6z" fill="#e23b3b"/><path d="M62 22h14a14 14 0 0 1 12 14H62z" fill="#9fd8ff"/>
+    <rect x="-6" y="28" width="34" height="6" rx="3" fill="#c42f2f"/><rect x="-8" y="20" width="5" height="16" rx="2" fill="#333"/>
+    <rect x="32" y="58" width="50" height="3" rx="1.5" fill="#333"/><rect x="40" y="53" width="3" height="6" fill="#333"/><rect x="70" y="53" width="3" height="6" fill="#333"/>
+    <line x1="57" y1="54" x2="57" y2="80" stroke="#6b3b14" stroke-width="2"/></svg>`;fx.append(h);
+  const w=$('cl'+i),s=scale(),x=X(i),y=Y(i),ty=PLAT-26*s,rope=60+12*s;
+  const pos=(px,py)=>`translate(${px-57}px,${py-80}px)`;
+  h.animate([{transform:pos(-80,10)},{transform:pos(x,y-12*s)}],{duration:1300,easing:'ease-out',fill:'forwards'}).onfinish=()=>{
+    w.classList.add('win','lift');w.style.transform=`translate(${x}px,${ty}px)`;
+    h.animate([{transform:pos(x,y-12*s)},{transform:pos(x,ty-12*s)}],{duration:1800,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+      setTimeout(()=>{h.animate([{transform:pos(x,ty-12*s)},{transform:pos(W+120,-60)}],{duration:1300,easing:'ease-in',fill:'forwards'}).onfinish=()=>h.remove()},300);
+      w.classList.remove('lift');st.pts[i]=cfg.top;saveSt();over=false;win(i)}}}
 function win(i){
-  over=true;switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
-  const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${X(i)}px,${90-26*scale()}px)`;if(bubbles[i])bubbles[i].classList.add('out');
+  over=true;tensionOff();switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
+  const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${X(i)}px,${PLAT-26*scale()}px)`;if(bubbles[i])bubbles[i].classList.add('out');
   $('winbar').innerHTML=`<svg width="54" height="36" viewBox="0 0 30 20" style="border-radius:4px"><use href="#F_${cfg.teams[i].flag}"/></svg><b>${esc(tname(i))}</b>وصل القمة!`;$('winbar').classList.add('on');
   feed(`👑 <b>${esc(tname(i))}</b> وصل القمة!`);
   setTimeout(()=>{sfx.fall();cfg.teams.forEach((_,k)=>{if(k===i)return;st.pts[k]=0;const e=$('cl'+k);e.classList.add('fall');e.style.transform=`translate(${X(k)}px,${BOT+20}px)`;setTimeout(()=>{e.classList.remove('fall');place(k)},1150)});saveSt()},900);
@@ -394,6 +446,7 @@ function logGift(g){if(!g||glog.includes(g))return;glog.unshift(g);glog.length=M
 function onGift(name,pic,gift,count){
   logGift(String(gift||'').trim());const g=lc(gift);if(!g)return;
   let i=cfg.teams.findIndex(t=>lc(t.cg.name)===g);if(i>=0)return climb(i,count,name,pic);
+  i=cfg.teams.findIndex(t=>t.vg&&lc(t.vg.name)===g);if(i>=0)return heli(i,name,pic);
   i=cfg.teams.findIndex(t=>lc(t.hg.name)===g);if(i>=0)return strike(i,(+cfg.teams[i].hg.power||0)*count,name,pic);
 }
 function handle(raw){let m;try{m=JSON.parse(raw)}catch(e){return}
@@ -423,7 +476,7 @@ $('bHit').onclick=()=>{mode=mode==='hit'?'':'hit';$('bHit').classList.toggle('on
 $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;
   let i=Math.floor((W-sx)/(W/N()));if(i<0||i>=N())return;
   if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
-$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);saveSt();over=false;draw();stopSongs();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
+$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
 $('bBack').onclick=()=>{location.href='index.html'};
 // بتطبيق السلالم لحاله ما في رجعة لسمعني
 if(/solo/.test(location.search)){$('bBack').remove();document.querySelector('.tools').style.gridTemplateColumns='44px 44px repeat(3,minmax(0,1fr))'}
@@ -463,6 +516,7 @@ function teams(){
   $('teams').innerHTML=cfg.teams.map((t,i)=>`<div class="tm">
     <div class="tmh"><span class="n">${i+1}</span><svg viewBox="0 0 30 20"><use href="#F_${t.flag}"/></svg><select data-i="${i}" data-f="flag" aria-label="العلم">${flagOpts(t.flag)}</select>${N()>2?`<button class="btn alt" data-del="${i}">احذف</button>`:''}</div>
     <div class="gr"><span class="t">هدية الطلوع (كل وحدة بدرجة)</span>${icoBox(t.cg,i,'cg')}<input dir="ltr" data-i="${i}" data-f="cg.name" value="${esc(t.cg.name)}" placeholder="Rose"><input class="emo" data-i="${i}" data-f="cg.icon" value="${isImg(t.cg.icon)?'':esc(t.cg.icon)}" placeholder="🌹" aria-label="إيموجي"></div>
+    <div class="gr"><span class="t">هدية VIP 🚁 (هليكوبتر بتشيله للقمة)</span>${icoBox(t.vg||{icon:'🚁'},i,'vg')}<input dir="ltr" data-i="${i}" data-f="vg.name" value="${esc(t.vg&&t.vg.name||'')}" placeholder="اختار هدية"><button class="btn alt" data-clrvip="${i}" style="min-height:42px;padding:0 6px;font-size:13px">شيل</button></div>
     ${songRow(t,i)}
     <div class="gr"><span class="t">هدية الضرب ⚔ وقوتها</span>${icoBox(t.hg,i,'hg')}<input dir="ltr" data-i="${i}" data-f="hg.name" value="${esc(t.hg.name)}" placeholder="Doughnut"><input type="number" inputmode="numeric" data-i="${i}" data-f="hg.power" value="${esc(t.hg.power)}" aria-label="قوة الضربة"></div>
   </div>`).join('');
@@ -473,7 +527,7 @@ $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{if(prevA){prevA.pause()}cfg.top=Math.max(10,Math.round(+$('topIn').value||500));cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
   $('bSnd').textContent=cfg.vol>0?'🔊':'🔇';save();zones();norm();st.pts=st.pts.map(p=>Math.min(p,cfg.top));saveSt();draw();$('ov').classList.remove('on')};
 $('ov').addEventListener('input',e=>{const t=e.target,i=t.dataset.i,f=t.dataset.f;if(i==null||!f)return;const tm=cfg.teams[i];
-  if(f==='flag')tm.flag=t.value;else{const[a,b]=f.split('.');if(b==='icon'){if(t.value)tm[a].icon=t.value}else tm[a][b]=b==='power'?Math.max(0,+t.value||0):t.value}
+  if(f==='flag')tm.flag=t.value;else{const[a,b]=f.split('.');tm[a]=tm[a]||{icon:'🚁'};if(b==='icon'){if(t.value)tm[a].icon=t.value}else tm[a][b]=b==='power'?Math.max(0,+t.value||0):t.value}
   save();if(f==='flag'){teams();draw()}});
 $('songsIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const ok=[],miss=[];
   for(const f of fs){const k=Object.keys(KEYS).find(c=>KEYS[c].test(f.name));if(k){await setSong(k,f);ok.push(FLAGS[k][0])}else miss.push(f.name)}
@@ -486,6 +540,7 @@ $('ov').addEventListener('change',async e=>{const t=e.target;
     URL.revokeObjectURL(u);cfg.teams[t.dataset.ico][t.dataset.k].icon=c.toDataURL('image/png');save();teams();draw();toast('تم حفظ صورة الهدية')};im.src=u});
 let prevA=null;
 $('ov').addEventListener('click',async e=>{
+  const cv=e.target.dataset.clrvip;if(cv!=null){delete cfg.teams[cv].vg;save();teams();draw();return}
   const pb=e.target.closest('[data-pick]');if(pb){openPick(+pb.dataset.pick,pb.dataset.k);return}
   const pv=e.target.dataset.prev;if(pv){const s=cfg.songs[pv],b=s&&await idbGet(s.key);if(!b)return;if(prevA){prevA.pause();URL.revokeObjectURL(prevA.src)}
     prevA=new Audio(URL.createObjectURL(b));prevA.currentTime=s.start||0;prevA.volume=vol();prevA.play().catch(()=>{});const pa=prevA;setTimeout(()=>{pa.pause()},8000);toast('عم يشغّل 8 ثواني من الثانية '+(s.start||0));return}
@@ -496,14 +551,14 @@ $('addT').onclick=()=>{if(N()>=8)return;const used=new Set(cfg.teams.map(t=>t.fl
   cfg.teams.push({flag:f,cg:{name:'',icon:'🎁'},hg:{name:'',icon:'⚔',power:20}});norm();save();saveSt();teams();draw()};
 // اختيار الهدية من المكتبة
 let pick=null;
-function openPick(i,k){pick={i,k};const t=cfg.teams[i],cur=t[k].name;
-  $('pkT').textContent=(k==='cg'?'هدية طلوع ':'هدية ضرب ')+(FLAGS[t.flag]?.[0]||'');
-  $('pgrid').innerHTML=LIB.map((g,n)=>{let who='';cfg.teams.forEach((o,j)=>{if(j===i&&o[k].name===g.name)return;if(o.cg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' طلوع';if(o.hg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' ضرب'});
+function openPick(i,k){pick={i,k};const t=cfg.teams[i],cur=(t[k]||{}).name;
+  $('pkT').textContent=({cg:'هدية طلوع ',hg:'هدية ضرب ',vg:'هدية VIP 🚁 '})[k]+(FLAGS[t.flag]?.[0]||'');
+  $('pgrid').innerHTML=LIB.map((g,n)=>{let who='';cfg.teams.forEach((o,j)=>{if(j===i&&(o[k]||{}).name===g.name)return;if(o.cg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' طلوع';if(o.hg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' ضرب';if(o.vg&&o.vg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' VIP'});
     return `<button class="pg${g.name===cur?' sel':''}" data-g="${n}"><img src="${esc(g.icon)}" alt="">${esc(g.ar)}<b>${g.coins} 🪙</b>${who?`<small>${esc(who)}</small>`:''}</button>`}).join('');
   $('pk').classList.add('on')}
-function assignGift(g){const{i,k}=pick,t=cfg.teams[i],old={...t[k]};
+function assignGift(g){const{i,k}=pick,t=cfg.teams[i],old={...(t[k]||{})};
   // إذا الهدية مأخوذة، منبدّلها مع الهدية القديمة
-  cfg.teams.forEach((o,j)=>{for(const kk of ['cg','hg']){if((j!==i||kk!==k)&&o[kk].name===g.name){o[kk]={...o[kk],name:old.name,icon:old.icon};if(kk==='hg'&&old.power==null)o.hg.power=o.hg.power||20;toast('تبدّلت مع '+(FLAGS[o.flag]?.[0]||''))}}});
+  cfg.teams.forEach((o,j)=>{for(const kk of ['cg','hg','vg']){if(!o[kk])continue;if((j!==i||kk!==k)&&o[kk].name===g.name){if(!old.name){o[kk]={...o[kk],name:'',icon:kk==='vg'?'🚁':'🎁'};toast('صارت هدية '+(FLAGS[o.flag]?.[0]||'')+' فاضية، اختارلها وحدة');continue}o[kk]={...o[kk],name:old.name,icon:old.icon};if(kk==='hg'&&old.power==null)o.hg.power=o.hg.power||20;toast('تبدّلت مع '+(FLAGS[o.flag]?.[0]||''))}}});
   t[k]=k==='hg'?{name:g.name,icon:g.icon,power:g.coins??t.hg.power}:{name:g.name,icon:g.icon};
   save();teams();draw();$('pk').classList.remove('on')}
 $('pgrid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)assignGift(LIB[+b.dataset.g])});
