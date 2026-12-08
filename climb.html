@@ -142,6 +142,18 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
 .addl{width:100%;min-height:52px;border-radius:14px;border:2px dashed var(--gold);background:#ffffff0d;color:#fff;font-size:16px;font-weight:800}
 #wsState{font-size:13px;margin-top:6px}
 .emo{width:72px!important}
+.gr .ico{border-style:dashed}
+.pk{position:fixed;inset:0;z-index:25;background:#0d1426fa;display:none;overflow-y:auto;padding:16px;color:#fff}
+.pk.on{display:block}
+.pkin{max-width:560px;margin:0 auto}
+.pkin h2{font:28px/1.1 Lalezar,sans-serif;font-weight:400;color:var(--gold);margin:6px 0 4px}
+.pkin p{color:#ffffffa8;font-size:14px;margin:0 0 12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pg{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:1.5px solid #ffffff22;background:#ffffff0d;font-size:13px;line-height:1.2;text-align:center}
+.pg img{width:54px;height:54px;object-fit:contain}
+.pg b{color:var(--gold);font-size:12px}
+.pg small{color:#ff8a6a;font-size:12px}
+.pg.sel{border-color:var(--gold);background:#ffd34d22}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 64px 40px 40px;gap:6px;align-items:center;margin-top:8px;padding:6px;border-radius:10px;background:#0004}
 .sg .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg input{min-height:36px!important;padding:2px 6px!important;text-align:center}
@@ -172,6 +184,13 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div class="fld"><div><label class="l" for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr"></div><div><label class="l" for="ttKey">مفتاح API</label><input id="ttKey" dir="ltr" type="password"></div></div>
   <div class="rowb"><button class="btn" id="wsGo">اربط</button></div>
   <div id="wsState"></div>
+</div></div>
+<div class="pk" id="pk"><div class="pkin">
+  <button class="close" id="pkX">رجوع</button>
+  <h2 id="pkT">اختار الهدية</h2>
+  <p>إذا الهدية مأخوذة لدولة تانية، بيتبدّلوا.</p>
+  <div class="pgrid" id="pgrid"></div>
+  <label class="btn" style="display:inline-grid;place-items:center;margin-top:12px;cursor:pointer">📷 هدية مخصّصة بصورة من عندك<input type="file" accept="image/*" id="pkImg" hidden></label>
 </div></div>
 <div class="toast" id="toast"></div>
 </div>
@@ -207,13 +226,20 @@ const FLAGS={
 $('defs').insertAdjacentHTML('beforeend',Object.entries(FLAGS).map(([k,[,svg]])=>`<symbol id="F_${k}" viewBox="0 0 30 20" preserveAspectRatio="none">${svg}</symbol>`).join(''));
 
 // ---- الإعدادات ----
-const DEF=[['sy','GG','gifts/gg.png','Doughnut','🍩',30],['tr','Ice Cream Cone','gifts/icecream.png','Perfume','🧴',20],['eg','Heart Me','gifts/heartme.png','Rosa','🌹',10],['iq','Rose','gifts/rose.png','Hand Hearts','💞',30],['sa','TikTok','gifts/tiktok.png','Paper Crane','🕊',30],['jo','Tulip','gifts/tulip.png','Confetti','🎊',30]];
+// مكتبة الهدايا: الاسم بالإنجليزي متل ما بيبعته تيك توك، الاسم بالعربي، الصورة، السعر
+const LIB=[['GG','جبتها صح','gifts/gg.png',1],['Ice Cream Cone','آيس كريم','gifts/icecream.png',1],['Heart Me','أحبك كثيراً','gifts/heartme.png',1],['Rose','وردة','gifts/rose.png',1],['TikTok','TikTok','gifts/tiktok.png',1],['Tulip','زهرة تيوليب','gifts/tulip.png',1],
+  ['Love Perfume','عطر الحب','gifts/loveperfume.png',5],['Wacky Reactions','ردود أفعال غريبة','gifts/wacky.png',5],['Turkish Coffee','قهوة تركية','gifts/turkcoffee.png',5],['Evil Eye','خرزة زرقاء','gifts/evileye.png',5],['Heart','قلب','gifts/heart.png',10],['Rosa','روزا','gifts/rosa.png',10]]
+  .map(([name,ar,icon,coins])=>({name,ar,icon,coins}));
+const L=n=>LIB.find(g=>g.name===n);
+const DEF=[['sy','GG','Love Perfume'],['tr','Ice Cream Cone','Wacky Reactions'],['eg','Heart Me','Turkish Coffee'],['iq','Rose','Evil Eye'],['sa','TikTok','Heart'],['jo','Tulip','Rosa']]
+  .map(([f,c,h])=>[f,c,L(c).icon,h,L(h).icon,L(h).coins]);
 const OLD=['TikTok','Cake','GG','Heart Me','Ice Cream Cone','Rose'];
 let cfg;try{cfg=JSON.parse(localStorage.getItem('climb')||'null')}catch(e){}
 if(!cfg)cfg={top:500,vol:80,teams:DEF.map(([f,cn,ci,hn,hi,p])=>({flag:f,cg:{name:cn,icon:ci},hg:{name:hn,icon:hi,power:p}}))};
 // تحديث: هدايا الطلوع الحقيقية بصورها، بس إذا لسا الهدية القديمة المؤقتة
 if((cfg.v||1)<2){cfg.teams.forEach((t,i)=>{if(DEF[i]&&t.cg&&t.cg.name===OLD[i])t.cg={name:DEF[i][1],icon:DEF[i][2]}});cfg.v=2}
-if(cfg.v<3){const j=cfg.teams.find(t=>t.flag==='jo');if(j&&(!j.cg.name||j.cg.name==='Rose'&&cfg.teams.filter(t=>t.cg.name==='Rose').length>1))j.cg={name:'Tulip',icon:'gifts/tulip.png'};cfg.v=3}
+if((cfg.v||1)<3){const j=cfg.teams.find(t=>t.flag==='jo');if(j&&(!j.cg.name||j.cg.name==='Rose'&&cfg.teams.filter(t=>t.cg.name==='Rose').length>1))j.cg={name:'Tulip',icon:'gifts/tulip.png'};cfg.v=Math.max(cfg.v||1,3)}
+if(cfg.v<4){const OLDH=['Doughnut','Perfume','Rosa','Hand Hearts','Paper Crane','Confetti'];cfg.teams.forEach((t,i)=>{if(DEF[i]&&t.hg&&t.hg.name===OLDH[i])t.hg={name:DEF[i][3],icon:DEF[i][4],power:DEF[i][5]}});cfg.v=4}
 const save=()=>{try{localStorage.setItem('climb',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 // الربط مشترك مع سمعني
 let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
@@ -399,7 +425,8 @@ $('bSnd').onclick=()=>{cfg.vol=cfg.vol>0?0:80;save();for(const f in players)try{
 
 // ---- الإعدادات ----
 function flagOpts(sel){return Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('')}
-function icoBox(g,i,kind){const img=isImg(g.icon);return `<label class="ico" style="${img?'background-image:url('+esc(g.icon)+')':''}" title="صورة الهدية">${img?'':esc(g.icon||'🎁')}<input type="file" accept="image/*" data-ico="${i}" data-k="${kind}"></label>`}
+function icoBox(g,i,kind){const img=isImg(g.icon);return `<button class="ico" data-pick="${i}" data-k="${kind}" aria-label="اختار الهدية" style="${img?'background-image:url('+esc(g.icon)+')':''}">${img?'':esc(g.icon||'🎁')}</button>`}
+function icoBoxOld(g,i,kind){const img=isImg(g.icon);return `<label class="ico" style="${img?'background-image:url('+esc(g.icon)+')':''}" title="صورة الهدية">${img?'':esc(g.icon||'🎁')}<input type="file" accept="image/*" data-ico="${i}" data-k="${kind}"></label>`}
 function songRow(t,i){const s=cfg.songs[t.flag];
   return s?`<div class="sg"><span class="nm">🎵 ${esc(s.name)}</span><input type="number" min="0" inputmode="numeric" data-start="${t.flag}" value="${s.start||0}" aria-label="تبلش من الثانية" title="تبلش من الثانية"><button data-prev="${t.flag}" aria-label="اسمع">▶</button><button data-rmsong="${t.flag}" aria-label="شيل">✕</button></div>`
    :`<div class="sg"><label class="up">🎵 أغنية ${esc(FLAGS[t.flag]?.[0]||'')}<input type="file" accept="audio/*" data-song="${t.flag}" hidden></label></div>`}
@@ -431,6 +458,7 @@ $('ov').addEventListener('change',async e=>{const t=e.target;
     URL.revokeObjectURL(u);cfg.teams[t.dataset.ico][t.dataset.k].icon=c.toDataURL('image/png');save();teams();draw();toast('تم حفظ صورة الهدية')};im.src=u});
 let prevA=null;
 $('ov').addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-pick]');if(pb){openPick(+pb.dataset.pick,pb.dataset.k);return}
   const pv=e.target.dataset.prev;if(pv){const s=cfg.songs[pv],b=s&&await idbGet(s.key);if(!b)return;if(prevA){prevA.pause();URL.revokeObjectURL(prevA.src)}
     prevA=new Audio(URL.createObjectURL(b));prevA.currentTime=s.start||0;prevA.volume=vol();prevA.play().catch(()=>{});const pa=prevA;setTimeout(()=>{pa.pause()},8000);toast('عم يشغّل 8 ثواني من الثانية '+(s.start||0));return}
   const rs=e.target.dataset.rmsong;if(rs){const s=cfg.songs[rs];if(s)idbDel(s.key);delete cfg.songs[rs];resetPlayer(rs);save();teams();music();return}
@@ -438,8 +466,25 @@ $('ov').addEventListener('click',async e=>{
 $('ov').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;const bt=e.target;if(!bt.dataset.sure){bt.dataset.sure=1;bt.textContent='متأكد؟';setTimeout(()=>{if(bt.isConnected){delete bt.dataset.sure;bt.textContent='احذف'}},3000);return}cfg.teams.splice(+d,1);st.pts.splice(+d,1);st.wins.splice(+d,1);save();saveSt();teams();draw()});
 $('addT').onclick=()=>{if(N()>=8)return;const used=new Set(cfg.teams.map(t=>t.flag));const f=Object.keys(FLAGS).find(k=>!used.has(k))||'sy';
   cfg.teams.push({flag:f,cg:{name:'',icon:'🎁'},hg:{name:'',icon:'⚔',power:20}});norm();save();saveSt();teams();draw()};
+// اختيار الهدية من المكتبة
+let pick=null;
+function openPick(i,k){pick={i,k};const t=cfg.teams[i],cur=t[k].name;
+  $('pkT').textContent=(k==='cg'?'هدية طلوع ':'هدية ضرب ')+(FLAGS[t.flag]?.[0]||'');
+  $('pgrid').innerHTML=LIB.map((g,n)=>{let who='';cfg.teams.forEach((o,j)=>{if(j===i&&o[k].name===g.name)return;if(o.cg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' طلوع';if(o.hg.name===g.name)who=(FLAGS[o.flag]?.[0]||'')+' ضرب'});
+    return `<button class="pg${g.name===cur?' sel':''}" data-g="${n}"><img src="${esc(g.icon)}" alt="">${esc(g.ar)}<b>${g.coins} 🪙</b>${who?`<small>${esc(who)}</small>`:''}</button>`}).join('');
+  $('pk').classList.add('on')}
+function assignGift(g){const{i,k}=pick,t=cfg.teams[i],old={...t[k]};
+  // إذا الهدية مأخوذة، منبدّلها مع الهدية القديمة
+  cfg.teams.forEach((o,j)=>{for(const kk of ['cg','hg']){if((j!==i||kk!==k)&&o[kk].name===g.name){o[kk]={...o[kk],name:old.name,icon:old.icon};if(kk==='hg'&&old.power==null)o.hg.power=o.hg.power||20;toast('تبدّلت مع '+(FLAGS[o.flag]?.[0]||''))}}});
+  t[k]=k==='hg'?{name:g.name,icon:g.icon,power:g.coins??t.hg.power}:{name:g.name,icon:g.icon};
+  save();teams();draw();$('pk').classList.remove('on')}
+$('pgrid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)assignGift(LIB[+b.dataset.g])});
+$('pkX').onclick=()=>$('pk').classList.remove('on');
+$('pkImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!pick)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),sc=Math.min(96/im.naturalWidth,96/im.naturalHeight);x.drawImage(im,(96-im.naturalWidth*sc)/2,(96-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc);URL.revokeObjectURL(u);
+    cfg.teams[pick.i][pick.k].icon=c.toDataURL('image/png');save();teams();draw();$('pk').classList.remove('on');toast('حطّ اسم الهدية بالإنجليزي بالخانة جنبها')};im.src=u});
 $('wsGo').onclick=()=>{jb.ttUser=$('ttUser').value.trim().replace(/^@/,'');jb.ttKey=$('ttKey').value.trim();saveJb();fails=0;connect()};
-window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
+window.__back=()=>{if($('pk').classList.contains('on')){$('pk').classList.remove('on');return true}if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
 
 // ---- القياسات ----
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
