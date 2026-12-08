@@ -396,7 +396,7 @@ function ruler(){const H=BOT-TOP;let L=-1,m=0;st.pts.forEach((p,k)=>{if(p>m){m=p
   st.pts.forEach((p,k)=>{const e=$('rm'+k);if(e){e.style.transform=`translate(22px,${BOT-Math.min(1,p/cfg.top)*H}px)`;e.style.opacity=p>0?1:.35}});
   const f=$('rfill');if(f){const h=Math.min(1,m/cfg.top)*(H+8);f.setAttribute('y',BOT+4-h);f.setAttribute('height',h)}
   const t=$('rleftT');if(t)t.textContent=L<0?cfg.top:'باقي '+Math.max(0,Math.round(cfg.top-m))}
-function place(i,cls){const e=$('cl'+i);if(!e)return;e.style.transform=`translate(${X(i)}px,${Y(i)}px)`;ruler();
+function place(i,cls){const e=$('cl'+i);if(!e)return;e.style.transform=`translate(${X(i)}px,${Y(i)}px)`;ruler();if(typeof showTop==='function')showTop(i);
   if(cls){e.classList.remove(cls);void e.getBBox;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),600)}}
 const leader=()=>{let b=0;st.pts.forEach((p,i)=>{if(p>st.pts[b])b=i});return b};
 const feed=h=>{$('feed').innerHTML=h};
@@ -405,13 +405,16 @@ const tname=i=>FLAGS[cfg.teams[i].flag]?.[0]||('رقم '+(i+1));
 // فقاعة الداعم فوق العامل
 const avatar=(name,url)=>`<i class="av">${esc((String(name||'؟').trim()[0])||'؟')}${url?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</i>`;
 const bubbles={};
-function support(i,name,pic){if(!name)return;let b=bubbles[i];if(!b){b=document.createElement('div');b.className='sup';$('fx').append(b);bubbles[i]=b}
-  b.innerHTML=avatar(name,pic)+`<b>${esc(name)}</b>`;b.classList.remove('out');b.style.left=X(i)+'px';b.style.top=(Y(i)-19*scale())+'px';
-  b._at=Date.now();clearTimeout(b._t);b._t=setTimeout(refreshBubbles,3300)}
-// فقاعة داعم المتصدّر بتضل فوقه، والباقي بيختفوا بعد 3 ثواني
-function refreshBubbles(){const L=over?-1:(()=>{let b=-1,m=0;st.pts.forEach((p,k)=>{if(p>m){m=p;b=k}});return b})();
-  for(const k in bubbles){const b=bubbles[k];if(+k===L)b.classList.remove('out');else if(Date.now()-(b._at||0)>3100)b.classList.add('out')}}
-setInterval(refreshBubbles,1000);
+// فوق كل عامل: أكبر داعم إله بالجولة، بيضل ظاهر دايماً
+let curId=null;const setId=id=>{curId=id};
+function topSup(i){const o=(st.sup||[])[i]||{};let b=null;for(const k in o)if(!b||o[k].amt>b.amt)b=o[k];return b}
+function support(i,name,pic,amt){if(name){st.sup=st.sup||[];const o=st.sup[i]=st.sup[i]||{};const id=curId||name;const s=o[id]||(o[id]={name,pic:'',amt:0});s.amt+=amt||1;s.name=name;if(pic)s.pic=pic;saveSt()}showTop(i)}
+function showTop(i){const t=topSup(i);let b=bubbles[i];
+  if(!t){if(b){b.remove();delete bubbles[i]}return}
+  if(!b){b=document.createElement('div');b.className='sup';$('fx').append(b);bubbles[i]=b}
+  const key=t.name+'|'+t.pic;if(b._k!==key){b._k=key;b.innerHTML=avatar(t.name,t.pic)+`<b>${esc(t.name)}</b>`;b.style.animation='none';void b.offsetWidth;b.style.animation=''}
+  b.classList.remove('out');b.style.left=X(i)+'px';b.style.top=(Y(i)-19*scale())+'px'}
+function refreshBubbles(){for(let k=0;k<N();k++)showTop(k)}
 function moveBubbles(){for(const i in bubbles){const b=bubbles[i];if(+i<N()){b.style.left=X(+i)+'px';b.style.top=(Y(+i)-19*scale())+'px'}}}
 
 // ---- اللعب ----
@@ -419,7 +422,7 @@ function hello(i){const e=$('cl'+i);if(!e||e.classList.contains('win'))return;e.
 function climb(i,n,name,pic){
   if(over){pending=pending||Array(N()).fill(0);pending[i]+=n;return}
   const was=st.pts[i]/cfg.top;st.pts[i]=Math.min(cfg.top,st.pts[i]+n);const now=st.pts[i]/cfg.top;
-  if(now<1&&[.25,.5,.75].some(m=>was<m&&now>=m))setTimeout(()=>hello(i),450);saveSt();place(i,'climb');sfx.step();support(i,name,pic);moveBubbles();
+  if(now<1&&[.25,.5,.75].some(m=>was<m&&now>=m))setTimeout(()=>hello(i),450);saveSt();place(i,'climb');sfx.step();support(i,name,pic,n);moveBubbles();
   if(name)feed(`<b>${esc(name)}</b> دعم ${esc(tname(i))} · +${n}`);
   if(st.pts[i]>=cfg.top)win(i);else music();
 }
@@ -427,8 +430,8 @@ function strike(i,power,name,pic){
   if(over)return;
   let tgt=leader();
   if(tgt===i){const order=st.pts.map((p,k)=>[p,k]).filter(([,k])=>k!==i).sort((a,b)=>b[0]-a[0]);tgt=order.length?order[0][1]:-1}
-  if(tgt<0||st.pts[tgt]<=0){support(i,name,pic);feed(`<b>${esc(name||'')}</b> رمى خشبة بس ما في حدا قدّامه`);return}
-  support(i,name,pic);sfx.whoosh();
+  if(tgt<0||st.pts[tgt]<=0){support(i,name,pic,power);feed(`<b>${esc(name||'')}</b> رمى خشبة بس ما في حدا قدّامه`);return}
+  support(i,name,pic,power);sfx.whoosh();
   const fx=$('fx'),pl=document.createElement('div');pl.className='plank';fx.append(pl);
   const x1=X(i),y1=Y(i)-4,x2=X(tgt),y2=Y(tgt)+6,mx=(x1+x2)/2,my=Math.min(y1,y2)-70;
   const pts=[];for(let k=0;k<=12;k++){const t=k/12,x=(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,y=(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2;pts.push({transform:`translate(${x}px,${y}px) rotate(${t*900}deg)`})}
@@ -447,7 +450,7 @@ function heliSound(sec){const a=ac();if(!a||!vol())return;const t0=a.currentTime
   const n=a.sampleRate*.05,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=(Math.random()*2-1)*(1-k/n);
   for(let t=t0;t<t0+sec;t+=.075){const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const e=a.createGain();e.gain.value=.9;s.connect(f).connect(e).connect(g);s.start(t)}}
 function heli(i,name,pic){
-  if(over)return;over=true;tensionOff();switchSong(cfg.teams[i].flag);support(i,name,pic);heliSound(5);
+  if(over)return;over=true;tensionOff();switchSong(cfg.teams[i].flag);support(i,name,pic,(L(cfg.teams[i].vg?.name)||{}).coins||100);heliSound(5);
   feed(`🚁 <b>${esc(name||'')}</b> بعت هليكوبتر لـ${esc(tname(i))}!`);
   const fx=$('fx'),h=document.createElement('div');h.className='heli';
   h.innerHTML=`<svg viewBox="0 0 120 80" width="120" height="80"><g class="rot"><rect x="8" y="4" width="104" height="4" rx="2" fill="#333"/></g><rect x="57" y="7" width="6" height="8" fill="#444"/>
@@ -464,11 +467,11 @@ function heli(i,name,pic){
       w.classList.remove('lift');st.pts[i]=cfg.top;saveSt();over=false;win(i)}}}
 function win(i){
   over=true;tensionOff();switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
-  const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${X(i)}px,${PLAT-26*scale()}px)`;if(bubbles[i])bubbles[i].classList.add('out');
+  const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${X(i)}px,${PLAT-26*scale()}px)`;
   $('winbar').innerHTML=`<svg width="54" height="36" viewBox="0 0 30 20" style="border-radius:4px"><use href="#F_${cfg.teams[i].flag}"/></svg><b>${esc(tname(i))}</b>وصل القمة!`;$('winbar').classList.add('on');
   feed(`👑 <b>${esc(tname(i))}</b> وصل القمة!`);
   setTimeout(()=>{sfx.fall();cfg.teams.forEach((_,k)=>{if(k===i)return;st.pts[k]=0;const e=$('cl'+k);e.classList.add('fall');e.style.transform=`translate(${X(k)}px,${BOT+20}px)`;setTimeout(()=>{e.classList.remove('fall');place(k)},1150)});saveSt()},900);
-  setTimeout(()=>{$('winbar').classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;
+  setTimeout(()=>{$('winbar').classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;st.sup=[];refreshBubbles();
     if(pending){pending.forEach((n,k)=>{if(n)st.pts[k]=Math.min(cfg.top-1,n)});pending=null}
     saveSt();draw();stopSongs();setTimeout(music,800);feed('جولة جديدة! ابعت هدية بلدك')},8000);
 }
@@ -483,14 +486,14 @@ const glog=[];
 function logGift(g){if(!g||glog.includes(g))return;glog.unshift(g);glog.length=Math.min(glog.length,20);const e=$('glog');if(e)e.innerHTML=glog.map(x=>`<span>${esc(x)}</span>`).join('')}
 // التعليق برقم الدولة صوت، وكل 10 أصوات من أي حدا = نقطة (درجة)
 const lastVote={};
-function vote(id,name,pic,text){
+function vote(id,name,pic,text){setId(id);
   const t=String(text||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
   const m=t.match(/^\D*?([1-9])\D*$/);if(!m)return;const i=+m[1]-1;if(i>=N())return;
   st.votes[i]=(st.votes[i]||0)+1;
   const bar=$('vb'+i);if(bar)bar.setAttribute('width',(+bar.dataset.w)*(st.votes[i]%10)/10);
   if(st.votes[i]%10===0){climb(i,1,name,pic);feed(`🗳 أصوات ${esc(tname(i))} كمّلت 10 · +1`)}else saveSt();
 }
-function onGift(name,pic,gift,count){
+function onGift(name,pic,gift,count,id){setId(id||name);
   logGift(String(gift||'').trim());const g=lc(gift);if(!g)return;
   let i=cfg.teams.findIndex(t=>lc(t.cg.name)===g);if(i>=0)return climb(i,count,name,pic);
   i=cfg.teams.findIndex(t=>t.vg&&lc(t.vg.name)===g);if(i>=0)return heli(i,name,pic);
@@ -503,7 +506,7 @@ function handle(raw){let m;try{m=JSON.parse(raw)}catch(e){return}
   const u=d.user&&typeof d.user==='object'?d.user:d;const name=u.nickname||u.uniqueId||'ضيف';
   if(d.giftType===1&&d.repeatEnd===false)return;
   const gg=typeof d.gift==='object'&&d.gift?d.gift:{};
-  onGift(name,avatarOf(u),d.giftName||gg.name||(typeof d.gift==='string'?d.gift:''),d.repeatCount||1);
+  onGift(name,avatarOf(u),d.giftName||gg.name||(typeof d.gift==='string'?d.gift:''),d.repeatCount||1,u.uniqueId||name);
 }
 let ws=null,retry,fails=0;const delay=()=>[15,30,60,120,300][Math.min(4,fails++)];
 function connect(){clearTimeout(retry);
@@ -524,8 +527,8 @@ $('bTest').onclick=()=>{mode=mode==='climb'?'':'climb';$('bTest').classList.togg
 $('bHit').onclick=()=>{mode=mode==='hit'?'':'hit';$('bHit').classList.toggle('on',mode==='hit');$('bTest').classList.remove('on');ac();if(mode)toast('اكبس على علم الفريق يلي بدّه يضرب')};
 $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;
   let i=Math.floor((W-sx)/(UW/N()));if(i<0||i>=N())return;
-  if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
-$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
+  setId('test');if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
+$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);st.sup=[];refreshBubbles();saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
 $('bBack').onclick=()=>{location.href='index.html'};
 // بتطبيق السلالم لحاله ما في رجعة لسمعني
 if(/solo/.test(location.search)){$('bBack').remove();document.querySelector('.tools').style.gridTemplateColumns='44px 44px repeat(3,minmax(0,1fr))'}
