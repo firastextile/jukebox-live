@@ -491,7 +491,6 @@ const lastVote={};
 function vote(id,name,pic,text){
   const t=String(text||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
   const m=t.match(/^\D*?([1-9])\D*$/);if(!m)return;const i=+m[1]-1;if(i>=N())return;
-  const now=Date.now();if(now-(lastVote[id]||0)<1000)return;lastVote[id]=now;
   st.votes[i]=(st.votes[i]||0)+1;
   const bar=$('vb'+i);if(bar)bar.setAttribute('width',(+bar.dataset.w)*(st.votes[i]%10)/10);
   if(st.votes[i]%10===0){climb(i,1,name,pic);feed(`🗳 أصوات ${esc(tname(i))} كمّلت 10 · +1`)}else saveSt();
