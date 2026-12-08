@@ -256,12 +256,12 @@ $('defs').insertAdjacentHTML('beforeend',Object.entries(FLAGS).map(([k,[,svg]])=
 
 // ---- الإعدادات ----
 // مكتبة الهدايا: الاسم بالإنجليزي متل ما بيبعته تيك توك، الاسم بالعربي، الصورة، السعر
-const LIB=[['GG','جبتها صح','gifts/gg.png',1],['Ice Cream Cone','آيس كريم','gifts/icecream.png',1],['Heart Me','أحبك كثيراً','gifts/heartme.png',1],['Rose','وردة','gifts/rose.png',1],['TikTok','TikTok','gifts/tiktok.png',1],['Tulip','زهرة تيوليب','gifts/tulip.png',1],
+const LIB=[['GG','جبتها صح','gifts/gg.png',1],['Ice Cream Cone','آيس كريم','gifts/icecream.png',1],['Heart Me','أحبك كثيراً','gifts/heartme.png',1],['Rose','وردة','gifts/rose.png',1],['TikTok','TikTok','gifts/tiktok.png',1],['Tulip','زهرة تيوليب','gifts/tulip.png',1],['Welcome Dallah','دلة الترحيب','gifts/dallah.png',1],
   ['Love Perfume','عطر الحب','gifts/loveperfume.png',5],['Wacky Reactions','ردود أفعال غريبة','gifts/wacky.png',5],['Turkish Coffee','قهوة تركية','gifts/turkcoffee.png',5],['Evil Eye','خرزة زرقاء','gifts/evileye.png',5],['Heart','قلب','gifts/heart.png',10],['Rosa','روزا','gifts/rosa.png',10],
   ['Heart In Hand','قلبي بين يديك','gifts/heartinhand.png',100],['Paper Crane','طائر ورقي','gifts/papercrane.png',99],['Family','الأسرة','gifts/family.png',90],['Mishka Bear','الدب ميشكا','gifts/mishka.png',100],['Confetti','يلا نحتفل','gifts/celebrate.png',100],['Hand Hearts','قلب وأيادي','gifts/handhearts.png',100]]
   .map(([name,ar,icon,coins])=>({name,ar,icon,coins}));
 const L=n=>LIB.find(g=>g.name===n);
-const DEF=[['sy','GG','Love Perfume'],['tr','Ice Cream Cone','Wacky Reactions'],['eg','Heart Me','Turkish Coffee'],['iq','Rose','Evil Eye'],['sa','TikTok','Heart'],['jo','Tulip','Rosa']]
+const DEF=[['sy','GG','Love Perfume'],['tr','Ice Cream Cone','Wacky Reactions'],['eg','Heart Me','Turkish Coffee'],['iq','Rose','Evil Eye'],['sa','Welcome Dallah','Heart'],['jo','TikTok','Rosa']]
   .map(([f,c,h])=>[f,c,L(c).icon,h,L(h).icon,L(h).coins]);
 const OLD=['TikTok','Cake','GG','Heart Me','Ice Cream Cone','Rose'];
 let cfg;try{cfg=JSON.parse(localStorage.getItem('climb')||'null')}catch(e){}
@@ -273,6 +273,8 @@ if(cfg.v<4){const OLDH=['Doughnut','Perfume','Rosa','Hand Hearts','Paper Crane',
 // هدايا VIP المبدئية للدول الست
 const DEFV=['Heart In Hand','Paper Crane','Family','Mishka Bear','Confetti','Hand Hearts'];
 if((cfg.v||1)<5){const used=new Set(cfg.teams.flatMap(t=>[t.cg.name,t.hg.name,t.vg&&t.vg.name]));cfg.teams.forEach((t,i)=>{const n=DEFV[i];if(n&&!(t.vg&&t.vg.name)&&!used.has(n)){t.vg={name:n,icon:L(n).icon};used.add(n)}});cfg.v=5}
+// طلب فراس: الدلة للسعودية، وTikTok للأردن بدل التيوليب
+if((cfg.v||1)<6){const sa=cfg.teams.find(t=>t.flag==='sa'),jo=cfg.teams.find(t=>t.flag==='jo');if(sa)sa.cg={name:'Welcome Dallah',icon:'gifts/dallah.png'};if(jo)jo.cg={name:'TikTok',icon:'gifts/tiktok.png'};cfg.v=6}
 const save=()=>{try{localStorage.setItem('climb',JSON.stringify(cfg))}catch(e){toast('ما في مساحة كافية للحفظ')}};
 // الربط مشترك مع سمعني
 let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
@@ -621,7 +623,7 @@ new ResizeObserver(()=>fit()).observe($('band'));
 window.__climb={handle,climb,strike};window.__climbDbg=()=>({cur:curF,players:Object.fromEntries(Object.entries(players).map(([f,a])=>[f,{t:Math.round(a.currentTime*10)/10,paused:a.paused,v:Math.round(a._v*100)/100}]))});
 
 $('bSnd').textContent=(cfg.vol??80)>0?'🔊':'🔇';
-zones();draw();music();
+save();zones();draw();music();
 if(jb.ws||(jb.ttUser&&jb.ttKey))connect();
 }
 </script>
