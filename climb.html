@@ -74,6 +74,9 @@ button{cursor:pointer}
 .cl.climb .body{animation:step .25s ease-in-out}
 @keyframes step{50%{transform:translateY(-3px)}}
 .fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.skyhint{position:absolute;left:0;right:0;top:46px;text-align:center;pointer-events:none;color:#fff;opacity:.6;font-weight:700;font-size:17px;letter-spacing:.3px;text-shadow:0 1px 6px #0006;transition:opacity .6s;line-height:1.5}
+.skyhint small{display:block;font-size:12px;opacity:.85;font-weight:400}
+.skyhint.off{opacity:0}
 .heli{position:absolute;left:0;top:0;filter:drop-shadow(0 6px 6px #0004)}
 .heli .rot{transform-origin:60px 6px;animation:rot .09s linear infinite alternate}
 @keyframes rot{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
@@ -124,6 +127,7 @@ button{cursor:pointer}
     <g id="tower"></g>
     <g id="lad"></g><g id="ppl"></g><g id="chips"></g>
   </svg>
+  <div class="skyhint" id="skyhint"></div>
   <div class="fx" id="fx"></div>
   <div class="winbar" id="winbar"></div>
 </section>
@@ -387,7 +391,7 @@ function tower(){const y0=124,H=456-y0;let o=`<defs><linearGradient id="glass" x
   // ضو أحمر عالسطح بيرمش
   o+=`<circle cx="${W-14}" cy="${y0-17}" r="2.6" fill="#ff4d4d"><animate attributeName="opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></circle><rect x="${W-15}" y="${y0-15}" width="2" height="4" fill="#9aa6c2"/>`;
   $('tower').innerHTML=o;$('tower').setAttribute('mask','url(#tmask)')}
-function draw(){if(!$('tower').firstChild)tower();
+function draw(){if(!$('tower').firstChild)tower();$('skyhint').innerHTML=`علّق برقم بلدك وطلّعه للقمة ☝️<small>كل ${vpp()} تعليقات = درجة</small>`;
   norm();const sp=UW/N(),s=scale();let L='',P='',C='',RG='';
   cfg.teams.forEach((t,i)=>{const x=X(i),hw=Math.min(14,sp*.32);
     L+=`<rect x="${x-hw-2.6}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/><rect x="${x+hw}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/>`;
@@ -477,7 +481,7 @@ function heliSound(sec){const a=ac();if(!a||!vol())return;const t0=a.currentTime
   const n=a.sampleRate*.05,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=(Math.random()*2-1)*(1-k/n);
   for(let t=t0;t<t0+sec;t+=.075){const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const e=a.createGain();e.gain.value=.9;s.connect(f).connect(e).connect(g);s.start(t)}}
 function heli(i,name,pic){
-  if(over)return;over=true;tensionOff();switchSong(cfg.teams[i].flag);support(i,name,pic,(L(cfg.teams[i].vg?.name)||{}).coins||100);heliSound(5);
+  if(over)return;over=true;$('skyhint').classList.add('off');tensionOff();switchSong(cfg.teams[i].flag);support(i,name,pic,(L(cfg.teams[i].vg?.name)||{}).coins||100);heliSound(5);
   feed(`🚁 <b>${esc(name||'')}</b> بعت هليكوبتر لـ${esc(tname(i))}!`);
   const fx=$('fx'),h=document.createElement('div');h.className='heli';
   h.innerHTML=`<svg viewBox="0 0 120 80" width="120" height="80"><g class="rot"><rect x="8" y="4" width="104" height="4" rx="2" fill="#333"/></g><rect x="57" y="7" width="6" height="8" fill="#444"/>
@@ -506,7 +510,7 @@ let celeb=null;
 function endCeleb(){if(!celeb)return;const c=celeb;celeb=null;c.timers.forEach(clearTimeout);clearInterval(c.iv);c.els.forEach(e=>e.remove())}
 function confetti(fx){const C=['#ffd34d','#ff6b5a','#7ee0a8','#6fbdf7','#c9a3ff'];for(let k=0;k<6;k++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*W)+'px';e.style.background=C[k%5];e.style.animationDuration=(2.2+Math.random()*1.6)+'s';fx.append(e);setTimeout(()=>e.remove(),4000)}}
 function win(i,h,hpos){
-  over=true;tensionOff();endCeleb();switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
+  over=true;tensionOff();endCeleb();$('skyhint').classList.add('off');switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
   const fx=$('fx'),s=scale(),x=X(i),wy=PLAT-26*s;
   const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${x}px,${wy}px)`;
   let left0=CELEB;const cd=()=>`<small class="cd">الاحتفال ${Math.floor(left0/60)}:${String(left0%60).padStart(2,'0')}</small>`;
@@ -531,7 +535,7 @@ function win(i,h,hpos){
       heart();c.iv2=setInterval(()=>{if(celeb!==c)return clearInterval(c.iv2);heart()},1700)}}},150);
   // آخر الاحتفال: الطيار بيرجع والهليكوبتر بتطير
   T(()=>{clearInterval(c.iv2);const p=fx.querySelector('.pilot');if(p)p.remove();heliSound(2);h.classList.remove('landed');fly(pos(hx,ly),pos(side<0?W+140:-140,-70),2000,'ease-in')},(CELEB-3)*1000);
-  T(()=>{endCeleb();wb.classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;st.sup=[];refreshBubbles();
+  T(()=>{endCeleb();$('skyhint').classList.remove('off');wb.classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;st.sup=[];refreshBubbles();
     if(pending){pending.forEach((n,k)=>{if(n)st.pts[k]=Math.min(cfg.top-1,n)});pending=null}
     saveSt();draw();stopSongs();setTimeout(music,800);feed('جولة جديدة! ابعت هدية بلدك')},CELEB*1000);
 }
@@ -593,7 +597,7 @@ $('bHit').onclick=()=>{mode=mode==='hit'?'':'hit';$('bHit').classList.toggle('on
 $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;
   let i=Math.floor((W-sx)/(UW/N()));if(i<0||i>=N())return;
   setId('test');if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
-$('bReset').onclick=()=>{st.bal={};endCeleb();$('winbar').classList.remove('on');document.querySelectorAll('.cl.win').forEach(e=>e.classList.remove('win'));st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);st.sup=[];refreshBubbles();saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
+$('bReset').onclick=()=>{$('skyhint').classList.remove('off');st.bal={};endCeleb();$('winbar').classList.remove('on');document.querySelectorAll('.cl.win').forEach(e=>e.classList.remove('win'));st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);st.sup=[];refreshBubbles();saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
 $('bBack').onclick=()=>{location.href='index.html'};
 // بتطبيق السلالم لحاله ما في رجعة لسمعني
 if(/solo/.test(location.search)){$('bBack').remove();document.querySelector('.tools').style.gridTemplateColumns='44px 44px repeat(3,minmax(0,1fr))'}
