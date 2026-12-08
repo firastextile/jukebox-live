@@ -652,10 +652,12 @@ let saveBlob=null;
 const bkMsg=t=>{$('bkState').textContent=t};
 async function buildBackup(){
   const keys=[];for(const r of cfg.recs){keys.push(...(r.clips||[]));if(r.pid)keys.push(r.pid)}keys.push(...cfg.station);
+  let climb=null;try{climb=JSON.parse(localStorage.getItem('climb')||'null')}catch(e){}
+  if(climb&&climb.songs)for(const f in climb.songs)keys.push(climb.songs[f].key);
   const files=[],parts=[];
   for(const k of keys){const b=await get(k);if(!b)continue;files.push({k,type:b.type||'',size:b.size});parts.push(b)}
   const conf=JSON.parse(JSON.stringify(cfg,(k,v)=>k==='photo'||k==='_t'?undefined:v));
-  const head=new TextEncoder().encode(JSON.stringify({v:1,cfg:conf,files}));
+  const head=new TextEncoder().encode(JSON.stringify({v:1,cfg:conf,climb,files}));
   const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,head.length);
   return new Blob([new TextEncoder().encode('SMN1'),len,head,...parts],{type:'application/octet-stream'});
 }
@@ -688,7 +690,7 @@ $('bImport').addEventListener('change',async e=>{
     await dbReady;try{await new Promise(r=>{const t=db.transaction('c','readwrite');t.objectStore('c').clear();t.oncomplete=r;t.onerror=r})}catch(err){}
     mem.clear();
     for(const x of man.files){const buf=await f.slice(off,off+x.size).arrayBuffer();await put(x.k,new Blob([buf],{type:x.type}));off+=x.size;n++;bkMsg('عم يسترجع... '+Math.round(n/man.files.length*100)+'%')}
-    localStorage.setItem('jbx',JSON.stringify(man.cfg));
+    localStorage.setItem('jbx',JSON.stringify(man.cfg));if(man.climb)localStorage.setItem('climb',JSON.stringify(man.climb));
     bkMsg('✅ رجعت النسخة. عم يعيد التشغيل...');setTimeout(()=>location.reload(),800);
   }catch(err){bkMsg('ما زبط الاسترجاع: '+(err.message||err))}
 });

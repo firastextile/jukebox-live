@@ -142,6 +142,11 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
 .addl{width:100%;min-height:52px;border-radius:14px;border:2px dashed var(--gold);background:#ffffff0d;color:#fff;font-size:16px;font-weight:800}
 #wsState{font-size:13px;margin-top:6px}
 .emo{width:72px!important}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) 64px 40px 40px;gap:6px;align-items:center;margin-top:8px;padding:6px;border-radius:10px;background:#0004}
+.sg .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg input{min-height:36px!important;padding:2px 6px!important;text-align:center}
+.sg button,.sg label{height:36px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff14;display:grid;place-items:center;cursor:pointer;font-size:15px}
+.sg .up{grid-column:1/-1;height:38px;border-style:dashed}
 .glog{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:#ffffffa8}
 .glog span{direction:ltr;background:#ffffff14;border:1px solid #ffffff2a;border-radius:99px;padding:3px 10px;color:#fff}
 </style>
@@ -150,6 +155,10 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <h2>الإعدادات</h2>
   <p>لكل سلم: العلم، وهدية الطلوع (كل وحدة بدرجة)، وهدية الضرب وقوتها. اسم الهدية لازم يكون متل ما بيبعته تيك توك، متل Rose أو Doughnut. اكبس على المربع لتحط صورة الهدية.</p>
   <div class="fld"><div><label class="l" for="topIn">القمة (كم نقطة لحتى يوصل)</label><input id="topIn" type="number" min="10" inputmode="numeric"></div><div><label class="l" for="volIn">الصوت %</label><input id="volIn" type="number" min="0" max="100" inputmode="numeric"></div></div>
+  <h3>أغاني الدول</h3>
+  <p>الأغنية بتشتغل لما دولتها تتصدّر، وإذا تقدّمت دولة تانية بتنتقل لأغنيتها بالتدريج، وإذا رجعت بتكمّل من مكان ما وقفت. اختار كل الأغاني مرة وحدة، والتطبيق بيعرف كل وحدة لمين من اسمها.</p>
+  <label class="btn" style="display:inline-grid;place-items:center;cursor:pointer">🎵 حمّل أغاني الدول<input type="file" id="songsIn" accept="audio/*" multiple hidden></label>
+  <div id="songMsg" style="font-size:13px;margin-top:6px;color:#ffffffa8"></div>
   <h3>السلالم</h3>
   <div id="teams"></div>
   <button class="addl" id="addT">+ زيد سلم</button>
@@ -218,6 +227,35 @@ function norm(){while(st.pts.length<N())st.pts.push(0);st.pts.length=N();while(s
 const saveSt=()=>{try{localStorage.setItem('climbSt',JSON.stringify(st))}catch(e){}};
 let over=false,pending=null;
 
+// ---- أغاني الدول: بتنحفظ مع أغاني سمعني بنفس المخزن (وبتدخل بالنسخة الكاملة) ----
+cfg.songs=cfg.songs||{};
+let db=null;const dbReady=new Promise(done=>{try{const r=indexedDB.open('jbx',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>{db=r.result;done()};r.onerror=()=>done()}catch(e){done()}});
+const idbPut=(k,b)=>dbReady.then(()=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('c','readwrite');t.objectStore('c').put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}}));
+const idbGet=k=>dbReady.then(()=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}}));
+const idbDel=k=>dbReady.then(()=>{try{db&&db.transaction('c','readwrite').objectStore('c').delete(k)}catch(e){}});
+// تقدير أول الغناء بعد المقدمة لكل دولة (بتتعدّل من الإعدادات)
+const START={sy:0,tr:9,eg:8,iq:4,sa:8,jo:12};
+const KEYS={sy:/سوري|الجيش الحر|لبت|دحام/,tr:/ترك|جبال الله/,eg:/مصر|مصطفى شوقي|abouya|أبويا/i,iq:/عراق|العالمي|كافوري|ترابج/,sa:/سعودي|فصلا/,jo:/أردن|اردن|عبداللات|علم بلادنا/,
+  ps:/فلسطين/,lb:/لبنان/,kw:/كويت/,ae:/إمارات|امارات/,qa:/قطر/,ma:/مغرب/,dz:/جزائر/,tn:/تونس/,ly:/ليبيا/,ye:/يمن/,sd:/سودان/,om:/عمان/,bh:/بحرين/};
+const players={};let curF=null;
+async function player(f){if(players[f])return players[f];const s=cfg.songs[f];if(!s)return null;const b=await idbGet(s.key);if(!b)return null;
+  const a=new Audio(URL.createObjectURL(b));a.preload='auto';a._started=false;a._v=0;
+  a.addEventListener('ended',()=>{a.currentTime=(cfg.songs[f]?.start)||0;a.play().catch(()=>{})});players[f]=a;return a}
+function fadeTo(a,target,ms,done){clearInterval(a._fade);const from=a._v,t0=performance.now();
+  a._fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a._v=from+(target-from)*k;try{a.volume=Math.max(0,Math.min(1,a._v*vol()))}catch(e){}
+    if(k>=1){clearInterval(a._fade);done&&done()}},40)}
+async function switchSong(f){
+  if(f===curF)return;const prev=curF;curF=f;
+  if(prev&&players[prev]){const p=players[prev];fadeTo(p,0,900,()=>{if(curF!==prev)p.pause()})}
+  if(!f)return;const a=await player(f);if(!a||curF!==f)return;
+  if(!a._started){a.currentTime=(cfg.songs[f]?.start)||0;a._started=true}
+  a._v=0;try{a.volume=0}catch(e){}a.play().catch(()=>{});fadeTo(a,1,1500)}
+function songLeader(){let b=-1,m=0;st.pts.forEach((p,i)=>{if(p>m){m=p;b=i}});
+  if(b<0)return null;const cf=cfg.teams.findIndex(t=>t.flag===curF);if(cf>=0&&st.pts[cf]===m)return curF;return cfg.teams[b].flag}
+function music(){switchSong(songLeader())}
+function stopSongs(){curF=null;for(const f in players){const a=players[f];fadeTo(a,0,700,()=>{a.pause();a._started=false})}}
+function resetPlayer(f){const a=players[f];if(a){a.pause();URL.revokeObjectURL(a.src);delete players[f]}if(curF===f)curF=null}
+
 // ---- الأصوات بالكود ----
 let AC=null;
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
@@ -284,7 +322,7 @@ function climb(i,n,name,pic){
   if(over){pending=pending||Array(N()).fill(0);pending[i]+=n;return}
   st.pts[i]=Math.min(cfg.top,st.pts[i]+n);saveSt();place(i,'climb');sfx.step();support(i,name,pic);moveBubbles();
   if(name)feed(`<b>${esc(name)}</b> دعم ${esc(tname(i))} · +${n}`);
-  if(st.pts[i]>=cfg.top)win(i);
+  if(st.pts[i]>=cfg.top)win(i);else music();
 }
 function strike(i,power,name,pic){
   if(over)return;
@@ -298,21 +336,21 @@ function strike(i,power,name,pic){
   pl.style.left='0';pl.style.top='0';
   const an=pl.animate(pts,{duration:700,easing:'linear'});
   an.onfinish=()=>{pl.remove();
-    const before=st.pts[tgt];st.pts[tgt]=Math.max(0,st.pts[tgt]-power);saveSt();sfx.hit();place(tgt,'hit');moveBubbles();
+    const before=st.pts[tgt];st.pts[tgt]=Math.max(0,st.pts[tgt]-power);saveSt();sfx.hit();music();place(tgt,'hit');moveBubbles();
     const b=document.createElement('div');b.className='boom';b.textContent='💥';b.style.left=x2+'px';b.style.top=y2+'px';fx.append(b);setTimeout(()=>b.remove(),700);
     const d=document.createElement('div');d.className='dmg';d.textContent='−'+Math.round(before-st.pts[tgt]);d.style.left=x2+'px';d.style.top=(y2-10)+'px';fx.append(d);setTimeout(()=>d.remove(),1300);
     feed(`<b>${esc(name||tname(i))}</b> ${esc(tname(i))} ضرب ${esc(tname(tgt))} · −${Math.round(before-st.pts[tgt])}`);
   };
 }
 function win(i){
-  over=true;st.wins[i]++;saveSt();sfx.win();
+  over=true;switchSong(cfg.teams[i].flag);st.wins[i]++;saveSt();sfx.win();
   const w=$('cl'+i);w.classList.add('win');w.style.transform=`translate(${X(i)}px,${90-26*scale()}px)`;if(bubbles[i])bubbles[i].classList.add('out');
   $('winbar').innerHTML=`<svg width="54" height="36" viewBox="0 0 30 20" style="border-radius:4px"><use href="#F_${cfg.teams[i].flag}"/></svg><b>${esc(tname(i))}</b>وصل القمة!`;$('winbar').classList.add('on');
   feed(`👑 <b>${esc(tname(i))}</b> وصل القمة!`);
   setTimeout(()=>{sfx.fall();cfg.teams.forEach((_,k)=>{if(k===i)return;st.pts[k]=0;const e=$('cl'+k);e.classList.add('fall');e.style.transform=`translate(${X(k)}px,${BOT+20}px)`;setTimeout(()=>{e.classList.remove('fall');place(k)},1150)});saveSt()},900);
   setTimeout(()=>{$('winbar').classList.remove('on');w.classList.remove('win');st.pts[i]=0;over=false;
     if(pending){pending.forEach((n,k)=>{if(n)st.pts[k]=Math.min(cfg.top-1,n)});pending=null}
-    saveSt();draw();feed('جولة جديدة! ابعت هدية بلدك')},8000);
+    saveSt();draw();stopSongs();setTimeout(music,800);feed('جولة جديدة! ابعت هدية بلدك')},8000);
 }
 
 // ---- أحداث البث ----
@@ -355,31 +393,48 @@ $('bHit').onclick=()=>{mode=mode==='hit'?'':'hit';$('bHit').classList.toggle('on
 $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;
   let i=Math.floor((W-sx)/(W/N()));if(i<0||i>=N())return;
   if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
-$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);saveSt();over=false;draw();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
+$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);saveSt();over=false;draw();stopSongs();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
 $('bBack').onclick=()=>{location.href='index.html'+(location.search||'')};
-$('bSnd').onclick=()=>{cfg.vol=cfg.vol>0?0:80;save();$('bSnd').textContent=cfg.vol>0?'🔊':'🔇';toast(cfg.vol>0?'الصوت شغّال':'الصوت مسكّر');ac();if(cfg.vol)sfx.step()};
+$('bSnd').onclick=()=>{cfg.vol=cfg.vol>0?0:80;save();for(const f in players)try{players[f].volume=players[f]._v*vol()}catch(e){};$('bSnd').textContent=cfg.vol>0?'🔊':'🔇';toast(cfg.vol>0?'الصوت شغّال':'الصوت مسكّر');ac();if(cfg.vol)sfx.step()};
 
 // ---- الإعدادات ----
 function flagOpts(sel){return Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('')}
 function icoBox(g,i,kind){const img=isImg(g.icon);return `<label class="ico" style="${img?'background-image:url('+esc(g.icon)+')':''}" title="صورة الهدية">${img?'':esc(g.icon||'🎁')}<input type="file" accept="image/*" data-ico="${i}" data-k="${kind}"></label>`}
+function songRow(t,i){const s=cfg.songs[t.flag];
+  return s?`<div class="sg"><span class="nm">🎵 ${esc(s.name)}</span><input type="number" min="0" inputmode="numeric" data-start="${t.flag}" value="${s.start||0}" aria-label="تبلش من الثانية" title="تبلش من الثانية"><button data-prev="${t.flag}" aria-label="اسمع">▶</button><button data-rmsong="${t.flag}" aria-label="شيل">✕</button></div>`
+   :`<div class="sg"><label class="up">🎵 أغنية ${esc(FLAGS[t.flag]?.[0]||'')}<input type="file" accept="audio/*" data-song="${t.flag}" hidden></label></div>`}
+async function setSong(f,file){const key='cs_'+f;await idbPut(key,file);resetPlayer(f);cfg.songs[f]={key,name:file.name.replace(/\.[^.]+$/,''),start:START[f]??0};save()}
 function teams(){
   $('teams').innerHTML=cfg.teams.map((t,i)=>`<div class="tm">
     <div class="tmh"><span class="n">${i+1}</span><svg viewBox="0 0 30 20"><use href="#F_${t.flag}"/></svg><select data-i="${i}" data-f="flag" aria-label="العلم">${flagOpts(t.flag)}</select>${N()>2?`<button class="btn alt" data-del="${i}">احذف</button>`:''}</div>
     <div class="gr"><span class="t">هدية الطلوع (كل وحدة بدرجة)</span>${icoBox(t.cg,i,'cg')}<input dir="ltr" data-i="${i}" data-f="cg.name" value="${esc(t.cg.name)}" placeholder="Rose"><input class="emo" data-i="${i}" data-f="cg.icon" value="${isImg(t.cg.icon)?'':esc(t.cg.icon)}" placeholder="🌹" aria-label="إيموجي"></div>
+    ${songRow(t,i)}
     <div class="gr"><span class="t">هدية الضرب ⚔ وقوتها</span>${icoBox(t.hg,i,'hg')}<input dir="ltr" data-i="${i}" data-f="hg.name" value="${esc(t.hg.name)}" placeholder="Doughnut"><input type="number" inputmode="numeric" data-i="${i}" data-f="hg.power" value="${esc(t.hg.power)}" aria-label="قوة الضربة"></div>
   </div>`).join('');
   $('addT').style.display=N()<8?'':'none';
 }
 function fill(){$('topIn').value=cfg.top;$('volIn').value=cfg.vol??80;$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';teams()}
 $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
-$('bClose').onclick=()=>{cfg.top=Math.max(10,Math.round(+$('topIn').value||500));cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
+$('bClose').onclick=()=>{if(prevA){prevA.pause()}cfg.top=Math.max(10,Math.round(+$('topIn').value||500));cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
   $('bSnd').textContent=cfg.vol>0?'🔊':'🔇';save();zones();norm();st.pts=st.pts.map(p=>Math.min(p,cfg.top));saveSt();draw();$('ov').classList.remove('on')};
 $('ov').addEventListener('input',e=>{const t=e.target,i=t.dataset.i,f=t.dataset.f;if(i==null||!f)return;const tm=cfg.teams[i];
   if(f==='flag')tm.flag=t.value;else{const[a,b]=f.split('.');if(b==='icon'){if(t.value)tm[a].icon=t.value}else tm[a][b]=b==='power'?Math.max(0,+t.value||0):t.value}
   save();if(f==='flag'){teams();draw()}});
-$('ov').addEventListener('change',e=>{const t=e.target;if(t.type!=='file'||!t.files[0])return;const f=t.files[0],im=new Image(),u=URL.createObjectURL(f);
+$('songsIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const ok=[],miss=[];
+  for(const f of fs){const k=Object.keys(KEYS).find(c=>KEYS[c].test(f.name));if(k){await setSong(k,f);ok.push(FLAGS[k][0])}else miss.push(f.name)}
+  $('songMsg').textContent=(ok.length?'✅ '+ok.join('، '):'')+(miss.length?' · ما عرفت لمين: '+miss.join('، ')+' (حمّلها من مربع دولتها)':'');teams();music()});
+$('ov').addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.start){const s=cfg.songs[t.dataset.start];if(s){s.start=Math.max(0,+t.value||0);save();const a=players[t.dataset.start];if(a)a._started=false}return}
+  if(t.dataset.song&&t.files[0]){await setSong(t.dataset.song,t.files[0]);teams();music();toast('انحفظت الأغنية');return}
+  if(t.type!=='file'||!t.files[0])return;const f=t.files[0],im=new Image(),u=URL.createObjectURL(f);
   im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),s=Math.min(96/im.naturalWidth,96/im.naturalHeight);x.drawImage(im,(96-im.naturalWidth*s)/2,(96-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);
     URL.revokeObjectURL(u);cfg.teams[t.dataset.ico][t.dataset.k].icon=c.toDataURL('image/png');save();teams();draw();toast('تم حفظ صورة الهدية')};im.src=u});
+let prevA=null;
+$('ov').addEventListener('click',async e=>{
+  const pv=e.target.dataset.prev;if(pv){const s=cfg.songs[pv],b=s&&await idbGet(s.key);if(!b)return;if(prevA){prevA.pause();URL.revokeObjectURL(prevA.src)}
+    prevA=new Audio(URL.createObjectURL(b));prevA.currentTime=s.start||0;prevA.volume=vol();prevA.play().catch(()=>{});const pa=prevA;setTimeout(()=>{pa.pause()},8000);toast('عم يشغّل 8 ثواني من الثانية '+(s.start||0));return}
+  const rs=e.target.dataset.rmsong;if(rs){const s=cfg.songs[rs];if(s)idbDel(s.key);delete cfg.songs[rs];resetPlayer(rs);save();teams();music();return}
+});
 $('ov').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;const bt=e.target;if(!bt.dataset.sure){bt.dataset.sure=1;bt.textContent='متأكد؟';setTimeout(()=>{if(bt.isConnected){delete bt.dataset.sure;bt.textContent='احذف'}},3000);return}cfg.teams.splice(+d,1);st.pts.splice(+d,1);st.wins.splice(+d,1);save();saveSt();teams();draw()});
 $('addT').onclick=()=>{if(N()>=8)return;const used=new Set(cfg.teams.map(t=>t.flag));const f=Object.keys(FLAGS).find(k=>!used.has(k))||'sy';
   cfg.teams.push({flag:f,cg:{name:'',icon:'🎁'},hg:{name:'',icon:'⚔',power:20}});norm();save();saveSt();teams();draw()};
@@ -390,10 +445,10 @@ window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();retu
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
 function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,b.clientHeight/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
 new ResizeObserver(()=>fit()).observe($('band'));
-window.__climb={handle,climb,strike};
+window.__climb={handle,climb,strike};window.__climbDbg=()=>({cur:curF,players:Object.fromEntries(Object.entries(players).map(([f,a])=>[f,{t:Math.round(a.currentTime*10)/10,paused:a.paused,v:Math.round(a._v*100)/100}]))});
 
 $('bSnd').textContent=(cfg.vol??80)>0?'🔊':'🔇';
-zones();draw();
+zones();draw();music();
 if(jb.ws||(jb.ttUser&&jb.ttKey))connect();
 }
 </script>
