@@ -391,7 +391,7 @@ function tower(){const y0=124,H=456-y0;let o=`<defs><linearGradient id="glass" x
   // ضو أحمر عالسطح بيرمش
   o+=`<circle cx="${W-14}" cy="${y0-17}" r="2.6" fill="#ff4d4d"><animate attributeName="opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></circle><rect x="${W-15}" y="${y0-15}" width="2" height="4" fill="#9aa6c2"/>`;
   $('tower').innerHTML=o;$('tower').setAttribute('mask','url(#tmask)')}
-function draw(){if(!$('tower').firstChild)tower();$('skyhint').innerHTML=`علّق برقم بلدك وطلّعه للقمة ☝️<small>كل ${vpp()} تعليقات = درجة</small>`;
+function draw(){if(!$('tower').firstChild)tower();$('skyhint').innerHTML='علّق برقم بلدك وطلّعه للقمة ☝️';
   norm();const sp=UW/N(),s=scale();let L='',P='',C='',RG='';
   cfg.teams.forEach((t,i)=>{const x=X(i),hw=Math.min(14,sp*.32);
     L+=`<rect x="${x-hw-2.6}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/><rect x="${x+hw}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/>`;
