@@ -42,7 +42,7 @@ button{cursor:pointer}
 
 <main class="band" id="band"><div class="fit" id="fit">
 <style>
-.stage{position:relative;width:370px;height:430px;border-radius:18px;background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff55;overflow:hidden}
+.stage{position:relative;width:370px;height:456px;border-radius:18px;background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff55;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0002;z-index:3;transition:background .3s}
 .dot.on{background:#34d399;box-shadow:0 0 0 2px #fff,0 0 10px #34d399}
@@ -97,7 +97,7 @@ button{cursor:pointer}
 </style>
 <section class="stage" id="stage">
   <i class="dot" id="dot"></i>
-  <svg id="svg" viewBox="0 0 370 430" aria-hidden="true">
+  <svg id="svg" viewBox="0 0 370 456" aria-hidden="true">
     <defs id="defs">
       <g id="worker">
         <line x1="-6" y1="4" x2="-10" y2="-4" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"><animate attributeName="y2" values="-4;0;-4" dur=".7s" repeatCount="indefinite"/></line>
@@ -284,7 +284,7 @@ const zt=()=>cfg.zt??jb.zt??10,zb=()=>cfg.zb??jb.zb??33;
 // ---- الحالة ----
 let st={pts:[],wins:[]};try{st=JSON.parse(localStorage.getItem('climbSt')||'null')||st}catch(e){}
 const N=()=>cfg.teams.length;
-function norm(){while(st.pts.length<N())st.pts.push(0);st.pts.length=N();while(st.wins.length<N())st.wins.push(0);st.wins.length=N()}norm();
+function norm(){st.votes=st.votes||[];while(st.votes.length<N())st.votes.push(0);st.votes.length=N();while(st.pts.length<N())st.pts.push(0);st.pts.length=N();while(st.wins.length<N())st.wins.push(0);st.wins.length=N()}norm();
 const saveSt=()=>{try{localStorage.setItem('climbSt',JSON.stringify(st))}catch(e){}};
 let over=false,pending=null;
 
@@ -371,13 +371,15 @@ function draw(){
         <g><animateTransform attributeName="transform" type="skewY" values="0;-10;0;10;0" dur=".9s" repeatCount="indefinite" additive="sum"/><use href="#F_${t.flag}" x="10" y="-50" width="33" height="22"/><rect x="10" y="-50" width="33" height="22" fill="none" stroke="#0003"/></g></g></g></g></g></g></g>`;
     const cw=Math.min(58,sp-6),cy=BOT+12;
     const fh=(cw-10)*.6,iy=cy+fh+22;
-    C+=`<g><rect x="${x-cw/2}" y="${cy}" width="${cw}" height="${fh+58}" rx="10" fill="#1d2b4a" stroke="#ffffff40" id="chip${i}"/>
+    C+=`<g><rect x="${x-cw/2}" y="${cy}" width="${cw}" height="${fh+80}" rx="10" fill="#1d2b4a" stroke="#ffffff40" id="chip${i}"/>
       <use href="#F_${t.flag}" x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${fh}"/>
       <rect x="${x-cw/2+5}" y="${cy+6}" width="${cw-10}" height="${fh}" fill="none" stroke="#fff6"/>
       <circle cx="${x+cw/2-4}" cy="${cy+4}" r="8" fill="#ffd34d"/><text x="${x+cw/2-4}" y="${cy+8}" text-anchor="middle" font-size="11" fill="#1d2b4a" font-family="Lalezar">${i+1}</text>
       ${icon(t.cg,x+cw/4,iy,19)}${icon(t.hg,x-cw/4,iy,19)}
       <text x="${x+cw/4}" y="${iy+21}" text-anchor="middle" font-size="9.5" fill="#7ee0a8" font-family="Tajawal" font-weight="800">أمام</text>
       <text x="${x-cw/4}" y="${iy+21}" text-anchor="middle" font-size="9.5" fill="#ff8a6a" font-family="Tajawal" font-weight="800">ضرب</text>
+      <text x="${x}" y="${iy+38}" text-anchor="middle" font-size="10" fill="#fff" font-family="Tajawal" font-weight="800">صوت ${i+1}</text>
+      <rect x="${x-cw/2+7}" y="${iy+43}" width="${cw-14}" height="4" rx="2" fill="#ffffff26"/><rect id="vb${i}" x="${x-cw/2+7}" y="${iy+43}" width="${(cw-14)*(st.votes[i]%10)/10}" height="4" rx="2" fill="#7ee0a8" data-w="${cw-14}"/>
       ${t.vg&&t.vg.name?`<g><circle cx="${x+cw/2-9}" cy="${cy+fh+1}" r="12" fill="#1d2b4a" stroke="#ffd34d" stroke-width="1.2"/>${icon(t.vg,x+cw/2-9,cy+fh+1,19)}</g>`:''}
       ${st.wins[i]?`<text x="${x-cw/2+2}" y="${cy+4}" font-size="11">👑</text><text x="${x-cw/2+14}" y="${cy+5}" font-size="9" fill="#1d2b4a" font-weight="800" font-family="Tajawal">${st.wins[i]}</text>`:''}</g>`;
   });
@@ -484,6 +486,16 @@ function avatarOf(u,d=0){if(!u||typeof u!=='object'||d>3)return '';
   for(const v of Object.values(u)){if(v&&typeof v==='object'&&!Array.isArray(v)){const r=avatarOf(v,d+1);if(r)return r}}return ''}
 const glog=[];
 function logGift(g){if(!g||glog.includes(g))return;glog.unshift(g);glog.length=Math.min(glog.length,20);const e=$('glog');if(e)e.innerHTML=glog.map(x=>`<span>${esc(x)}</span>`).join('')}
+// التعليق برقم الدولة صوت، وكل 10 أصوات من أي حدا = نقطة (درجة)
+const lastVote={};
+function vote(id,name,pic,text){
+  const t=String(text||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
+  const m=t.match(/^\D*?([1-9])\D*$/);if(!m)return;const i=+m[1]-1;if(i>=N())return;
+  const now=Date.now();if(now-(lastVote[id]||0)<1000)return;lastVote[id]=now;
+  st.votes[i]=(st.votes[i]||0)+1;
+  const bar=$('vb'+i);if(bar)bar.setAttribute('width',(+bar.dataset.w)*(st.votes[i]%10)/10);
+  if(st.votes[i]%10===0){climb(i,1,name,pic);feed(`🗳 أصوات ${esc(tname(i))} كمّلت 10 · +1`)}else saveSt();
+}
 function onGift(name,pic,gift,count){
   logGift(String(gift||'').trim());const g=lc(gift);if(!g)return;
   let i=cfg.teams.findIndex(t=>lc(t.cg.name)===g);if(i>=0)return climb(i,count,name,pic);
@@ -491,7 +503,9 @@ function onGift(name,pic,gift,count){
   i=cfg.teams.findIndex(t=>lc(t.hg.name)===g);if(i>=0)return strike(i,(+cfg.teams[i].hg.power||0)*count,name,pic);
 }
 function handle(raw){let m;try{m=JSON.parse(raw)}catch(e){return}
-  const type=m.event||m.type,d=m.data||m;if(type!=='gift')return;
+  const type=m.event||m.type,d=m.data||m;
+  if(type==='chat'||type==='comment'){const u=d.user&&typeof d.user==='object'?d.user:d;vote(u.uniqueId||u.nickname||'?',u.nickname||u.uniqueId||'ضيف',avatarOf(u),d.comment||d.text);return}
+  if(type!=='gift')return;
   const u=d.user&&typeof d.user==='object'?d.user:d;const name=u.nickname||u.uniqueId||'ضيف';
   if(d.giftType===1&&d.repeatEnd===false)return;
   const gg=typeof d.gift==='object'&&d.gift?d.gift:{};
@@ -517,7 +531,7 @@ $('bHit').onclick=()=>{mode=mode==='hit'?'':'hit';$('bHit').classList.toggle('on
 $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;
   let i=Math.floor((W-sx)/(UW/N()));if(i<0||i>=N())return;
   if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
-$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
+$('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);st.votes=st.votes.map(()=>0);saveSt();over=false;draw();stopSongs();tensionOff();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
 $('bBack').onclick=()=>{location.href='index.html'};
 // بتطبيق السلالم لحاله ما في رجعة لسمعني
 if(/solo/.test(location.search)){$('bBack').remove();document.querySelector('.tools').style.gridTemplateColumns='44px 44px repeat(3,minmax(0,1fr))'}
