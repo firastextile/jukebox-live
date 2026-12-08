@@ -341,9 +341,9 @@ const NAME={hussein:'العم حسين',albad:'باندا',hawari:'الهوار�
 const norm=s=>String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9ء-ي\s]/g,' ').replace(/\s+/g,' ').trim();
 const ALIAS={hussein:['العم حسين','عم حسين','حسين','عمي حسين'],albad:['باندا','بندا','البد','الباندا'],hawari:['الهواري','هواري'],wafi:['الوافي','وافي'],masi:['اميره الثلج','الاميره','اميره','ماسي','الثلج'],eidan:['عيدان'],kahlan:['كهلان'],wisam:['وسام'],mukhtara:['مختاره'],croc:['التمساح','تمساح'],thief:['اسعد']};
 const MOVE={hussein:'ركلة 🦶',albad:'صرخة 😱',hawari:'رفش 🪏',wafi:'صنارة 🎣',masi:'كرات ثلج ❄️',eidan:'طابة ⚽',kahlan:'سكوتر 🛵',wisam:'نقيفة 🪨',mukhtara:'حبل وجرّ 🪢',croc:'عضّة 🐊',thief:'جاجات 🐔'};
-const VOICE={hussein:'v59e',albad:'v03e',hawari:'v57e',wafi:'v11e',masi:'v01e',eidan:'v18g',kahlan:'v08e',wisam:'v54g',mukhtara:'v27g',croc:'v06e',thief:'v47e'};
+const VOICE={hussein:'v59e',albad:'v03e',hawari:'v57e',wafi:'v42e',masi:'v01e',eidan:'v18g',kahlan:'v08e',wisam:'v54g',mukhtara:'v27g',croc:'v06e',thief:'v47e'};
 const VB={};
-function voice(id,t){if(!sound||!VOICE[id])return;const ctx=getAC();if(!ctx)return;const k=VOICE[id]+'_'+t;
+function voice(id,t){const f=VOICE[id]||(/^v\d/.test(id)?id:'');if(!sound||!f)return;const ctx=getAC();if(!ctx)return;const k=f+'_'+t;
   const go2=b=>{try{const s=ctx.createBufferSource();s.buffer=b;const g=ctx.createGain();g.gain.value=.9;s.connect(g);g.connect(ctx.destination);s.start(0)}catch(e){}};
   if(VB[k])go2(VB[k]);else fetch('tugv/'+k+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>{VB[k]=b;go2(b)}).catch(()=>{})}
 
@@ -397,7 +397,7 @@ let nextT=0;
 function win(t){if(over)return;over=true;wins[t]++;saveU();
   const tg=$('tug');tg.classList.add('over','lose-'+opp(t));st.r=t==='r'?cfg.goal:0;st.b=t==='b'?cfg.goal:0;
   const wb=$('winbar');wb.innerHTML=`<b style="color:${t==='r'?'#ff7b7b':'#7fb0ff'}">فاز ${t==='r'?'الأحمر':'الأزرق'}!</b><small>جولة جديدة بعد 10 ثواني</small>`;wb.classList.add('on');
-  try{sfx('whoosh')}catch(e){}voice(roster[t][0],t);confetti();setTimeout(confetti,1200);
+  try{sfx('whoosh')}catch(e){}voice('v40e',t);confetti();setTimeout(confetti,1200);
   feed(`👑 فاز <b>${t==='r'?'الأحمر':'الأزرق'}</b>!`);info();
   clearTimeout(nextT);nextT=setTimeout(newRound,10000)}
 function newRound(){clearTimeout(nextT);over=false;pts={r:0,b:0};freezeT={r:0,b:0};stealT={r:0,b:0};left=cfg.secs;$('clock').textContent=clockTxt(left);$('clock').classList.remove('low');$('winbar').classList.remove('on');build();feed('جولة جديدة! علّق اسم شخصية وشدّ')}
@@ -417,7 +417,8 @@ function effect(t,id,big){const o=opp(t),k=big?3:1,now=Date.now(),p=cfg.act*k;
 async function doAct(t,id,u,big){
   const i=roster[t].indexOf(id),o=opp(t);if(i<0)return effect(t,id,big);
   const me=actor(t,i),v=actor(o,0),k=big?1.9:1;if(!me||!v)return effect(t,id,big);
-  chip(u,`${MOVE[id]} ${li(NAME[id])}`);voice(id,t);
+  chip(u,`${MOVE[id]} ${li(NAME[id])}`);voice(big&&id==='albad'?'v56e':id,t);if(big&&id!=='albad')setTimeout(()=>voice('v46e',t),1400);
+  setTimeout(()=>{if(Math.random()<.5)voice(Math.random()<.5?'v38e':'v52f',o)},2200);
   const a={x:wx(me),y:G-108},b={x:wx(v),y:G-70},vs=cws(o),hitAll=c=>vs.forEach((e,j)=>setTimeout(()=>cls(e,c,c==='knock'?1300:700),j*90));
   cls(me.cw,'jump',560);await wait(150);
   switch(id){
