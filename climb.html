@@ -179,6 +179,10 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div id="glog" class="glog">لسا ما وصلت هدايا</div>
   <h3>مساحة تيك توك</h3>
   <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" min="0" max="40" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" min="0" max="60" inputmode="numeric"></div></div>
+  <h3>نقل لموبايل تاني</h3>
+  <p>"حفظ نسخة" بيحط السلالم والأغاني والهدايا وإعدادات الربط بملف واحد. و"استرجاع نسخة" بيقبل كمان النسخة يلي حفظتها من سمعني.</p>
+  <div class="rowb"><button class="btn" id="bkOut">حفظ نسخة</button><label class="btn alt" style="display:inline-grid;place-items:center;cursor:pointer;border-color:var(--gold);color:var(--gold)">استرجاع نسخة<input type="file" id="bkIn" hidden></label></div>
+  <div id="bkMsg" style="font-size:14px;margin-top:6px;color:#ffffffa8"></div>
   <h3>ربط البث</h3>
   <p>نفس ربط سمعني: اليوزر والمفتاح بيتشاركوا بين اللعبتين.</p>
   <div class="fld"><div><label class="l" for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr"></div><div><label class="l" for="ttKey">مفتاح API</label><input id="ttKey" dir="ltr" type="password"></div></div>
@@ -420,7 +424,31 @@ $('stage').addEventListener('click',e=>{if(!mode)return;const r=$('stage').getBo
   let i=Math.floor((W-sx)/(W/N()));if(i<0||i>=N())return;
   if(mode==='climb')climb(i,Math.max(1,Math.round(cfg.top/12)),'تجربة','');else strike(i,+cfg.teams[i].hg.power||10,'تجربة','')});
 $('bReset').onclick=()=>{st.pts=st.pts.map(()=>0);saveSt();over=false;draw();stopSongs();feed('صفّرنا السلالم');for(const k in bubbles)bubbles[k].classList.add('out')};
-$('bBack').onclick=()=>{location.href='index.html'+(location.search||'')};
+$('bBack').onclick=()=>{location.href='index.html'};
+// بتطبيق السلالم لحاله ما في رجعة لسمعني
+if(/solo/.test(location.search)){$('bBack').remove();document.querySelector('.tools').style.gridTemplateColumns='44px 44px repeat(3,minmax(0,1fr))'}
+
+// ---- حفظ واسترجاع نسخة (نفس شكل ملف سمعني) ----
+const bk=t=>{$('bkMsg').textContent=t};let saveBlob=null;
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+$('bkOut').onclick=async()=>{bk('عم جهّز النسخة...');
+  let jcfg={};try{jcfg=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
+  const keys=[];for(const f in cfg.songs)keys.push(cfg.songs[f].key);
+  if(jcfg.recs)for(const r of jcfg.recs){keys.push(...(r.clips||[]));if(r.pid)keys.push(r.pid)}if(jcfg.station)keys.push(...jcfg.station);
+  const files=[],parts=[];for(const k of keys){const b=await idbGet(k);if(!b)continue;files.push({k,type:b.type||'',size:b.size});parts.push(b)}
+  const head=new TextEncoder().encode(JSON.stringify({v:1,cfg:jcfg,climb:cfg,files}));const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,head.length);
+  saveBlob=new Blob([new TextEncoder().encode('SMN1'),len,head,...parts]);
+  if(window.Android&&Android.startSave){bk('اختار وين بدك تحفظ الملف');Android.startSave('salalem-backup.smn');return}
+  const u=URL.createObjectURL(saveBlob),a=document.createElement('a');a.href=u;a.download='salalem-backup.smn';document.body.append(a);a.click();a.remove();bk('انحفظت النسخة')};
+window.__saveReady=async ok=>{if(!ok||!saveBlob){bk('انلغى الحفظ');return}const CH=768*1024,T=saveBlob.size;
+  for(let off=0;off<T;off+=CH){const u8=new Uint8Array(await saveBlob.slice(off,off+CH).arrayBuffer());if(!Android.chunk(b64(u8))){bk('صار خطأ بالحفظ');Android.end();return}bk('عم يحفظ... '+Math.min(100,Math.round((off+CH)/T*100))+'%');await new Promise(r=>setTimeout(r,0))}
+  Android.end();bk('✅ انحفظت النسخة');saveBlob=null};
+$('bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const top=new Uint8Array(await f.slice(0,8).arrayBuffer());if(new TextDecoder().decode(top.slice(0,4))!=='SMN1')throw new Error('هالملف مش نسخة');
+    const hl=new DataView(top.buffer).getUint32(4),man=JSON.parse(new TextDecoder().decode(await f.slice(8,8+hl).arrayBuffer()));let off=8+hl,n=0;
+    for(const x of man.files){const buf=await f.slice(off,off+x.size).arrayBuffer();await idbPut(x.k,new Blob([buf],{type:x.type}));off+=x.size;n++;bk('عم يسترجع... '+Math.round(n/man.files.length*100)+'%')}
+    if(man.cfg&&Object.keys(man.cfg).length)localStorage.setItem('jbx',JSON.stringify(man.cfg));if(man.climb)localStorage.setItem('climb',JSON.stringify(man.climb));
+    bk('✅ رجعت النسخة. عم يعيد التشغيل...');setTimeout(()=>location.reload(),800)}catch(err){bk('ما زبط: '+(err.message||err))}});
 $('bSnd').onclick=()=>{cfg.vol=cfg.vol>0?0:80;save();for(const f in players)try{players[f].volume=players[f]._v*vol()}catch(e){};$('bSnd').textContent=cfg.vol>0?'🔊':'🔇';toast(cfg.vol>0?'الصوت شغّال':'الصوت مسكّر');ac();if(cfg.vol)sfx.step()};
 
 // ---- الإعدادات ----
