@@ -15,7 +15,7 @@
 :root{color-scheme:light;--navy:#1d2b4a;--gold:#ffd34d;--red:#ff6b5a;--ink:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
-body{font:16px/1.4 Tajawal,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#6fbdf7 0%,#bfe6ff 40%,#ffe2b8 64%,#f2a866 100%);-webkit-tap-highlight-color:transparent}
+body{font:16px/1.4 Tajawal,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#27346a 0%,#4f4a8c 18%,#a95f86 38%,#ec8a62 56%,#ffc27a 70%,#f29a5c 100%);-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -27,11 +27,12 @@ button{cursor:pointer}
 <style>
 .app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--zt,10%) minmax(0,1fr) var(--zb,33%)}
 .bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.cloud{position:absolute;height:22px;border-radius:99px;background:#fff;opacity:.85;animation:drift 60s linear infinite}
-.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.cloud{position:absolute;height:22px;border-radius:99px;background:#ffd9c7;opacity:.35;animation:drift 60s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:#ffd9c7}
 .cloud::before{width:40%;height:180%;left:15%;bottom:20%}.cloud::after{width:30%;height:140%;right:18%;bottom:25%}
 @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
-.city{position:absolute;left:0;right:0;bottom:30%;height:12%;background:linear-gradient(180deg,#8aa6c8,#6d86a8);opacity:.5;clip-path:polygon(0 60%,6% 60%,6% 30%,14% 30%,14% 50%,22% 50%,22% 15%,30% 15%,30% 45%,40% 45%,40% 25%,48% 25%,48% 55%,58% 55%,58% 10%,66% 10%,66% 40%,76% 40%,76% 28%,84% 28%,84% 50%,92% 50%,92% 35%,100% 35%,100% 100%,0 100%)}
+.bg::before{content:"";position:absolute;left:50%;top:58%;width:120vw;height:60vw;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffe7a8cc,#ffb47a55 45%,#0000)}
+.city{position:absolute;left:0;right:0;bottom:24%;height:40%;background:linear-gradient(180deg,#3a3768,#26284f);opacity:.75;clip-path:polygon(0 70%,4% 70%,4% 38%,9% 38%,9% 55%,13% 55%,13% 22%,15% 18%,17% 22%,17% 60%,22% 60%,22% 44%,28% 44%,28% 66%,33% 66%,33% 30%,38% 30%,38% 52%,44% 52%,44% 74%,50% 74%,50% 40%,55% 40%,55% 62%,61% 62%,61% 12%,62.5% 4%,64% 12%,64% 58%,70% 58%,70% 36%,76% 36%,76% 64%,81% 64%,81% 26%,86% 26%,86% 50%,91% 50%,91% 34%,96% 34%,96% 68%,100% 68%,100% 100%,0 100%)}
 .shade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--zb,33%) + 13%);z-index:0;pointer-events:none;background:linear-gradient(180deg,#0d142600 0%,#0d14268c 18%,#0d1426e6 34%,#0d1426f2 100%)}
 .band{position:relative;z-index:1;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 .fit{width:390px;flex:none;transform-origin:top center;padding:4px 10px;display:flex;flex-direction:column;gap:6px}
@@ -42,7 +43,7 @@ button{cursor:pointer}
 
 <main class="band" id="band"><div class="fit" id="fit">
 <style>
-.stage{position:relative;width:370px;height:456px;border-radius:18px;background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff55;overflow:hidden}
+.stage{position:relative;width:370px;height:456px;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0002;z-index:3;transition:background .3s}
 .dot.on{background:#34d399;box-shadow:0 0 0 2px #fff,0 0 10px #34d399}
@@ -98,7 +99,7 @@ button{cursor:pointer}
 @keyframes dmg{to{transform:translate(-50%,-40px);opacity:0}}
 .feed{min-height:28px;background:#1d2b4ad9;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed b{color:var(--gold)}
-.by{font-size:12px;text-align:center;color:#1d2b4a99;font-weight:700}
+.by{font-size:12px;text-align:center;color:#ffffff99;font-weight:700}
 .winbar{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:var(--navy);border:3px solid var(--gold);border-radius:20px;padding:10px 18px;text-align:center;transition:.35s cubic-bezier(.3,1.4,.5,1);z-index:4;white-space:nowrap}
 .winbar.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .winbar b{display:block;font:30px/1.1 Lalezar,sans-serif;color:var(--gold);font-weight:400}
@@ -120,7 +121,7 @@ button{cursor:pointer}
       <g id="waveArm"><g><animateTransform attributeName="transform" type="rotate" values="-25 6 4;25 6 4;-25 6 4" dur=".45s" repeatCount="indefinite"/><line x1="6" y1="4" x2="13" y2="-9" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/><circle cx="13.4" cy="-10" r="2.3" fill="#f1c27d"/></g></g>
     </defs>
     <defs><linearGradient id="rgrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7ee0a8"/><stop offset="1" stop-color="#ffd34d"/></linearGradient></defs>
-    <rect x="34" y="124" width="336" height="5" rx="2" fill="#1d2b4a" opacity=".35"/>
+    <g id="tower"></g>
     <g id="lad"></g><g id="ppl"></g><g id="chips"></g>
   </svg>
   <div class="fx" id="fx"></div>
@@ -369,7 +370,24 @@ const scale=()=>Math.max(.7,Math.min(1.5,(UW/N())/42));
 const Y=i=>BOT-Math.min(1,st.pts[i]/cfg.top)*(BOT-TOP)-22*scale();
 const isImg=v=>/^data:|\.(png|webp|jpe?g|gif)$/i.test(String(v||''));
 const icon=(g,x,y,s)=>g&&isImg(g.icon)?`<image href="${esc(g.icon)}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`:`<text x="${x}" y="${y+s*.35}" text-anchor="middle" font-size="${s}">${esc(g&&g.icon||'🎁')}</text>`;
-function draw(){
+// حيط الناطحة ورا السلالم: زجاج وحديد، وشبابيك منوّرة، وانعكاس الغروب
+function tower(){const y0=124,H=456-y0;let o=`<defs><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98d6c"/><stop offset=".18" stop-color="#7a5f8e"/><stop offset=".55" stop-color="#34497a"/><stop offset="1" stop-color="#1c2a4e"/></linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="tmask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="456"><rect x="0" y="0" width="${W}" height="456" fill="url(#fadeB)"/></mask><linearGradient id="edgeL" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+  <rect x="0" y="${y0}" width="${W}" height="${H}" fill="url(#glass)"/>`;
+  const cw=W/10,rh=22;let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let y=y0+8;y<456;y+=rh)for(let c=0;c<10;c++){const v=rnd();if(v<.12)o+=`<rect x="${c*cw+3}" y="${y+3}" width="${cw-6}" height="${rh-6}" fill="#ffd98a" opacity="${(.18+v*2).toFixed(2)}"/>`}
+  for(let y=y0+8;y<456;y+=rh)o+=`<rect x="0" y="${y}" width="${W}" height="2" fill="#0f1a33" opacity=".55"/>`;
+  for(let c=0;c<=10;c++)o+=`<rect x="${c*cw-1.5}" y="${y0}" width="3" height="${H}" fill="#0f1a33" opacity=".6"/><rect x="${c*cw-.5}" y="${y0}" width="1" height="${H}" fill="#9fb3d6" opacity=".35"/>`;
+  o+=`<rect x="0" y="${y0}" width="${W}" height="${H}" fill="url(#sheen)"/><rect x="0" y="${y0}" width="26" height="${H}" fill="url(#edgeL)"/><rect x="${W-26}" y="${y0}" width="26" height="${H}" fill="url(#edgeL)" transform="matrix(-1 0 0 1 ${2*W-26} 0)"/>`;
+  // سطح الناطحة
+  o+=`<rect x="0" y="${y0-3}" width="${W}" height="11" fill="#2a3252"/><rect x="0" y="${y0-3}" width="${W}" height="2.5" fill="#c9d4ea"/><rect x="0" y="${y0+6}" width="${W}" height="2" fill="#0f1a33" opacity=".7"/>`;
+  for(let x=8;x<W;x+=24)o+=`<rect x="${x}" y="${y0-12}" width="2" height="10" fill="#9aa6c2"/>`;
+  o+=`<rect x="0" y="${y0-13}" width="${W}" height="2" rx="1" fill="#c9d4ea"/>`;
+  // ضو أحمر عالسطح بيرمش
+  o+=`<circle cx="${W-14}" cy="${y0-17}" r="2.6" fill="#ff4d4d"><animate attributeName="opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></circle><rect x="${W-15}" y="${y0-15}" width="2" height="4" fill="#9aa6c2"/>`;
+  $('tower').innerHTML=o;$('tower').setAttribute('mask','url(#tmask)')}
+function draw(){if(!$('tower').firstChild)tower();
   norm();const sp=UW/N(),s=scale();let L='',P='',C='',RG='';
   cfg.teams.forEach((t,i)=>{const x=X(i),hw=Math.min(14,sp*.32);
     L+=`<rect x="${x-hw-2.6}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/><rect x="${x+hw}" y="${TOP-4}" width="2.8" height="${BOT-TOP+8}" fill="#8a5a2b"/>`;
