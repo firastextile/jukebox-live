@@ -436,7 +436,7 @@ function climb(i,n,name,pic){
   if(st.pts[i]>=cfg.top)win(i);else music();
 }
 function strike(i,power,name,pic){
-  if(over)return;
+  if(over){support(i,name,pic,power);feed(`<b>${esc(name||'')}</b> ضربة ${esc(tname(i))} وصلت وقت الاحتفال`);return}
   let tgt=leader();
   if(tgt===i){const order=st.pts.map((p,k)=>[p,k]).filter(([,k])=>k!==i).sort((a,b)=>b[0]-a[0]);tgt=order.length?order[0][1]:-1}
   if(tgt<0||st.pts[tgt]<=0){support(i,name,pic,power);feed(`<b>${esc(name||'')}</b> رمى خشبة بس ما في حدا قدّامه`);return}
@@ -519,7 +519,7 @@ function win(i,h,hpos){
 }
 
 // ---- أحداث البث ----
-const lc=s=>String(s||'').trim().toLowerCase();
+const lc=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
 function avatarOf(u,d=0){if(!u||typeof u!=='object'||d>3)return '';
   for(const k of ['profilePictureUrl','avatarUrl','avatar','profilePicture','avatarThumb','avatarMedium']){const v=u[k];if(typeof v==='string'&&/^https?:/.test(v))return v;
     if(v&&typeof v==='object'){const l=v.url_list||v.urlList||v.urls||v.url;if(Array.isArray(l)&&l[0])return l[0];if(typeof l==='string')return l}}
