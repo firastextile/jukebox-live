@@ -594,6 +594,8 @@ function handle(raw){
 
 // الاتصال
 const HINT='علّق رقم الأسطوانة وابعت سعرها، بأي ترتيب';let ws=null,retry;
+// كل محاولة اتصال بتنحسب جلسة عند tik.tools، فإذا البث مسكّر منطوّل الانتظار بين المحاولات: 15ث، 30ث، دقيقة، 2، 5 دقايق
+let fails=0;const retryDelay=()=>[15,30,60,120,300][Math.min(4,fails++)];
 function connect(){
   clearTimeout(retry);
   const tu=$('ttUser').value.trim().replace(/^@/,''),tk=$('ttKey').value.trim();
@@ -604,9 +606,9 @@ function connect(){
   $('wsState').textContent='عم يتصل...';
   try{
     const w=new WebSocket(u);ws=w;
-    w.onopen=()=>{$('live').classList.add('on');$('wsState').textContent='✅ متصل بالبث';test(false)};
+    w.onopen=()=>{fails=0;$('live').classList.add('on');$('wsState').textContent='✅ متصل بالبث';test(false)};
     w.onmessage=e=>handle(e.data);
-    w.onclose=ev=>{if(w!==ws)return;$('live').classList.remove('on');$('wsState').textContent='انقطع الاتصال'+(ev.reason?' ('+ev.reason+')':'')+'. رح يرجع يحاول لحاله كل 15 ثانية.';retry=setTimeout(connect,15000)};
+    w.onclose=ev=>{if(w!==ws)return;$('live').classList.remove('on');const d=retryDelay();$('wsState').textContent='انقطع الاتصال'+(ev.reason?' ('+ev.reason+')':'')+'. رح يرجع يحاول بعد '+(d>=60?Math.round(d/60)+' دقيقة':d+' ثانية')+'.';retry=setTimeout(connect,d*1000)};
   }catch(e){$('wsState').textContent='ما زبط الاتصال من هون.'}
 }
 
