@@ -248,16 +248,17 @@ function fadeTo(a,target,ms,done){clearInterval(a._fade);const from=a._v,t0=perf
     if(k>=1){clearInterval(a._fade);done&&done()}},40)}
 async function switchSong(f){if(f===curF)return;const prev=curF;curF=f;
   if(prev&&players[prev]){const p=players[prev];fadeTo(p,0,900,()=>{if(curF!==prev)p.pause()})}
-  if(!f)return;const a=await player(f);if(!a||curF!==f)return;
+  if(!f)return;const a=await player(f);if(!a){if(curF===f)curF=null;return}if(curF!==f)return;
   if(!a._started){a.currentTime=(cfg.songs[f]?.start)||0;a._started=true}
   a._v=0;try{a.volume=0}catch(e){}if(sound)a.play().catch(()=>{});fadeTo(a,1,1500)}
 function stopSongs(){curF=null;for(const f in players){const a=players[f];fadeTo(a,0,700,()=>{a.pause();a._started=false})}}
 function resetPlayer(f){const a=players[f];if(a){a.pause();URL.revokeObjectURL(a.src);delete players[f]}if(curF===f)curF=null}
 // الأغنية بتلحق المتصدر، بس بعد ما يضل أول ثانية ونص (حتى ما تضل تتقلب)
-function wanted(){let b=-1,m=0,n=0;pts.forEach((p,i)=>{if(p>m){m=p;b=i;n=1}else if(p===m&&p>0)n++});
-  if(m<=0||n>1)return cfg.songs.idle?'idle':null;const f=cfg.list[b];return cfg.songs[f]?f:(cfg.songs.idle?'idle':null)}
+// متساويين = الأول والتاني قراب كتير من بعض (فرق نقطتين أو 3% من السباق)
+function wanted(){let b=-1,m=0;pts.forEach((p,i)=>{if(p>m){m=p;b=i}});const second=Math.max(0,...pts.filter((_,i)=>i!==b));
+  if(m<=0||m-second<=Math.max(2,cfg.goal*.03))return cfg.songs.idle?'idle':null;const f=cfg.list[b];return cfg.songs[f]?f:(cfg.songs.idle?'idle':null)}
 setInterval(()=>{if(over)return;const f=wanted();if(f===curF){leadCand=null;return}
-  if(leadCand!==f){leadCand=f;leadSince=Date.now();if(curF)return}if(Date.now()-leadSince>=1500||!curF)switchSong(f)},300);
+  if(leadCand!==f){leadCand=f;leadSince=Date.now();if(curF)return}if(Date.now()-leadSince>=1200||!curF)switchSong(f)},300);
 async function setSong(f,file){const key='cs_'+f;if(f==='idle')resetPlayer('idle');await idbPut(key,file);resetPlayer(f);cfg.songs[f]={key,name:file.name.replace(/\.[^.]+$/,''),start:SSTART[f]??0};save()}
 function songCell(c,label){const s=cfg.songs[c];
   return s?`<div class="sg"><span class="nm">🎵 ${esc(s.name)}</span><input type="number" min="0" inputmode="numeric" data-start="${c}" value="${s.start||0}" aria-label="تبلش من الثانية"><button data-prev="${c}" aria-label="اسمع">▶</button><button data-rmsong="${c}" aria-label="شيل">✕</button></div>`
