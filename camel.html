@@ -191,7 +191,7 @@ let wins={};try{wins=JSON.parse(localStorage.getItem('camelW')||'{}')||{}}catch(
 let users={};try{users=JSON.parse(localStorage.getItem('camelU')||'{}')||{}}catch(e){}
 let svT=0;const saveS=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('camelW',JSON.stringify(wins));localStorage.setItem('camelU',JSON.stringify(users))}catch(e){}},700)};
 cfg.songs=cfg.songs||{};
-const N=12,LH=36,TOP=4,FIN=40,START=300;
+const N=12,LH=36,TOP=4,FIN=40,START=272;
 let pts=Array(N).fill(0),disp=Array(N).fill(0),lastAdd=Array(N).fill(0),sup=Array.from({length:N},()=>({})),over=false,items=[];
 const cname=c=>(FLAGS[c]||['؟'])[0];
 const idxOf=c=>cfg.list.indexOf(c);
@@ -276,8 +276,24 @@ $('ov').addEventListener('click',async e=>{const pv=e.target.dataset.prev;
     prevA=new Audio(URL.createObjectURL(b));prevA.currentTime=s.start||0;prevA.volume=vol();prevA.play().catch(()=>{});const pa=prevA;setTimeout(()=>pa.pause(),8000);toast('عم يشغّل 8 ثواني من الثانية '+(s.start||0));return}
   const rs=e.target.dataset.rmsong;if(rs){const s=cfg.songs[rs];if(s)idbDel(s.key);delete cfg.songs[rs];resetPlayer(rs);save();songsUI()}});
 
+// ---- الكرات: كل تعليق أو هدية بتطلع كرة بصورة صاحبها وبتدفش الجمل ----
+const balls=[];let lastF=performance.now();
+function shoot(i,id,amt,big){if(over||i<0||!(amt>0))return;
+  if(balls.length>=25){add(i,amt,id);return}
+  const u=users[id]||{},r=big?Math.min(13,8+Math.log2(1+amt)/1.5):6,y=laneY(i)+LH-10;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const ch=esc((String(u.name||'؟').trim()[0])||'؟');
+  g.innerHTML=`${big?`<circle r="${r+4}" fill="#ffd34d" opacity=".45"><animate attributeName="r" values="${r+2};${r+6};${r+2}" dur=".5s" repeatCount="indefinite"/></circle>`:''}<circle r="${r+1.6}" fill="${big?'#ffd34d':'#fff'}"/><circle r="${r}" fill="${SHIRT[cfg.list[i]]||'#a0632c'}"/><text y="${r*.38}" text-anchor="middle" font-size="${r*1.1}" font-weight="800" fill="#fff" font-family="Tajawal">${ch}</text>${u.pic?`<image href="${esc(u.pic)}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>`:''}`;
+  $('fx').append(g);balls.push({i,id,amt,big,x:START+62,y,r,g,t:0,v:big?300:380})}
+function hitBall(b){b.g.remove();if(over)return;add(b.i,b.amt,b.id);sfx.step();
+  const x=camX(b.i)+16,y=b.y;const p=document.createElementNS('http://www.w3.org/2000/svg','g');
+  p.innerHTML=`<circle cx="${x}" cy="${y}" r="${b.r}" fill="none" stroke="${b.big?'#ffd34d':'#fff'}" stroke-width="2"/>`;$('fx').append(p);
+  p.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.8)'}],{duration:350}).onfinish=()=>p.remove();p.style.transformOrigin=`${x}px ${y}px`;p.style.transformBox='view-box'}
 // ---- الحركة ----
-function frame(){const now=performance.now();
+function frame(){const now=performance.now(),dt=Math.min(.05,(now-lastF)/1000);lastF=now;
+  for(let k=balls.length-1;k>=0;k--){const b=balls[k];if(over){b.g.remove();balls.splice(k,1);continue}
+    b.t+=dt;b.x-=b.v*dt;const tx=camX(b.i)+14+b.r;if(b.x<=tx){balls.splice(k,1);hitBall(b);continue}
+    b.g.setAttribute('transform',`translate(${b.x.toFixed(1)},${(b.y-Math.abs(Math.sin(b.t*14))*4).toFixed(1)}) rotate(${(-b.t*520)%360})`)}
   for(let i=0;i<N;i++){const d=pts[i]-disp[i];if(Math.abs(d)>.05)disp[i]+=d*.08;else disp[i]=pts[i];
     const el=$('cm'+i);if(!el)continue;const x=camX(i),y=laneY(i)+LH-4;el.setAttribute('transform',`translate(${x.toFixed(1)},${y}) scale(.68)`);
     const run=!over&&(Math.abs(d)>.3||now-lastAdd[i]<500);if(el.classList.contains('run')!==run)el.classList.toggle('run',run);
@@ -301,7 +317,7 @@ function win(i){over=true;const c=cfg.list[i];if(cfg.songs[c])switchSong(c);wins
 function newRound(){clearTimeout(nextT);over=false;leadCand=null;pts=Array(N).fill(0);disp=Array(N).fill(0);sup=Array.from({length:N},()=>({}));$('toast2').classList.remove('on');build();feed('جولة جديدة! اكتب اسم بلدك وادعمه 🐪')}
 
 // ---- الأحداث: تمرة وعاصفة ----
-function pop(txt,x,y,col='#ffd34d'){const g=document.createElementNS('http://www.w3.org/2000/svg','text');g.setAttribute('x',x);g.setAttribute('y',y);g.setAttribute('text-anchor','middle');g.setAttribute('font-size','13');g.setAttribute('font-weight','800');g.setAttribute('fill',col);g.setAttribute('stroke','#3b2412');g.setAttribute('stroke-width','3');g.setAttribute('paint-order','stroke');g.setAttribute('font-family','Tajawal');g.textContent=txt;$('fx').append(g);g.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-18px)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>g.remove()}
+function pop(txt,x,y,col='#ffd34d'){const g=document.createElementNS('http://www.w3.org/2000/svg','text');g.setAttribute('x',x);g.setAttribute('y',y);g.setAttribute('text-anchor','middle');g.setAttribute('font-size','13');g.setAttribute('font-weight','800');g.setAttribute('fill',col);g.setAttribute('stroke','#3b2412');g.setAttribute('stroke-width','3');g.setAttribute('paint-order','stroke');g.setAttribute('font-family','Tajawal');g.setAttribute('direction','ltr');g.setAttribute('unicode-bidi','plaintext');g.textContent=txt;$('fx').append(g);g.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-18px)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>g.remove()}
 function spawnDate(i){if(over)return;if(i==null){const c=[...Array(N).keys()].filter(k=>camX(k)-60>FIN+30&&!items.some(t=>!t.done&&t.i===k));if(!c.length)return;i=c[Math.floor(Math.random()*c.length)]}
   const x0=camX(i);const x=Math.max(FIN+30,x0-40-Math.random()*Math.min(120,x0-FIN-60));const y=laneY(i)+LH/2;
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<ellipse cx="${x}" cy="${y+2}" rx="5.5" ry="7.5" fill="#6b2f12" stroke="#3b1608" stroke-width="1" transform="rotate(-30 ${x} ${y+2})"/><ellipse cx="${x-1.5}" cy="${y-1}" rx="1.4" ry="2.6" fill="#b2603a" transform="rotate(-30 ${x} ${y+2})"/><circle cx="${x}" cy="${y+2}" r="11" fill="none" stroke="#ffd34d" stroke-width="1.2" opacity=".6"><animate attributeName="r" values="8;12;8" dur="1.2s" repeatCount="indefinite"/></circle>`;
@@ -331,14 +347,14 @@ function who(d){const u=d.user&&typeof d.user==='object'?d.user:d;const id=Strin
   const o=users[id]||(users[id]={name:'',pic:'',c:null,bal:0});o.name=u.nickname||u.uniqueId||o.name||'ضيف';const p=avatarOf(u);if(p)o.pic=p;return [id,o]}
 function onChat(d,text){const [id,u]=who(d);const c=matchC(text);if(!c)return;
   if(u.c!==c){u.c=c;feed(`<b>${esc(u.name)}</b> عم يدعم ${esc(cname(c))} ${flagEmoji(c)}`);saveS()}
-  const i=idxOf(c);if(u.bal>0){const b=u.bal;u.bal=0;add(i,b*cfg.coin,id);feed(`🎁 <b>${esc(u.name)}</b> حوّل رصيده ${b} لـ${esc(cname(c))}`);saveS()}
-  add(i,cfg.step,id);sfx.step()}
+  const i=idxOf(c);if(u.bal>0){const b=u.bal;u.bal=0;shoot(i,id,b*cfg.coin,true);feed(`🎁 <b>${esc(u.name)}</b> حوّل رصيده ${b} لـ${esc(cname(c))}`);saveS()}
+  shoot(i,id,cfg.step,false)}
 function onLike(d){const [id,u]=who(d);const i=u.c?idxOf(u.c):-1;if(i>=0)add(i,Math.min(+(d.likeCount||1),30)*.1,id)}
 function onGift(d){const [id,u]=who(d);const gg=typeof d.gift==='object'&&d.gift?d.gift:{};
   const cnt=+(d.repeatCount||1),coins=(+(d.diamondCount||gg.diamond_count||gg.diamondCount||0))*cnt;if(!coins)return;
   const i=u.c?idxOf(u.c):-1;
   if(i<0){u.bal+=coins;saveS();feed(`🎁 <b>${esc(u.name)}</b> صار عندك رصيد ${u.bal} · اكتب اسم بلدك ليروح إله`);return}
-  add(i,coins*cfg.coin,id);sfx.gift();if(!over)feed(`🎁 <b>${esc(u.name)}</b> دعم ${esc(cname(u.c))} ${flagEmoji(u.c)} · +${Math.round(coins*cfg.coin)}`);
+  shoot(i,id,coins*cfg.coin,true);sfx.gift();if(!over)feed(`🎁 <b>${esc(u.name)}</b> دعم ${esc(cname(u.c))} ${flagEmoji(u.c)} · +${Math.round(coins*cfg.coin)}`);
   pop('+'+Math.round(coins*cfg.coin),camX(i)-10,laneY(i)+8)}
 function handle(raw){let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
   const type=m.event||m.type,d=m.data||m;
@@ -382,7 +398,7 @@ window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();retu
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
 function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,b.clientHeight/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
 new ResizeObserver(()=>fit()).observe($('band'));
-window.__camel={handle,storm,spawnDate,state:()=>({pts,wins,over,list:cfg.list})};
+window.__camel={balls:()=>balls.length,handle,storm,spawnDate,state:()=>({pts,wins,over,list:cfg.list})};
 zones();build();
 if(jb.ttUser&&jb.ttKey)connect();
 
