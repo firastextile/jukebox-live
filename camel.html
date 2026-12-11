@@ -117,14 +117,12 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <p>غيّر البلد من القائمة، وحط جنبه أغنيته. الرقم هو الثانية يلي بتبلش منها الأغنية (لتقص المقدمة).</p>
   <div id="cgrid"></div>
   <h3>أغنية الانتظار</h3>
-  <p>بتشتغل لما ما يكون في سباق، أو لما يكون الأول متساوي مع غيره.</p>
+  <p>بتشتغل قبل ما يبلش السباق، ولما يكون الأول والتاني متساويين أو قراب كتير.</p>
   <div id="idleRow"></div>
   <h3>السباق</h3>
   <div class="fld"><div><label class="l" for="goalIn">طول السباق (نقاط)</label><input id="goalIn" type="number" min="10" inputmode="numeric"></div><div><label class="l" for="coinIn">كل كوين = كم نقطة</label><input id="coinIn" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
   <div class="fld"><div><label class="l" for="stepIn">التعليق باسم البلد = كم نقطة</label><input id="stepIn" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label class="l" for="celIn">الاحتفال بين الجولات (ثانية)</label><input id="celIn" type="number" min="2" inputmode="numeric"></div></div>
   <div class="rowb"><button class="btn ghost" id="evOn">العواصف والتمر شغالين</button></div>
-  <div class="rowb"><label class="btn ghost" style="display:inline-grid;place-items:center;cursor:pointer">🎵 حمّل كذا أغنية مرة وحدة<input type="file" id="songsIn" accept="audio/*" multiple hidden></label></div>
-  <p id="songMsg" style="margin-top:6px"></p>
   <div class="fld"><div><label class="l" for="volIn">صوت الأغاني %</label><input id="volIn" type="number" min="0" max="100" inputmode="numeric"></div><div></div></div>
   <h3>تجربة</h3>
   <div class="rowb"><button class="btn ghost" id="tSup">تعليقات دعم</button><button class="btn ghost" id="tGift">هدية 100 كوين</button><button class="btn ghost" id="tStorm">عاصفة</button><button class="btn ghost" id="tDate">تمرة</button></div>
@@ -268,9 +266,6 @@ function songsUI(){const L=draft||cfg.list;
   $('cgrid').innerHTML=L.map((c,i)=>`<div class="cr"><div class="top"><b>${i+1}</b>${flagSvg(c)}<select data-i="${i}" aria-label="البلد ${i+1}">${Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}" ${k===c?'selected':''}>${n}</option>`).join('')}</select></div>${songCell(c,'أضف أغنية '+esc(cname(c)))}</div>`).join('');
   $('idleRow').innerHTML=`<div class="cr">${songCell('idle','أضف أغنية الانتظار')}</div>`}
 let prevA=null;
-$('songsIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const ok=[],miss=[];
-  for(const f of fs){const k=Object.keys(KEYS).find(c=>KEYS[c].test(f.name));if(k){await setSong(k,f);ok.push(cname(k))}else miss.push(f.name)}
-  $('songMsg').textContent=(ok.length?'✅ '+ok.join('، '):'')+(miss.length?' · ما عرفت لمين: '+miss.join('، ')+' (حمّلها جنب بلدها)':'');songsUI()});
 $('ov').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.start){const s=cfg.songs[t.dataset.start];if(s){s.start=Math.max(0,+t.value||0);save();const a=players[t.dataset.start];if(a)a._started=false}return}
   if(t.dataset.song&&t.files[0]){await setSong(t.dataset.song,t.files[0]);songsUI();toast('انحفظت الأغنية');return}
