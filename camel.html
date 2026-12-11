@@ -73,6 +73,12 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
 .panel select option{background:#2a1a0c}
 .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cgrid label{display:flex;align-items:center;gap:4px;font-size:12px;color:#ffffff90}
+.sg{display:flex;align-items:center;gap:6px;margin-bottom:6px;background:#ffffff0d;border-radius:10px;padding:4px 6px}
+.sg svg{flex:none;width:30px;height:20px;border-radius:3px}
+.sg .nm{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg input[type=number]{width:64px;flex:none;min-height:36px}
+.sg button{flex:none;min-height:36px;min-width:36px;border-radius:8px;border:0;background:#ffffff1f}
+.sg .up{flex:1;font-size:13px;color:var(--gold);cursor:pointer;min-height:36px;display:flex;align-items:center}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .btn{min-height:42px;border-radius:10px;border:0;background:var(--gold);color:var(--brown);font-weight:800;padding:0 14px}
 .btn.alt{background:none;border:1px solid #ff8a8a;color:#ff8a8a}
@@ -105,6 +111,12 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div class="fld"><div><label class="l" for="goalIn">طول السباق (نقاط)</label><input id="goalIn" type="number" min="10" inputmode="numeric"></div><div><label class="l" for="coinIn">كل كوين = كم نقطة</label><input id="coinIn" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
   <div class="fld"><div><label class="l" for="stepIn">التعليق باسم البلد = كم نقطة</label><input id="stepIn" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label class="l" for="celIn">الاحتفال بين الجولات (ثانية)</label><input id="celIn" type="number" min="2" inputmode="numeric"></div></div>
   <div class="rowb"><button class="btn ghost" id="evOn">العواصف والتمر شغالين</button></div>
+  <h3>أغاني البلدان 🎵</h3>
+  <p>أغنية البلد المتصدر بتشتغل لحالها، وبتتبدّل لما يتغيّر الأول. فيك تحمّل كل الأغاني مرة وحدة، واللعبة بتعرف لمين كل أغنية من اسم الملف، أو حمّل كل وحدة جنب بلدها. الرقم جنب الأغنية هو الثانية يلي بتبلش منها (لتقص المقدمة).</p>
+  <div class="rowb"><label class="btn" style="display:inline-grid;place-items:center;cursor:pointer">🎵 حمّل أغاني البلدان<input type="file" id="songsIn" accept="audio/*" multiple hidden></label></div>
+  <p id="songMsg" style="margin-top:6px"></p>
+  <div id="songs"></div>
+  <div class="fld"><div><label class="l" for="volIn">صوت الأغاني %</label><input id="volIn" type="number" min="0" max="100" inputmode="numeric"></div><div></div></div>
   <h3>تجربة</h3>
   <div class="rowb"><button class="btn ghost" id="tSup">تعليقات دعم</button><button class="btn ghost" id="tGift">هدية 100 كوين</button><button class="btn ghost" id="tStorm">عاصفة</button><button class="btn ghost" id="tDate">تمرة</button></div>
   <h3>حدود الشاشة</h3>
@@ -161,7 +173,7 @@ $('defs').innerHTML=Object.entries(FLAGS).map(([k,[,svg]])=>`<symbol id="F_${k}"
 const flagSvg=(c,w=30,h=20)=>`<svg viewBox="0 0 30 20" width="${w}" height="${h}" preserveAspectRatio="none"><use href="#F_${c}"/></svg>`;
 
 // ---- الإعدادات والحالة ----
-const DEF={list:['sa','ae','qa','kw','dz','iq','ma','eg','ye','sy','ps','tr'],goal:100,coin:1,step:1,cel:5,events:true,sound:true};
+const DEF={vol:80,songs:{},list:['sa','ae','qa','kw','dz','iq','ma','eg','ye','sy','ps','tr'],goal:100,coin:1,step:1,cel:5,events:true,sound:true};
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('camel')||'{}')||{}}catch(e){}
 cfg=Object.assign({},DEF,cfg);if(!Array.isArray(cfg.list)||cfg.list.length!==12)cfg.list=[...DEF.list];
 const save=()=>{try{localStorage.setItem('camel',JSON.stringify(cfg))}catch(e){}};
@@ -171,6 +183,7 @@ sound=cfg.sound!==false;
 let wins={};try{wins=JSON.parse(localStorage.getItem('camelW')||'{}')||{}}catch(e){}
 let users={};try{users=JSON.parse(localStorage.getItem('camelU')||'{}')||{}}catch(e){}
 let svT=0;const saveS=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('camelW',JSON.stringify(wins));localStorage.setItem('camelU',JSON.stringify(users))}catch(e){}},700)};
+cfg.songs=cfg.songs||{};
 const N=12,LH=36,TOP=4,FIN=40,START=300;
 let pts=Array(N).fill(0),disp=Array(N).fill(0),lastAdd=Array(N).fill(0),sup=Array.from({length:N},()=>({})),over=false,items=[];
 const cname=c=>(FLAGS[c]||['؟'])[0];
@@ -207,6 +220,49 @@ function supUI(i){const s=sup[i],top=Object.entries(s).sort((a,b)=>b[1]-a[1])[0]
   g.innerHTML=`<circle cx="${x}" cy="${y}" r="${r+1.5}" fill="#ffd34d"/><circle cx="${x}" cy="${y}" r="${r}" fill="#a0632c"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Tajawal">${esc((String(u.name||'؟').trim()[0])||'؟')}</text>${u.pic?`<image href="${esc(u.pic)}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>`:''}`}
 let supQ=new Set(),supT=0;const supSoon=i=>{supQ.add(i);if(supT)return;supT=setTimeout(()=>{supT=0;supQ.forEach(supUI);supQ.clear()},300)};
 
+// ---- أغاني البلدان ----
+let db=null;const dbReady=new Promise(done=>{try{const r=indexedDB.open('jbx',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>{db=r.result;done()};r.onerror=()=>done()}catch(e){done()}});
+const idbPut=(k,b)=>dbReady.then(()=>new Promise(res=>{if(!db)return res();try{const t=db.transaction('c','readwrite');t.objectStore('c').put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}}));
+const idbGet=k=>dbReady.then(()=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}}));
+const idbDel=k=>dbReady.then(()=>{try{db&&db.transaction('c','readwrite').objectStore('c').delete(k)}catch(e){}});
+const SSTART={sy:0,tr:9,eg:8,iq:4,sa:8,jo:12};
+const KEYS={sy:/سوري|الجيش الحر|لبت|دحام/,tr:/ترك|جبال الله/,eg:/مصر|مصطفى شوقي|abouya|أبويا/i,iq:/عراق|العالمي|كافوري|ترابج/,sa:/سعودي|فصلا/,jo:/أردن|اردن|عبداللات|علم بلادنا/,
+  ps:/فلسطين/,lb:/لبنان/,kw:/كويت/,ae:/إمارات|امارات/,qa:/قطر/,ma:/مغرب/,dz:/جزائر|جزاير/,tn:/تونس/,ly:/ليبيا/,ye:/يمن/,sd:/سودان/,om:/عمان/,bh:/بحرين/};
+const vol=()=>Math.max(0,Math.min(1,(cfg.vol??80)/100));
+const players={};let curF=null,leadSince=0,leadCand=null;
+async function player(f){if(players[f])return players[f];const s=cfg.songs[f];if(!s)return null;const b=await idbGet(s.key);if(!b)return null;
+  const a=new Audio(URL.createObjectURL(b));a.preload='auto';a._started=false;a._v=0;
+  a.addEventListener('ended',()=>{a.currentTime=(cfg.songs[f]?.start)||0;a.play().catch(()=>{})});players[f]=a;return a}
+function fadeTo(a,target,ms,done){clearInterval(a._fade);const from=a._v,t0=performance.now();
+  a._fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a._v=from+(target-from)*k;try{a.volume=Math.max(0,Math.min(1,a._v*vol()))}catch(e){}
+    if(k>=1){clearInterval(a._fade);done&&done()}},40)}
+async function switchSong(f){if(f===curF)return;const prev=curF;curF=f;
+  if(prev&&players[prev]){const p=players[prev];fadeTo(p,0,900,()=>{if(curF!==prev)p.pause()})}
+  if(!f)return;const a=await player(f);if(!a||curF!==f)return;
+  if(!a._started){a.currentTime=(cfg.songs[f]?.start)||0;a._started=true}
+  a._v=0;try{a.volume=0}catch(e){}if(sound)a.play().catch(()=>{});fadeTo(a,1,1500)}
+function stopSongs(){curF=null;for(const f in players){const a=players[f];fadeTo(a,0,700,()=>{a.pause();a._started=false})}}
+function resetPlayer(f){const a=players[f];if(a){a.pause();URL.revokeObjectURL(a.src);delete players[f]}if(curF===f)curF=null}
+// الأغنية بتلحق المتصدر، بس بعد ما يضل أول ثانية ونص (حتى ما تضل تتقلب)
+setInterval(()=>{if(over)return;let b=-1,m=0;pts.forEach((p,i)=>{if(p>m){m=p;b=i}});const f=b<0?null:cfg.list[b];
+  if(f===curF){leadCand=null;return}const ci=curF?idxOf(curF):-1;if(ci>=0&&pts[ci]>=m){leadCand=null;return}
+  if(leadCand!==f){leadCand=f;leadSince=Date.now();return}if(Date.now()-leadSince>=1500||!curF)switchSong(f)},300);
+async function setSong(f,file){const key='cs_'+f;await idbPut(key,file);resetPlayer(f);cfg.songs[f]={key,name:file.name.replace(/\.[^.]+$/,''),start:SSTART[f]??0};save()}
+function songsUI(){$('songs').innerHTML=cfg.list.map(c=>{const s=cfg.songs[c];
+  return s?`<div class="sg">${flagSvg(c)}<span class="nm">🎵 ${esc(s.name)}</span><input type="number" min="0" inputmode="numeric" data-start="${c}" value="${s.start||0}" aria-label="تبلش من الثانية"><button data-prev="${c}" aria-label="اسمع">▶</button><button data-rmsong="${c}" aria-label="شيل">✕</button></div>`
+   :`<div class="sg">${flagSvg(c)}<label class="up">+ أغنية ${esc(cname(c))}<input type="file" accept="audio/*" data-song="${c}" hidden></label></div>`}).join('')}
+let prevA=null;
+$('songsIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const ok=[],miss=[];
+  for(const f of fs){const k=Object.keys(KEYS).find(c=>KEYS[c].test(f.name));if(k){await setSong(k,f);ok.push(cname(k))}else miss.push(f.name)}
+  $('songMsg').textContent=(ok.length?'✅ '+ok.join('، '):'')+(miss.length?' · ما عرفت لمين: '+miss.join('، ')+' (حمّلها جنب بلدها)':'');songsUI()});
+$('ov').addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.start){const s=cfg.songs[t.dataset.start];if(s){s.start=Math.max(0,+t.value||0);save();const a=players[t.dataset.start];if(a)a._started=false}return}
+  if(t.dataset.song&&t.files[0]){await setSong(t.dataset.song,t.files[0]);songsUI();toast('انحفظت الأغنية')}});
+$('ov').addEventListener('click',async e=>{const pv=e.target.dataset.prev;
+  if(pv){const s=cfg.songs[pv],b=s&&await idbGet(s.key);if(!b)return;if(prevA){prevA.pause();URL.revokeObjectURL(prevA.src)}
+    prevA=new Audio(URL.createObjectURL(b));prevA.currentTime=s.start||0;prevA.volume=vol();prevA.play().catch(()=>{});const pa=prevA;setTimeout(()=>pa.pause(),8000);toast('عم يشغّل 8 ثواني من الثانية '+(s.start||0));return}
+  const rs=e.target.dataset.rmsong;if(rs){const s=cfg.songs[rs];if(s)idbDel(s.key);delete cfg.songs[rs];resetPlayer(rs);save();songsUI()}});
+
 // ---- الحركة ----
 function frame(){const now=performance.now();
   for(let i=0;i<N;i++){const d=pts[i]-disp[i];if(Math.abs(d)>.05)disp[i]+=d*.08;else disp[i]=pts[i];
@@ -223,13 +279,13 @@ const feed=h=>{$('feed').innerHTML=h};
 // ---- الفوز ----
 function confetti(){const tg=$('track'),C=['#ffd34d','#ff6b5a','#7ee0a8','#6fbdf7','#c9a3ff'];for(let k=0;k<30;k++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*100)+'%';e.style.background=C[k%5];e.style.animationDelay=(Math.random()*.6)+'s';e.style.animationDuration=(2+Math.random()*1.4)+'s';tg.append(e);setTimeout(()=>e.remove(),4200)}}
 let nextT=0;
-function win(i){over=true;const c=cfg.list[i];wins[c]=(wins[c]||0)+1;saveS();disp[i]=pts[i]=cfg.goal;
+function win(i){over=true;const c=cfg.list[i];if(cfg.songs[c])switchSong(c);wins[c]=(wins[c]||0)+1;saveS();disp[i]=pts[i]=cfg.goal;
   $('cm'+i).classList.add('win');sfx.win();confetti();
   const t=$('toast2');t.innerHTML=`${flagSvg(c,42,28)}<span>${esc(cname(c))} 👑 <span dir="ltr">+1</span></span>`;t.classList.add('on');
   medals();const m=$('md_'+c);if(m){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),900)}
   const top=Object.entries(sup[i]).sort((a,b)=>b[1]-a[1])[0];feed(`🏁 فاز <b>${esc(cname(c))}</b>${top?` · أكبر داعم: <b>${esc((users[top[0]]||{}).name||'')}</b>`:''}`);
   clearTimeout(nextT);nextT=setTimeout(newRound,cfg.cel*1000)}
-function newRound(){clearTimeout(nextT);over=false;pts=Array(N).fill(0);disp=Array(N).fill(0);sup=Array.from({length:N},()=>({}));$('toast2').classList.remove('on');build();feed('جولة جديدة! اكتب اسم بلدك وادعمه 🐪')}
+function newRound(){clearTimeout(nextT);over=false;stopSongs();leadCand=null;pts=Array(N).fill(0);disp=Array(N).fill(0);sup=Array.from({length:N},()=>({}));$('toast2').classList.remove('on');build();feed('جولة جديدة! اكتب اسم بلدك وادعمه 🐪')}
 
 // ---- الأحداث: تمرة وعاصفة ----
 function pop(txt,x,y,col='#ffd34d'){const g=document.createElementNS('http://www.w3.org/2000/svg','text');g.setAttribute('x',x);g.setAttribute('y',y);g.setAttribute('text-anchor','middle');g.setAttribute('font-size','13');g.setAttribute('font-weight','800');g.setAttribute('fill',col);g.setAttribute('stroke','#3b2412');g.setAttribute('stroke-width','3');g.setAttribute('paint-order','stroke');g.setAttribute('font-family','Tajawal');g.textContent=txt;$('fx').append(g);g.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-18px)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>g.remove()}
@@ -292,14 +348,15 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 const zt=()=>cfg.zt??jb.zt??10,zb=()=>cfg.zb??jb.zb??33;
 function fill(){$('cgrid').innerHTML=cfg.list.map((c,i)=>`<label>${i+1}<select data-i="${i}">${Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}" ${k===c?'selected':''}>${n}</option>`).join('')}</select></label>`).join('');
   $('goalIn').value=cfg.goal;$('coinIn').value=cfg.coin;$('stepIn').value=cfg.step;$('celIn').value=cfg.cel;$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';
-  $('evOn').textContent=cfg.events?'العواصف والتمر شغالين ✓':'العواصف والتمر طافيين';$('bSnd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت طافي'}
+  songsUI();$('volIn').value=cfg.vol??80;$('evOn').textContent=cfg.events?'العواصف والتمر شغالين ✓':'العواصف والتمر طافيين';$('bSnd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت طافي'}
 $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{const num=(id,d,mn)=>{const v=+$(id).value;return isFinite(v)&&v>=mn?v:d};
   const L=[...document.querySelectorAll('#cgrid select')].map(s=>s.value);if(new Set(L).size!==12){toast('في بلد مكرر، غيّره');return}
   const changed=L.join()!==cfg.list.join();cfg.list=L;cfg.goal=Math.round(num('goalIn',100,10));cfg.coin=num('coinIn',1,0);cfg.step=num('stepIn',1,0);cfg.cel=Math.round(num('celIn',5,2));
+  cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));for(const f in players){const a=players[f];try{a.volume=a._v*vol()}catch(e){}}if(prevA)prevA.pause();
   cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;save();zones();if(changed)newRound();$('ov').classList.remove('on')};
 $('evOn').onclick=()=>{cfg.events=!cfg.events;save();fill()};
-$('bSnd').onclick=()=>{sound=!sound;cfg.sound=sound;save();fill()};
+$('bSnd').onclick=()=>{sound=!sound;cfg.sound=sound;save();fill();if(!sound)for(const f in players)players[f].pause();else if(curF&&players[curF])players[curF].play().catch(()=>{})};
 $('wsGo').onclick=()=>{jb.ttUser=$('ttUser').value.trim().replace(/^@/,'');jb.ttKey=$('ttKey').value.trim();saveJb();fails=0;connect()};
 $('bReset').onclick=()=>{if(!confirm('تصفّر انتصارات كل البلدان؟'))return;wins={};users={};saveS();newRound();toast('صفّرنا')};
 $('bNew').onclick=()=>{newRound();$('ov').classList.remove('on')};
