@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سباق الهجن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--brown:#3b2412;--gold:#ffd34d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:16px/1.4 Tajawal,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#f2a65e 0%,#f7c983 12%,#e9b46a 40%,#d99a52 100%);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--zt,10%) minmax(0,1fr) var(--zb,33%)}
+.sky{position:absolute;inset:0 0 auto 0;height:var(--zt,10%);pointer-events:none;overflow:hidden}
+.sky::before{content:"";position:absolute;right:18%;top:20%;width:46px;height:46px;border-radius:50%;background:#fff3c4;box-shadow:0 0 30px #fff0b0}
+.dunes{position:absolute;left:0;right:0;bottom:-2px;height:60%;background:#e0a35d;clip-path:polygon(0 70%,14% 40%,30% 62%,48% 30%,66% 58%,82% 36%,100% 60%,100% 100%,0 100%)}
+.shade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--zb,33%) + 10%);pointer-events:none;background:linear-gradient(180deg,#1a0f0800 0%,#1a0f088c 18%,#1a0f08e6 34%,#1a0f08f2 100%);z-index:1}
+.band{position:relative;z-index:2;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+.fit{width:390px;flex:none;transform-origin:top center;padding:2px 10px;display:flex;flex-direction:column;gap:5px}
+.zbot{position:relative;z-index:3;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 10px 10px}
+.medals{display:flex;gap:6px;justify-content:center}
+.md{display:flex;align-items:center;gap:5px;background:#3b2412e8;border:2px solid;border-radius:12px;padding:3px 8px;transition:transform .3s}
+.md b{font:22px/1 Lalezar,sans-serif;font-weight:400;padding-top:4px;min-width:16px;text-align:center}
+.md em{font-style:normal;font-size:18px}
+.md svg{width:30px;height:20px;border-radius:3px;display:block}
+.md.g{border-color:#ffd34d}.md.s{border-color:#dfe7ef}.md.c{border-color:#e39b5a}
+.md.pop{transform:scale(1.15)}
+.track{position:relative}
+.track svg{display:block;width:100%;height:auto;overflow:visible}
+.dot{position:absolute;top:-2px;left:-2px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0003;z-index:3}
+.dot.on{background:#34d399;box-shadow:0 0 0 2px #fff,0 0 10px #34d399}
+.toast2{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;display:flex;align-items:center;gap:8px;background:#3b2412f2;border:3px solid var(--gold);border-radius:99px;padding:6px 18px 2px;font:26px/1.3 Lalezar,sans-serif;font-weight:400;white-space:nowrap;z-index:4;box-shadow:0 6px 18px #0007;transition:.35s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.toast2.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast2 svg{width:42px;height:28px;border-radius:4px}
+.feed{min-height:28px;background:#3b2412d9;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed b{color:var(--gold)}
+.cf{position:absolute;top:-10px;width:7px;height:11px;border-radius:1px;animation:cf 3s linear forwards;z-index:3;pointer-events:none}
+@keyframes cf{to{transform:translateY(420px) rotate(600deg);opacity:.2}}
+/* الجمل */
+.cam .lgA,.cam .lgB{transform-box:fill-box;transform-origin:50% 0}
+.cam.run .lgA{animation:lg .3s linear infinite alternate}
+.cam.run .lgB{animation:lg .3s linear infinite alternate-reverse}
+.cam.run .cb{animation:bob .15s ease-in-out infinite alternate}
+.cam .nk{transform-box:fill-box;transform-origin:100% 100%}
+.cam.run .nk{animation:nk .3s ease-in-out infinite alternate}
+.cam.win .cb{animation:hop .5s ease-in-out infinite alternate}
+.cam.hit .cb{animation:shk .12s linear 5}
+.cam .dust{opacity:0;transition:opacity .3s}.cam.run .dust{opacity:.8}
+.cam .dust circle{animation:dst .5s linear infinite}
+@keyframes lg{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@keyframes bob{to{transform:translateY(-1.8px)}}
+@keyframes nk{to{transform:rotate(-6deg)}}
+@keyframes hop{to{transform:translateY(-6px)}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes dst{from{transform:translateX(0);opacity:.9}to{transform:translateX(14px);opacity:0}}
+.lname{font:800 13px Tajawal,sans-serif;fill:#8a5a2b;opacity:.33}
+.pts{font:800 10px Tajawal,sans-serif;fill:#5a3214;opacity:.75}
+.storm{pointer-events:none}
+.gear{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#3b2412d9;display:grid;place-items:center;color:#fff}
+.ov{position:fixed;inset:0;background:#1a0f08f5;z-index:20;display:none;overflow-y:auto;padding:16px}
+.ov.on{display:block}
+.panel{max-width:560px;margin:0 auto}
+.panel h2{font:32px/1.1 Lalezar,sans-serif;font-weight:400;color:var(--gold);margin:6px 0 4px}
+.panel h3{font-size:17px;margin:20px 0 8px;color:var(--gold)}
+.panel p{color:#ffffffa8;font-size:14px;margin:0 0 10px}
+.close{position:sticky;top:0;float:left;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:var(--brown);font-weight:800;z-index:2}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
+.panel input,.panel select{width:100%;min-height:42px;border-radius:10px;border:1px solid #ffffff2e;background:#0006;padding:6px 8px;font-size:16px}
+.panel select option{background:#2a1a0c}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cgrid label{display:flex;align-items:center;gap:4px;font-size:12px;color:#ffffff90}
+.rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{min-height:42px;border-radius:10px;border:0;background:var(--gold);color:var(--brown);font-weight:800;padding:0 14px}
+.btn.alt{background:none;border:1px solid #ff8a8a;color:#ff8a8a}
+.btn.ghost{background:#ffffff14;color:#fff}
+#wsState{font-size:13px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:#000d;border:1px solid var(--gold);padding:8px 14px;border-radius:14px;font-size:14px;transition:.3s;z-index:30;max-width:90vw;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.cam.run .lgA,.cam.run .lgB,.cam.run .cb{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="sky"><div class="dunes"></div></div><div class="shade" aria-hidden="true"></div>
+<div></div>
+<main class="band" id="band"><div class="fit" id="fit">
+  <div class="medals" id="medals"></div>
+  <div class="track" id="track" aria-hidden="true"><i class="dot" id="dot"></i><svg id="tsv" viewBox="0 0 370 440"><defs id="defs"></defs><g id="lanes"></g><g id="items"></g><g id="cams"></g><g id="fx"></g></svg><div class="toast2" id="toast2"></div></div>
+  <div class="feed" id="feed">اكتب اسم بلدك وادعمه بأي هدية 🐪</div>
+</div></main>
+<div class="zbot"><button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-label="الإعدادات"><div class="panel">
+  <button class="close" id="bClose">تم</button>
+  <h2>سباق الهجن</h2>
+  <p>الجمهور بيكتب اسم بلده لينضم إله، وبعدها أي هدية بيبعتها بتدفش جمل بلده. كل تعليق فيه اسم البلد بيعطي خطوة.</p>
+  <h3>البلدان الـ12</h3>
+  <div class="cgrid" id="cgrid"></div>
+  <h3>السباق</h3>
+  <div class="fld"><div><label class="l" for="goalIn">طول السباق (نقاط)</label><input id="goalIn" type="number" min="10" inputmode="numeric"></div><div><label class="l" for="coinIn">كل كوين = كم نقطة</label><input id="coinIn" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
+  <div class="fld"><div><label class="l" for="stepIn">التعليق باسم البلد = كم نقطة</label><input id="stepIn" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label class="l" for="celIn">الاحتفال بين الجولات (ثانية)</label><input id="celIn" type="number" min="2" inputmode="numeric"></div></div>
+  <div class="rowb"><button class="btn ghost" id="evOn">العواصف والتمر شغالين</button></div>
+  <h3>تجربة</h3>
+  <div class="rowb"><button class="btn ghost" id="tSup">تعليقات دعم</button><button class="btn ghost" id="tGift">هدية 100 كوين</button><button class="btn ghost" id="tStorm">عاصفة</button><button class="btn ghost" id="tDate">تمرة</button></div>
+  <h3>حدود الشاشة</h3>
+  <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" inputmode="numeric"></div></div>
+  <h3>الربط مع tik.tools</h3>
+  <div class="fld"><div><label class="l" for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr"></div><div><label class="l" for="ttKey">مفتاح API</label><input id="ttKey" dir="ltr" type="password"></div></div>
+  <div class="rowb"><button class="btn" id="wsGo">اتصال</button><button class="btn ghost" id="bSnd">🔊 الصوت</button></div>
+  <div id="wsState"></div>
+  <div class="rowb"><button class="btn alt" id="bReset">صفّر الانتصارات</button><button class="btn ghost" id="bNew">جولة جديدة</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- الصوت ----
+let AC=null,sound=true;
+function getAC(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+document.addEventListener('pointerdown',()=>getAC(),{capture:true});
+function tone(f,d,type='sine',v=.15,slide=0,at=0){const c=getAC();if(!c||!sound)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.linearRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.3,f0=800,f1=200){const c=getAC();if(!c||!sound)return;const n=c.sampleRate*d,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f0,c.currentTime);fl.frequency.linearRampToValueAtTime(f1,c.currentTime+d);const g=c.createGain();g.gain.setValueAtTime(v,c.currentTime);g.gain.linearRampToValueAtTime(.001,c.currentTime+d);s.connect(fl);fl.connect(g);g.connect(c.destination);s.start()}
+let lastStep=0;
+const sfx={step(){const n=performance.now();if(n-lastStep<90)return;lastStep=n;tone(420+Math.random()*80,.05,'triangle',.05)},
+ gift(){tone(660,.1,'triangle',.12);tone(990,.14,'triangle',.1,0,.08)},
+ storm(){noise(1.6,.35,500,1800)},date(){tone(880,.08,'sine',.14);tone(1320,.12,'sine',.12,0,.07)},
+ win(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.16,0,i*.12))}};
+
+// ---- الأعلام ----
+const FLAGS={
+ sy:['سوريا','<rect width="30" height="7" fill="#007a3d"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#000"/><g fill="#ce1126"><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/><circle cx="21" cy="10" r="1.6"/></g>'],
+ tr:['تركيا','<rect width="30" height="20" fill="#e30a17"/><circle cx="12" cy="10" r="5" fill="#fff"/><circle cx="13.3" cy="10" r="4" fill="#e30a17"/><path d="M18 10l3.6-1.2-2.2 3 0-3.6 2.2 3z" fill="#fff"/>'],
+ eg:['مصر','<rect width="30" height="7" fill="#ce1126"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#000"/><path d="M15 7.6l1.6 1.4-.4 2.4h-2.4l-.4-2.4z" fill="#c09300"/>'],
+ iq:['العراق','<rect width="30" height="7" fill="#ce1126"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#000"/><text x="15" y="11.6" font-size="4.2" text-anchor="middle" fill="#007a3d" font-family="Tajawal" font-weight="800">الله أكبر</text>'],
+ sa:['السعودية','<rect width="30" height="20" fill="#006c35"/><text x="15" y="9" font-size="3.4" text-anchor="middle" fill="#fff" font-family="Tajawal" font-weight="700">لا إله إلا الله</text><rect x="8" y="12.5" width="14" height="1" fill="#fff"/>'],
+ jo:['الأردن','<rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#007a3d"/><path d="M0 0L15 10L0 20z" fill="#ce1126"/><circle cx="5" cy="10" r="1.7" fill="#fff"/>'],
+ ps:['فلسطين','<rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#007a3d"/><path d="M0 0L13 10L0 20z" fill="#ce1126"/>'],
+ lb:['لبنان','<rect width="30" height="20" fill="#fff"/><rect width="30" height="5" fill="#ed1c24"/><rect y="15" width="30" height="5" fill="#ed1c24"/><path d="M15 6l4 7h-8z" fill="#00a651"/><rect x="14.5" y="12.5" width="1" height="2" fill="#00a651"/>'],
+ kw:['الكويت','<rect width="30" height="7" fill="#007a3d"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#ce1126"/><path d="M0 0L8 7V13L0 20z" fill="#000"/>'],
+ ae:['الإمارات','<rect width="30" height="7" fill="#00732f"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#000"/><rect width="8" height="20" fill="#ff0000"/>'],
+ qa:['قطر','<rect width="30" height="20" fill="#8a1538"/><path d="M0 0H9L12 1.1 9 2.2 12 3.3 9 4.4 12 5.5 9 6.6 12 7.7 9 8.8 12 10 9 11.1 12 12.2 9 13.3 12 14.4 9 15.5 12 16.6 9 17.7 12 18.8 9 20H0z" fill="#fff"/>'],
+ ma:['المغرب','<rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5l1.2 3.6h3.8l-3.1 2.2 1.2 3.6-3.1-2.2-3.1 2.2 1.2-3.6-3.1-2.2h3.8z" fill="none" stroke="#006233" stroke-width=".8"/>'],
+ dz:['الجزائر','<rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.5" fill="#d21034"/><circle cx="16.3" cy="10" r="3.7" fill="#fff"/><path d="M17.2 10l2.6-.9-1.6 2.2v-2.6l1.6 2.2z" fill="#d21034"/><rect x="15" width="0" height="0"/>'],
+ tn:['تونس','<rect width="30" height="20" fill="#e70013"/><circle cx="15" cy="10" r="5" fill="#fff"/><circle cx="15.6" cy="10" r="3.6" fill="#e70013"/><circle cx="16.4" cy="10" r="2.9" fill="#fff"/><path d="M15.7 10l2.4-.8-1.5 2v-2.4l1.5 2z" fill="#e70013"/>'],
+ ly:['ليبيا','<rect width="30" height="5" fill="#e70013"/><rect y="5" width="30" height="10" fill="#000"/><rect y="15" width="30" height="5" fill="#239e46"/><circle cx="14" cy="10" r="3" fill="#fff"/><circle cx="14.8" cy="10" r="2.4" fill="#000"/><path d="M17 10l2-.7-1.2 1.7v-2l1.2 1.7z" fill="#fff"/>'],
+ ye:['اليمن','<rect width="30" height="7" fill="#ce1126"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#000"/>'],
+ sd:['السودان','<rect width="30" height="7" fill="#d21034"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#000"/><path d="M0 0L11 10L0 20z" fill="#007229"/>'],
+ om:['عُمان','<rect width="30" height="20" fill="#fff"/><rect y="13" width="30" height="7" fill="#008000"/><rect width="30" height="7" y="6.5" fill="#db161b"/><rect y="0" width="30" height="6.5" fill="#fff"/><rect width="9" height="20" fill="#db161b"/>'],
+ bh:['البحرين','<rect width="30" height="20" fill="#ce1126"/><path d="M0 0H8L11 2 8 4 11 6 8 8 11 10 8 12 11 14 8 16 11 18 8 20H0z" fill="#fff"/>']
+};
+
+const SHIRT={sy:'#007a3d',tr:'#e30a17',eg:'#ce1126',iq:'#ce1126',sa:'#006c35',jo:'#ce1126',ps:'#007a3d',lb:'#ed1c24',kw:'#007a3d',ae:'#00732f',qa:'#8a1538',ma:'#c1272d',dz:'#006233',tn:'#e70013',ly:'#222',ye:'#ce1126',sd:'#007229',om:'#db161b',bh:'#ce1126'};
+const ALIAS={sa:['السعوديه','سعوديه','السعودي','سعودي','المملكه','saudi','ksa'],ae:['الامارات','امارات','اماراتي','الاماراتي','uae','emirates'],qa:['قطر','قطري','qatar'],kw:['الكويت','كويت','كويتي','kuwait'],dz:['الجزائر','جزائر','جزائري','الجزاير','جزاير','algeria','dz'],iq:['العراق','عراق','عراقي','iraq'],ma:['المغرب','مغرب','مغربي','morocco','maroc'],eg:['مصر','مصري','egypt'],ye:['اليمن','يمن','يمني','yemen'],sy:['سوريا','سوريه','سوري','الشام','syria'],ps:['فلسطين','فلسطيني','palestine','غزه'],tr:['تركيا','تركي','turkey','turkiye','türkiye'],jo:['الاردن','اردن','اردني','jordan'],lb:['لبنان','لبناني','lebanon'],tn:['تونس','تونسي','tunisia'],ly:['ليبيا','ليبي','libya'],sd:['السودان','سودان','سوداني','sudan'],om:['عمان','عماني','oman'],bh:['البحرين','بحرين','بحريني','bahrain']};
+const flagEmoji=c=>String.fromCodePoint(...[...c.toUpperCase()].map(ch=>0x1F1E6+ch.charCodeAt(0)-65));
+$('defs').innerHTML=Object.entries(FLAGS).map(([k,[,svg]])=>`<symbol id="F_${k}" viewBox="0 0 30 20" preserveAspectRatio="none">${svg}</symbol>`).join('')+'<clipPath id="avc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>';
+const flagSvg=(c,w=30,h=20)=>`<svg viewBox="0 0 30 20" width="${w}" height="${h}" preserveAspectRatio="none"><use href="#F_${c}"/></svg>`;
+
+// ---- الإعدادات والحالة ----
+const DEF={list:['sa','ae','qa','kw','dz','iq','ma','eg','ye','sy','ps','tr'],goal:100,coin:1,step:1,cel:5,events:true,sound:true};
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('camel')||'{}')||{}}catch(e){}
+cfg=Object.assign({},DEF,cfg);if(!Array.isArray(cfg.list)||cfg.list.length!==12)cfg.list=[...DEF.list];
+const save=()=>{try{localStorage.setItem('camel',JSON.stringify(cfg))}catch(e){}};
+let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
+const saveJb=()=>{try{const o=JSON.parse(localStorage.getItem('jbx')||'{}')||{};o.ttUser=jb.ttUser;o.ttKey=jb.ttKey;localStorage.setItem('jbx',JSON.stringify(o))}catch(e){}};
+sound=cfg.sound!==false;
+let wins={};try{wins=JSON.parse(localStorage.getItem('camelW')||'{}')||{}}catch(e){}
+let users={};try{users=JSON.parse(localStorage.getItem('camelU')||'{}')||{}}catch(e){}
+let svT=0;const saveS=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('camelW',JSON.stringify(wins));localStorage.setItem('camelU',JSON.stringify(users))}catch(e){}},700)};
+const N=12,LH=36,TOP=4,FIN=40,START=300;
+let pts=Array(N).fill(0),disp=Array(N).fill(0),lastAdd=Array(N).fill(0),sup=Array.from({length:N},()=>({})),over=false,items=[];
+const cname=c=>(FLAGS[c]||['؟'])[0];
+const idxOf=c=>cfg.list.indexOf(c);
+
+// ---- رسم الحلبة ----
+function camelSvg(c){const sh=SHIRT[c]||'#c33';return `
+ <g class="dust"><circle cx="24" cy="-2" r="3" fill="#f6dcae"/><circle cx="30" cy="-5" r="2.2" fill="#f6dcae" style="animation-delay:-.25s"/></g>
+ <g class="cb">
+  <path class="lgB" d="M-9 -15 L-10 0" stroke="#6b3e17" stroke-width="3" stroke-linecap="round"/><path class="lgA" d="M12 -15 L13 0" stroke="#6b3e17" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-14 -14 Q-16 -25 -5 -26 Q2 -39 9 -26 Q20 -25 20 -14 Q6 -10 -14 -14Z" fill="#c9884a" stroke="#5a3214" stroke-width="1.4"/>
+  <path class="nk" d="M-11 -21 Q-19 -25 -21 -36 L-27 -38.5 Q-31.5 -37.5 -30.5 -33.5 L-24.5 -32.5 Q-21.5 -25 -13 -15Z" fill="#c9884a" stroke="#5a3214" stroke-width="1.4"/>
+  <path d="M20 -22 q5 3 3.5 9" stroke="#5a3214" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path class="lgA" d="M-5 -15 L-4 0" stroke="#7d4a1d" stroke-width="3" stroke-linecap="round"/><path class="lgB" d="M16 -15 L17 0" stroke="#7d4a1d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-2 -31 Q3 -36 10 -30 L11 -24 Q4 -21 -3 -25Z" fill="${sh}" stroke="#2b1a0a" stroke-width="1"/>
+  <g transform="translate(3,-36)"><path d="M-3 0 L-9 4" stroke="#e0b088" stroke-width="2.2" stroke-linecap="round"/><rect x="-4" y="-8" width="8" height="9" rx="2.5" fill="${sh}" stroke="#2b1a0a" stroke-width="1"/>
+   <circle cx="-.5" cy="-11.5" r="3.6" fill="#e0b088" stroke="#2b1a0a" stroke-width="1"/><path d="M-4.4 -12.5 a4 4 0 0 1 7.8 0 l1.5 5 h-2 l-.8 -3.2z" fill="#fff" stroke="#2b1a0a" stroke-width=".8"/><path d="M-4.2 -13.2 h7.6" stroke="#111" stroke-width="1.3"/></g>
+ </g>`}
+const laneY=i=>TOP+i*LH;
+const camX=i=>FIN+22+(1-Math.min(1,disp[i]/cfg.goal))*(START-FIN-31);
+function build(){let L='',C='';
+  for(let i=0;i<N;i++){const y=laneY(i),c=cfg.list[i];
+    L+=`<rect x="0" y="${y}" width="370" height="${LH}" fill="${i%2?'#e2a75e':'#ebb66d'}"/><path d="M0 ${y+LH-.5}H370" stroke="#c98a45" stroke-dasharray="2 5"/>`;
+    L+=`<text class="lname" x="170" y="${y+22}" text-anchor="middle">${cname(c)}</text>`;
+    L+=`<g id="ln${i}"><use href="#F_${c}" x="318" y="${y+9}" width="24" height="16"/></g><g id="sp${i}"></g><text class="pts" id="pt${i}" x="312" y="${y+31}" text-anchor="end"></text>`;
+    C+=`<g class="cam" id="cm${i}" transform="translate(${START},${y+LH-4}) scale(.68)">${camelSvg(c)}</g>`}
+  for(let r=0;r<N*LH;r+=8)L+=`<rect x="${FIN-8}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-4}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-8}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/><rect x="${FIN-4}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/>`;
+  $('lanes').innerHTML=L;$('cams').innerHTML=C;$('items').innerHTML='';items=[];medals();for(let i=0;i<N;i++)supUI(i)}
+function medals(){const r=cfg.list.map((c,i)=>({c,w:wins[c]||0,i})).sort((a,b)=>b.w-a.w||a.i-b.i).slice(0,3);
+  $('medals').innerHTML=r.map((o,k)=>`<div class="md ${['g','s','c'][k]}" id="md_${o.c}"><em>${['🥇','🥈','🥉'][k]}</em>${flagSvg(o.c)}<b>${o.w}</b></div>`).join('')}
+function supUI(i){const s=sup[i],top=Object.entries(s).sort((a,b)=>b[1]-a[1])[0];const g=$('sp'+i);if(!g)return;
+  $('pt'+i).textContent=pts[i]>0?Math.round(pts[i]):'';
+  if(!top){g.innerHTML='';return}const u=users[top[0]]||{};const y=laneY(i)+17,x=354,r=9;
+  g.innerHTML=`<circle cx="${x}" cy="${y}" r="${r+1.5}" fill="#ffd34d"/><circle cx="${x}" cy="${y}" r="${r}" fill="#a0632c"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Tajawal">${esc((String(u.name||'؟').trim()[0])||'؟')}</text>${u.pic?`<image href="${esc(u.pic)}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>`:''}`}
+let supQ=new Set(),supT=0;const supSoon=i=>{supQ.add(i);if(supT)return;supT=setTimeout(()=>{supT=0;supQ.forEach(supUI);supQ.clear()},300)};
+
+// ---- الحركة ----
+function frame(){const now=performance.now();
+  for(let i=0;i<N;i++){const d=pts[i]-disp[i];if(Math.abs(d)>.05)disp[i]+=d*.08;else disp[i]=pts[i];
+    const el=$('cm'+i);if(!el)continue;const x=camX(i),y=laneY(i)+LH-4;el.setAttribute('transform',`translate(${x.toFixed(1)},${y}) scale(.68)`);
+    const run=!over&&(Math.abs(d)>.3||now-lastAdd[i]<500);if(el.classList.contains('run')!==run)el.classList.toggle('run',run);
+    // التمر
+    for(const it of items)if(!it.done&&it.i===i&&x-24<=it.x){it.done=true;takeDate(it)}}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function add(i,n,id){if(over||i<0||!(n>0))return;pts[i]+=n;lastAdd[i]=performance.now();if(id){sup[i][id]=(sup[i][id]||0)+n;supSoon(i)}else supSoon(i);
+  if(pts[i]>=cfg.goal)win(i)}
+const feed=h=>{$('feed').innerHTML=h};
+
+// ---- الفوز ----
+function confetti(){const tg=$('track'),C=['#ffd34d','#ff6b5a','#7ee0a8','#6fbdf7','#c9a3ff'];for(let k=0;k<30;k++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*100)+'%';e.style.background=C[k%5];e.style.animationDelay=(Math.random()*.6)+'s';e.style.animationDuration=(2+Math.random()*1.4)+'s';tg.append(e);setTimeout(()=>e.remove(),4200)}}
+let nextT=0;
+function win(i){over=true;const c=cfg.list[i];wins[c]=(wins[c]||0)+1;saveS();disp[i]=pts[i]=cfg.goal;
+  $('cm'+i).classList.add('win');sfx.win();confetti();
+  const t=$('toast2');t.innerHTML=`${flagSvg(c,42,28)}<span>${esc(cname(c))} 👑 <span dir="ltr">+1</span></span>`;t.classList.add('on');
+  medals();const m=$('md_'+c);if(m){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),900)}
+  const top=Object.entries(sup[i]).sort((a,b)=>b[1]-a[1])[0];feed(`🏁 فاز <b>${esc(cname(c))}</b>${top?` · أكبر داعم: <b>${esc((users[top[0]]||{}).name||'')}</b>`:''}`);
+  clearTimeout(nextT);nextT=setTimeout(newRound,cfg.cel*1000)}
+function newRound(){clearTimeout(nextT);over=false;pts=Array(N).fill(0);disp=Array(N).fill(0);sup=Array.from({length:N},()=>({}));$('toast2').classList.remove('on');build();feed('جولة جديدة! اكتب اسم بلدك وادعمه 🐪')}
+
+// ---- الأحداث: تمرة وعاصفة ----
+function pop(txt,x,y,col='#ffd34d'){const g=document.createElementNS('http://www.w3.org/2000/svg','text');g.setAttribute('x',x);g.setAttribute('y',y);g.setAttribute('text-anchor','middle');g.setAttribute('font-size','13');g.setAttribute('font-weight','800');g.setAttribute('fill',col);g.setAttribute('stroke','#3b2412');g.setAttribute('stroke-width','3');g.setAttribute('paint-order','stroke');g.setAttribute('font-family','Tajawal');g.textContent=txt;$('fx').append(g);g.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-18px)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>g.remove()}
+function spawnDate(i){if(over)return;if(i==null){const c=[...Array(N).keys()].filter(k=>camX(k)-60>FIN+30&&!items.some(t=>!t.done&&t.i===k));if(!c.length)return;i=c[Math.floor(Math.random()*c.length)]}
+  const x0=camX(i);const x=Math.max(FIN+30,x0-40-Math.random()*Math.min(120,x0-FIN-60));const y=laneY(i)+LH/2;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<ellipse cx="${x}" cy="${y+2}" rx="5.5" ry="7.5" fill="#6b2f12" stroke="#3b1608" stroke-width="1" transform="rotate(-30 ${x} ${y+2})"/><ellipse cx="${x-1.5}" cy="${y-1}" rx="1.4" ry="2.6" fill="#b2603a" transform="rotate(-30 ${x} ${y+2})"/><circle cx="${x}" cy="${y+2}" r="11" fill="none" stroke="#ffd34d" stroke-width="1.2" opacity=".6"><animate attributeName="r" values="8;12;8" dur="1.2s" repeatCount="indefinite"/></circle>`;
+  $('items').append(g);items.push({i,x,g,done:false})}
+function takeDate(it){it.g.remove();items=items.filter(t=>t!==it);if(over)return;const b=Math.max(3,cfg.goal*.08);add(it.i,b);sfx.date();pop('تمرة! 🌴',it.x,laneY(it.i)+6,'#ffe08a')}
+function storm(){if(over)return;const k=Math.floor(Math.random()*(N-3)),rows=[k,k+1,k+2,k+3];const y0=laneY(k),h=LH*4;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','storm');
+  g.innerHTML=`<g opacity=".78"><ellipse cx="0" cy="${y0+h/2}" rx="60" ry="${h/2+6}" fill="#e8c38a"/><ellipse cx="18" cy="${y0+h/2-12}" rx="40" ry="${h/3}" fill="#f6dcae"/><ellipse cx="-20" cy="${y0+h/2+16}" rx="34" ry="${h/4}" fill="#d9a865"/>${[0,1,2,3].map(j=>`<path d="M-50 ${y0+12+j*LH} q25 -8 50 0 t50 0" stroke="#fff4dc" stroke-width="2.4" fill="none"/>`).join('')}</g><text x="0" y="${y0-4}" text-anchor="middle" font-size="13" font-weight="800" fill="#5a3214" font-family="Tajawal">🌪 عاصفة!</text>`;
+  $('fx').append(g);sfx.storm();const hitDone=new Set();
+  const an=g.animate([{transform:'translateX(430px)'},{transform:'translateX(-70px)'}],{duration:3200,easing:'linear'});
+  const iv=setInterval(()=>{const m=new DOMMatrix(getComputedStyle(g).transform);const sx=m.e;rows.forEach(r=>{if(!hitDone.has(r)&&Math.abs(camX(r)-sx)<40){hitDone.add(r);if(pts[r]>0&&!over){pts[r]=Math.max(0,pts[r]-Math.max(3,cfg.goal*.07));const el=$('cm'+r);el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),700);supSoon(r)}}})},60);
+  an.onfinish=()=>{clearInterval(iv);g.remove()}}
+function evLoop(){setTimeout(evLoop,4000);if(!cfg.events||over)return;const any=pts.some(p=>p>0);if(!any)return;const r=Math.random();if(r<.28)spawnDate();else if(r<.36)storm()}
+setTimeout(evLoop,6000);
+
+// ---- البث ----
+function avatarOf(u,d=0){if(!u||typeof u!=='object'||d>3)return '';
+  for(const k of ['profilePictureUrl','avatarUrl','avatar','profilePicture','avatarThumb','avatarMedium']){const v=u[k];if(typeof v==='string'&&/^https?:/.test(v))return v;
+    if(v&&typeof v==='object'){const l=v.url_list||v.urlList||v.urls||v.url;if(Array.isArray(l)&&l[0])return l[0];if(typeof l==='string')return l}}
+  for(const v of Object.values(u)){if(v&&typeof v==='object'&&!Array.isArray(v)){const r=avatarOf(v,d+1);if(r)return r}}return ''}
+const norm=s=>String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-zçğıöşü0-9ء-ي\s]/g,' ').replace(/\s+/g,' ').trim();
+function matchC(text){const raw=String(text||'');for(const c of cfg.list)if(raw.includes(flagEmoji(c)))return c;
+  const toks=norm(text).split(' ').filter(Boolean),strip=w=>w.replace(/^(و|يا)(?=...)/,'');
+  for(const c of cfg.list)for(const a of ALIAS[c]||[cname(c)]){const n=norm(a);if(n.includes(' ')){if((' '+norm(text)+' ').includes(' '+n+' '))return c}else if(toks.some(w=>w===n||strip(w)===n))return c}
+  return null}
+function who(d){const u=d.user&&typeof d.user==='object'?d.user:d;const id=String(u.uniqueId||u.userId||u.nickname||'?');
+  const o=users[id]||(users[id]={name:'',pic:'',c:null,bal:0});o.name=u.nickname||u.uniqueId||o.name||'ضيف';const p=avatarOf(u);if(p)o.pic=p;return [id,o]}
+function onChat(d,text){const [id,u]=who(d);const c=matchC(text);if(!c)return;
+  if(u.c!==c){u.c=c;feed(`<b>${esc(u.name)}</b> عم يدعم ${esc(cname(c))} ${flagEmoji(c)}`);saveS()}
+  const i=idxOf(c);if(u.bal>0){const b=u.bal;u.bal=0;add(i,b*cfg.coin,id);feed(`🎁 <b>${esc(u.name)}</b> حوّل رصيده ${b} لـ${esc(cname(c))}`);saveS()}
+  add(i,cfg.step,id);sfx.step()}
+function onLike(d){const [id,u]=who(d);const i=u.c?idxOf(u.c):-1;if(i>=0)add(i,Math.min(+(d.likeCount||1),30)*.1,id)}
+function onGift(d){const [id,u]=who(d);const gg=typeof d.gift==='object'&&d.gift?d.gift:{};
+  const cnt=+(d.repeatCount||1),coins=(+(d.diamondCount||gg.diamond_count||gg.diamondCount||0))*cnt;if(!coins)return;
+  const i=u.c?idxOf(u.c):-1;
+  if(i<0){u.bal+=coins;saveS();feed(`🎁 <b>${esc(u.name)}</b> صار عندك رصيد ${u.bal} · اكتب اسم بلدك ليروح إله`);return}
+  add(i,coins*cfg.coin,id);sfx.gift();if(!over)feed(`🎁 <b>${esc(u.name)}</b> دعم ${esc(cname(u.c))} ${flagEmoji(u.c)} · +${Math.round(coins*cfg.coin)}`);
+  pop('+'+Math.round(coins*cfg.coin),camX(i)-10,laneY(i)+8)}
+function handle(raw){let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
+  const type=m.event||m.type,d=m.data||m;
+  if(type==='chat'||type==='comment')return onChat(d,d.comment||d.text);
+  if(type==='like')return onLike(d);
+  if(type==='gift'){if(d.giftType===1&&d.repeatEnd===false)return;return onGift(d)}}
+let ws=null,retry,fails=0;const delay=()=>[15,30,60,120,300][Math.min(4,fails++)];
+function connect(){clearTimeout(retry);
+  const u=jb.ttUser&&jb.ttKey?`wss://api.tik.tools?uniqueId=${encodeURIComponent(jb.ttUser)}&apiKey=${encodeURIComponent(jb.ttKey)}`:'';
+  if(!u){$('wsState').textContent='حط اليوزر والمفتاح';return}
+  try{ws&&ws.close()}catch(e){}
+  try{const w=new WebSocket(u);ws=w;
+    w.onopen=()=>{fails=0;$('dot').classList.add('on');$('wsState').textContent='✅ متصل'};
+    w.onmessage=e=>handle(e.data);
+    w.onclose=()=>{if(w!==ws)return;$('dot').classList.remove('on');const s=delay();$('wsState').textContent='انقطع، رح يحاول بعد '+s+' ثانية';retry=setTimeout(connect,s*1000)};
+  }catch(e){$('wsState').textContent='ما زبط الاتصال'}}
+
+// ---- الضبط ----
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const zt=()=>cfg.zt??jb.zt??10,zb=()=>cfg.zb??jb.zb??33;
+function fill(){$('cgrid').innerHTML=cfg.list.map((c,i)=>`<label>${i+1}<select data-i="${i}">${Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}" ${k===c?'selected':''}>${n}</option>`).join('')}</select></label>`).join('');
+  $('goalIn').value=cfg.goal;$('coinIn').value=cfg.coin;$('stepIn').value=cfg.step;$('celIn').value=cfg.cel;$('ztIn').value=zt();$('zbIn').value=zb();$('ttUser').value=jb.ttUser||'';$('ttKey').value=jb.ttKey||'';
+  $('evOn').textContent=cfg.events?'العواصف والتمر شغالين ✓':'العواصف والتمر طافيين';$('bSnd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت طافي'}
+$('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
+$('bClose').onclick=()=>{const num=(id,d,mn)=>{const v=+$(id).value;return isFinite(v)&&v>=mn?v:d};
+  const L=[...document.querySelectorAll('#cgrid select')].map(s=>s.value);if(new Set(L).size!==12){toast('في بلد مكرر، غيّره');return}
+  const changed=L.join()!==cfg.list.join();cfg.list=L;cfg.goal=Math.round(num('goalIn',100,10));cfg.coin=num('coinIn',1,0);cfg.step=num('stepIn',1,0);cfg.cel=Math.round(num('celIn',5,2));
+  cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;save();zones();if(changed)newRound();$('ov').classList.remove('on')};
+$('evOn').onclick=()=>{cfg.events=!cfg.events;save();fill()};
+$('bSnd').onclick=()=>{sound=!sound;cfg.sound=sound;save();fill()};
+$('wsGo').onclick=()=>{jb.ttUser=$('ttUser').value.trim().replace(/^@/,'');jb.ttKey=$('ttKey').value.trim();saveJb();fails=0;connect()};
+$('bReset').onclick=()=>{if(!confirm('تصفّر انتصارات كل البلدان؟'))return;wins={};users={};saveS();newRound();toast('صفّرنا')};
+$('bNew').onclick=()=>{newRound();$('ov').classList.remove('on')};
+const TN=['أبو فهد','ريم','علي','FIRAS','محمد','ليلى','حمزة','نور'];let tn=0;
+$('tSup').onclick=()=>{for(let k=0;k<20;k++){const c=cfg.list[Math.floor(Math.random()*4)],n=TN[tn++%TN.length];handle({event:'chat',data:{user:{uniqueId:'t_'+n,nickname:n},comment:'يلا '+cname(c)}})}$('ov').classList.remove('on')};
+$('tGift').onclick=()=>{const n=TN[tn++%TN.length];handle({event:'chat',data:{user:{uniqueId:'t_'+n,nickname:n},comment:cname(cfg.list[1])}});handle({event:'gift',data:{user:{uniqueId:'t_'+n,nickname:n},giftName:'Hand Hearts',diamondCount:100,repeatCount:1}});$('ov').classList.remove('on')};
+$('tStorm').onclick=()=>{$('ov').classList.remove('on');storm()};
+$('tDate').onclick=()=>{$('ov').classList.remove('on');spawnDate()};
+window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
+function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
+function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,b.clientHeight/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
+new ResizeObserver(()=>fit()).observe($('band'));
+window.__camel={handle,storm,spawnDate,state:()=>({pts,wins,over,list:cfg.list})};
+zones();build();
+if(jb.ttUser&&jb.ttKey)connect();
+
+</script>
+</body>
+</html>
