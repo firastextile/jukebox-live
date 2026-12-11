@@ -54,6 +54,8 @@ button{cursor:pointer}
 .cam .nk{transform-box:fill-box;transform-origin:100% 100%}
 .cam.run .nk{animation:nk .3s ease-in-out infinite alternate}
 .cam.win .cb{animation:hop .5s ease-in-out infinite alternate}
+.cam .fl{transform-box:fill-box;transform-origin:0 50%;animation:wave .5s ease-in-out infinite alternate}
+@keyframes wave{from{transform:skewY(-8deg) scaleX(.94)}to{transform:skewY(8deg) scaleX(1)}}
 .cam.hit .cb{animation:shk .12s linear 5}
 .cam .dust{opacity:0;transition:opacity .3s}.cam.run .dust{opacity:.8}
 .cam .dust circle{animation:dst .5s linear infinite}
@@ -131,7 +133,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <h3>الموسيقى</h3>
   <div class="mus" id="mus"><button data-m="beat">🥁 إيقاع اللعبة (طبلة ودربكة، بدون حقوق)</button><button data-m="songs">🎵 أغاني البلدان (يلي بتحطها تحت)</button><button data-m="off">🔇 بدون موسيقى</button></div>
   <h3>البلدان الـ12 وأغانيها 🎵</h3>
-  <p>غيّر البلد من القائمة، وحط جنبه أغنيته. الرقم هو الثانية يلي بتبلش منها الأغنية (لتقص المقدمة).</p>
+  <p>لكل بلد: علمه، وهديته (يلي بعتها بيدعم هالبلد فوراً حتى لو ما كتب اسمه)، وأغنيته. الرقم جنب الأغنية هو الثانية يلي بتبلش منها.</p>
   <div id="cgrid"></div>
   <h3>أغنية الانتظار</h3>
   <p>بتشتغل قبل ما يبلش السباق، ولما يكون الأول والتاني متساويين أو قراب كتير.</p>
@@ -190,6 +192,12 @@ const FLAGS={
  bh:['البحرين','<rect width="30" height="20" fill="#ce1126"/><path d="M0 0H8L11 2 8 4 11 6 8 8 11 10 8 12 11 14 8 16 11 18 8 20H0z" fill="#fff"/>']
 };
 
+const LIB=[['GG','جبتها صح','gifts/gg.png',1],['Ice Cream Cone','آيس كريم','gifts/icecream.png',1],['Heart Me','أحبك كثيراً','gifts/heartme.png',1],['Rose','وردة','gifts/rose.png',1],['TikTok','TikTok','gifts/tiktok.png',1],['Tulip','زهرة تيوليب','gifts/tulip.png',1],['Welcome Dallah','دلة الترحيب','gifts/dallah.png',1],
+  ['Love Perfume','عطر الحب','gifts/loveperfume.png',5],['Wacky Reactions','ردود أفعال غريبة','gifts/wacky.png',5],['Turkish Coffee','قهوة تركية','gifts/turkcoffee.png',5],['Evil Eye','خرزة زرقاء','gifts/evileye.png',5],['Heart','قلب','gifts/heart.png',10],['Rosa','روزا','gifts/rosa.png',10],
+  ['Heart In Hand','قلبي بين يديك','gifts/heartinhand.png',100],['Paper Crane','طائر ورقي','gifts/papercrane.png',99],['Family','الأسرة','gifts/family.png',90],['Mishka Bear','الدب ميشكا','gifts/mishka.png',100],['Confetti','يلا نحتفل','gifts/celebrate.png',100],['Hand Hearts','قلب وأيادي','gifts/handhearts.png',100]]
+  .map(([name,ar,icon,coins])=>({name,ar,icon,coins}));
+
+const GDEF={sy:'GG',tr:'Ice Cream Cone',eg:'Heart Me',iq:'Rose',sa:'Welcome Dallah',jo:'TikTok',ae:'Tulip',qa:'Love Perfume',kw:'Wacky Reactions',dz:'Turkish Coffee',ma:'Evil Eye',ye:'Heart',ps:'Rosa'};
 const SHIRT={sy:'#007a3d',tr:'#e30a17',eg:'#ce1126',iq:'#ce1126',sa:'#006c35',jo:'#ce1126',ps:'#007a3d',lb:'#ed1c24',kw:'#007a3d',ae:'#00732f',qa:'#8a1538',ma:'#c1272d',dz:'#006233',tn:'#e70013',ly:'#222',ye:'#ce1126',sd:'#007229',om:'#db161b',bh:'#ce1126'};
 const ALIAS={sa:['السعوديه','سعوديه','السعودي','سعودي','المملكه','saudi','ksa'],ae:['الامارات','امارات','اماراتي','الاماراتي','uae','emirates'],qa:['قطر','قطري','qatar'],kw:['الكويت','كويت','كويتي','kuwait'],dz:['الجزائر','جزائر','جزائري','الجزاير','جزاير','algeria','dz'],iq:['العراق','عراق','عراقي','iraq'],ma:['المغرب','مغرب','مغربي','morocco','maroc'],eg:['مصر','مصري','egypt'],ye:['اليمن','يمن','يمني','yemen'],sy:['سوريا','سوريه','سوري','الشام','syria'],ps:['فلسطين','فلسطيني','palestine','غزه'],tr:['تركيا','تركي','turkey','turkiye','türkiye'],jo:['الاردن','اردن','اردني','jordan'],lb:['لبنان','لبناني','lebanon'],tn:['تونس','تونسي','tunisia'],ly:['ليبيا','ليبي','libya'],sd:['السودان','سودان','سوداني','sudan'],om:['عمان','عماني','oman'],bh:['البحرين','بحرين','بحريني','bahrain']};
 const flagEmoji=c=>String.fromCodePoint(...[...c.toUpperCase()].map(ch=>0x1F1E6+ch.charCodeAt(0)-65));
@@ -207,7 +215,10 @@ sound=cfg.sound!==false;
 let wins={};try{wins=JSON.parse(localStorage.getItem('camelW')||'{}')||{}}catch(e){}
 let users={};try{users=JSON.parse(localStorage.getItem('camelU')||'{}')||{}}catch(e){}
 let svT=0;const saveS=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('camelW',JSON.stringify(wins));localStorage.setItem('camelU',JSON.stringify(users))}catch(e){}},700)};
-cfg.songs=cfg.songs||{};
+cfg.songs=cfg.songs||{};cfg.gifts=cfg.gifts||{};
+function fixGifts(L=cfg.list){const used=new Set();for(const c of L){let g=cfg.gifts[c];if(!g||used.has(g)||!LIB.find(x=>x.name===g)){g=GDEF[c]&&!used.has(GDEF[c])?GDEF[c]:(LIB.find(x=>!used.has(x.name))||{}).name;cfg.gifts[c]=g}used.add(g)}}
+fixGifts();
+const giftOf=c=>LIB.find(x=>x.name===cfg.gifts[c]);
 const N=12,LH=36,TOP=4,FIN=40,START=272;
 let pts=Array(N).fill(0),disp=Array(N).fill(0),lastAdd=Array(N).fill(0),sup=Array.from({length:N},()=>({})),over=false,items=[];
 const cname=c=>(FLAGS[c]||['؟'])[0];
@@ -221,6 +232,7 @@ function camelSvg(c){const sh=SHIRT[c]||'#c33';return `
   <path d="M-14 -14 Q-16 -25 -5 -26 Q2 -39 9 -26 Q20 -25 20 -14 Q6 -10 -14 -14Z" fill="#c9884a" stroke="#5a3214" stroke-width="1.4"/>
   <path class="nk" d="M-11 -21 Q-19 -25 -21 -36 L-27 -38.5 Q-31.5 -37.5 -30.5 -33.5 L-24.5 -32.5 Q-21.5 -25 -13 -15Z" fill="#c9884a" stroke="#5a3214" stroke-width="1.4"/>
   <path d="M20 -22 q5 3 3.5 9" stroke="#5a3214" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M15 -22 L15 -47" stroke="#4a2a10" stroke-width="1.6" stroke-linecap="round"/><g class="fl"><use href="#F_${c}" x="15.5" y="-47" width="20" height="13"/><rect x="15.5" y="-47" width="20" height="13" fill="none" stroke="#2b1a0a" stroke-width=".7"/></g>
   <path class="lgA" d="M-5 -15 L-4 0" stroke="#7d4a1d" stroke-width="3" stroke-linecap="round"/><path class="lgB" d="M16 -15 L17 0" stroke="#7d4a1d" stroke-width="3" stroke-linecap="round"/>
   <path d="M-2 -31 Q3 -36 10 -30 L11 -24 Q4 -21 -3 -25Z" fill="${sh}" stroke="#2b1a0a" stroke-width="1"/>
   <g transform="translate(3,-36)"><path d="M-3 0 L-9 4" stroke="#e0b088" stroke-width="2.2" stroke-linecap="round"/><rect x="-4" y="-8" width="8" height="9" rx="2.5" fill="${sh}" stroke="#2b1a0a" stroke-width="1"/>
@@ -232,7 +244,7 @@ function build(){let L='',C='';
   for(let i=0;i<N;i++){const y=laneY(i),c=cfg.list[i];
     L+=`<rect x="0" y="${y}" width="370" height="${LH}" fill="${i%2?'#e2a75e':'#ebb66d'}"/><path d="M0 ${y+LH-.5}H370" stroke="#c98a45" stroke-dasharray="2 5"/>`;
     L+=`<text class="lname" x="170" y="${y+22}" text-anchor="middle">${cname(c)}</text>`;
-    L+=`<g id="ln${i}"><use href="#F_${c}" x="318" y="${y+9}" width="24" height="16"/></g><g id="sp${i}"></g><text class="pts" id="pt${i}" x="312" y="${y+31}" text-anchor="end"></text>`;
+    const gi=giftOf(c);L+=`<g id="ln${i}">${gi?`<image href="${gi.icon}" x="316" y="${y+3}" width="28" height="28"/>`:''}</g><g id="sp${i}"></g><text class="pts" id="pt${i}" x="312" y="${y+31}" text-anchor="end"></text>`;
     C+=`<g class="cam" id="cm${i}" style="--d:-${((i*.37)%.46).toFixed(2)}s" transform="translate(${START},${y+LH-4}) scale(.68)">${camelSvg(c)}</g>`}
   for(let r=0;r<N*LH;r+=8)L+=`<rect x="${FIN-8}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-4}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-8}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/><rect x="${FIN-4}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/>`;
   $('lanes').innerHTML=L;$('cams').innerHTML=C;$('items').innerHTML='';items=[];medals();for(let i=0;i<N;i++)supUI(i)}
@@ -280,13 +292,14 @@ function songCell(c,label){const s=cfg.songs[c];
    :`<div class="sg"><label class="up">+ ${label}<input type="file" accept="audio/*" data-song="${c}" hidden></label></div>`}
 let draft=null;
 function songsUI(){const L=draft||cfg.list;
-  $('cgrid').innerHTML=L.map((c,i)=>`<div class="cr"><div class="top"><b>${i+1}</b>${flagSvg(c)}<select data-i="${i}" aria-label="البلد ${i+1}">${Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}" ${k===c?'selected':''}>${n}</option>`).join('')}</select></div>${songCell(c,'أضف أغنية '+esc(cname(c)))}</div>`).join('');
+  $('cgrid').innerHTML=L.map((c,i)=>`<div class="cr"><div class="top"><b>${i+1}</b>${flagSvg(c)}<select data-i="${i}" aria-label="البلد ${i+1}">${Object.entries(FLAGS).map(([k,[n]])=>`<option value="${k}" ${k===c?'selected':''}>${n}</option>`).join('')}</select></div><div class="top"><img src="${(giftOf(c)||{}).icon||''}" alt="" style="width:30px;height:30px"><select data-g="${c}" aria-label="هدية ${esc(cname(c))}">${LIB.map(g=>`<option value="${esc(g.name)}" ${g.name===cfg.gifts[c]?'selected':''}>${esc(g.ar)} · ${g.coins} كوين</option>`).join('')}</select></div>${songCell(c,'أضف أغنية '+esc(cname(c)))}</div>`).join('');
   $('idleRow').innerHTML=`<div class="cr">${songCell('idle','أضف أغنية الانتظار')}</div>`}
 let prevA=null;
 $('ov').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.start){const s=cfg.songs[t.dataset.start];if(s){s.start=Math.max(0,+t.value||0);save();const a=players[t.dataset.start];if(a)a._started=false}return}
   if(t.dataset.song&&t.files[0]){await setSong(t.dataset.song,t.files[0]);songsUI();toast('انحفظت الأغنية');return}
-  if(t.matches('#cgrid select')){draft=draft||[...cfg.list];draft[+t.dataset.i]=t.value;songsUI()}});
+  if(t.dataset.g){const c=t.dataset.g,o=cfg.list.find(x=>x!==c&&cfg.gifts[x]===t.value);if(o){cfg.gifts[o]=cfg.gifts[c];toast('بدّلت الهدية مع '+cname(o))}cfg.gifts[c]=t.value;save();songsUI();build();return}
+  if(t.matches('#cgrid select[data-i]')){draft=draft||[...cfg.list];draft[+t.dataset.i]=t.value;fixGifts(draft);songsUI()}});
 $('ov').addEventListener('click',async e=>{const pv=e.target.dataset.prev;
   if(pv){const s=cfg.songs[pv],b=s&&await idbGet(s.key);if(!b)return;if(prevA){prevA.pause();URL.revokeObjectURL(prevA.src)}
     prevA=new Audio(URL.createObjectURL(b));prevA.currentTime=s.start||0;prevA.volume=vol();prevA.play().catch(()=>{});const pa=prevA;setTimeout(()=>pa.pause(),8000);toast('عم يشغّل 8 ثواني من الثانية '+(s.start||0));return}
@@ -402,6 +415,8 @@ function onChat(d,text){const [id,u]=who(d);const c=matchC(text);if(!c)return;
 function onLike(d){const [id,u]=who(d);const i=u.c?idxOf(u.c):-1;if(i>=0)add(i,Math.min(+(d.likeCount||1),30)*.1,id)}
 function onGift(d){const [id,u]=who(d);const gg=typeof d.gift==='object'&&d.gift?d.gift:{};
   const cnt=+(d.repeatCount||1),coins=(+(d.diamondCount||gg.diamond_count||gg.diamondCount||0))*cnt;if(!coins)return;
+  const gn=norm(String(d.giftName||gg.name||'')).replace(/\s/g,'');const gc=cfg.list.find(c=>norm(cfg.gifts[c]||'').replace(/\s/g,'')===gn);
+  if(gc&&u.c!==gc){u.c=gc;saveS()}
   const i=u.c?idxOf(u.c):-1;
   if(i<0){u.bal+=coins;saveS();feed(`🎁 <b>${esc(u.name)}</b> صار عندك رصيد ${u.bal} · اكتب اسم بلدك ليروح إله`);return}
   shoot(i,id,coins*cfg.coin,true);sfx.gift();if(!over)feed(`🎁 <b>${esc(u.name)}</b> دعم ${esc(cname(u.c))} ${flagEmoji(u.c)} · +${Math.round(coins*cfg.coin)}`);
@@ -431,7 +446,7 @@ function fill(){draft=null;
 $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{const num=(id,d,mn)=>{const v=+$(id).value;return isFinite(v)&&v>=mn?v:d};
   const L=draft||[...cfg.list];if(new Set(L).size!==12){toast('في بلد مكرر، غيّره');return}
-  const changed=L.join()!==cfg.list.join();cfg.list=L;draft=null;cfg.goal=Math.round(num('goalIn',100,10));cfg.coin=num('coinIn',1,0);cfg.step=num('stepIn',1,0);cfg.cel=Math.round(num('celIn',5,2));
+  const changed=L.join()!==cfg.list.join();cfg.list=L;draft=null;fixGifts();cfg.goal=Math.round(num('goalIn',100,10));cfg.coin=num('coinIn',1,0);cfg.step=num('stepIn',1,0);cfg.cel=Math.round(num('celIn',5,2));
   cfg.vol=Math.max(0,Math.min(100,+$('volIn').value||0));if(beat)try{beat.g.gain.setValueAtTime(.55*vol(),AC.currentTime)}catch(e){}for(const f in players){const a=players[f];try{a.volume=a._v*vol()}catch(e){}}if(prevA)prevA.pause();
   cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;save();zones();if(changed)newRound();$('ov').classList.remove('on')};
 $('camOn').onclick=async()=>{if(camStream){camStop();cfg.cam=false}else{cfg.cam=await camStart()}save();fill()};
