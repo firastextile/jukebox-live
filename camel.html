@@ -28,6 +28,8 @@ button{cursor:pointer}
 .md svg{width:30px;height:20px;border-radius:3px;display:block}
 .md.g{border-color:#ffd34d}.md.s{border-color:#dfe7ef}.md.c{border-color:#e39b5a}
 .md.pop{transform:scale(1.15)}
+.md.empty{opacity:.8}
+.md .ph{width:30px;height:20px;border-radius:3px;border:1.5px dashed #ffffff66;display:grid;place-items:center;font-style:normal;font-size:12px;color:#ffffff88}
 .track{position:relative}
 .track svg{display:block;width:100%;height:auto;overflow:visible}
 .dot{position:absolute;top:-4px;left:-2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0003;z-index:3}
@@ -219,8 +221,9 @@ function build(){let L='',C='';
     C+=`<g class="cam" id="cm${i}" transform="translate(${START},${y+LH-4}) scale(.68)">${camelSvg(c)}</g>`}
   for(let r=0;r<N*LH;r+=8)L+=`<rect x="${FIN-8}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-4}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-8}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/><rect x="${FIN-4}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/>`;
   $('lanes').innerHTML=L;$('cams').innerHTML=C;$('items').innerHTML='';items=[];medals();for(let i=0;i<N;i++)supUI(i)}
-function medals(){const r=cfg.list.map((c,i)=>({c,w:wins[c]||0,i})).sort((a,b)=>b.w-a.w||a.i-b.i).slice(0,3);
-  $('medals').innerHTML=r.map((o,k)=>`<div class="md ${['g','s','c'][k]}" id="md_${o.c}"><em>${['🥇','🥈','🥉'][k]}</em>${flagSvg(o.c)}<b>${o.w}</b></div>`).join('')}
+function medals(){const r=cfg.list.map((c,i)=>({c,w:wins[c]||0,i})).filter(o=>o.w>0).sort((a,b)=>b.w-a.w||a.i-b.i).slice(0,3);
+  $('medals').innerHTML=[0,1,2].map(k=>{const o=r[k];return o?`<div class="md ${['g','s','c'][k]}" id="md_${o.c}"><em>${['🥇','🥈','🥉'][k]}</em>${flagSvg(o.c)}<b>${o.w}</b></div>`
+    :`<div class="md ${['g','s','c'][k]} empty"><em>${['🥇','🥈','🥉'][k]}</em><i class="ph">؟</i></div>`}).join('')}
 function supUI(i){const s=sup[i],top=Object.entries(s).sort((a,b)=>b[1]-a[1])[0];const g=$('sp'+i);if(!g)return;
   $('pt'+i).textContent=pts[i]>0?Math.round(pts[i]):'';
   if(!top){g.innerHTML='';return}const u=users[top[0]]||{};const y=laneY(i)+17,x=354,r=9;
