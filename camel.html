@@ -133,7 +133,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div class="track" id="track" aria-hidden="true"><i class="dot" id="dot"></i><svg id="tsv" viewBox="0 0 370 440"><defs id="defs"></defs><g id="lanes"></g><rect id="ground" x="0" y="4" width="370" height="432" fill="url(#sandp)" pointer-events="none"/><g id="items"></g><g id="cams"></g><g id="fx"></g></svg><div class="toast2" id="toast2"></div></div>
   <div class="feed" id="feed">اكتب اسم بلدك وشجّعه 🐪</div>
 </div></main>
-<div class="camb" id="camB" hidden><video id="camV" autoplay playsinline muted></video><button class="flip" id="camFlip" aria-label="اقلب الكاميرا">🔄</button></div>
+<div class="camb" id="camB" hidden><video id="camV" autoplay playsinline muted></video></div>
 <div class="zbot"><button class="gear" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="zl"><button class="ib" id="bMute" aria-label="الصوت"></button><button class="ib" id="bCam" aria-label="الكاميرا"></button><button class="ib wide" id="bRound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span>جولة جديدة</span></button></div></div>
 </div>
 
@@ -142,7 +142,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <h2>سباق الهجن</h2>
   <p>الجمهور بيكتب اسم بلده لينضم إله، وبعدها أي هدية بيبعتها بتدفش جمل بلده. كل تعليق فيه اسم البلد بيعطي خطوة.</p>
   <h3>الكاميرا 🎥</h3>
-  <p>دايرة فيها وجهك من الكاميرا الأمامية، لحتى يبيّن بالبث إنو في حدا حقيقي عم يتفاعل. اسحبها بإصبعك لأي مكان.</p>
+  <p>دايرة فيها وجهك من الكاميرا، لحتى يبيّن بالبث إنو في حدا حقيقي عم يتفاعل. اسحبها بإصبعك لأي مكان، وكبسة وحدة عليها بتقلب بين الكاميرا الأمامية والخلفية.</p>
   <div class="rowb"><button class="btn" id="camOn">شغّل الكاميرا</button><button class="btn ghost" id="camFlip2">🔄 اقلب الكاميرا</button><button class="btn ghost" id="camSz">الحجم: وسط</button></div>
   <h3>الموسيقى</h3>
   <div class="mus" id="mus"><button data-m="beat">🥁 إيقاع اللعبة (طبلة ودربكة، بدون حقوق)</button><button data-m="songs">🎵 أغاني البلدان (يلي بتحطها تحت)</button><button data-m="off">🔇 بدون موسيقى</button></div>
@@ -354,11 +354,10 @@ async function camStart(){try{if(camStream)camStream.getTracks().forEach(t=>t.st
 function camStop(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camB').hidden=true}
 function camPlace(){const b=$('camB'),p=cfg.camPos||{x:3,y:57};b.style.setProperty('--cs',(cfg.camSize||96)+'px');b.style.left=p.x+'%';b.style.top=p.y+'%'}
 async function camFlip(){cfg.camFacing=cfg.camFacing==='environment'?'user':'environment';save();if(camStream||cfg.cam){cfg.cam=await camStart();save()}toast(cfg.camFacing==='environment'?'الكاميرا الخلفية':'الكاميرا الأمامية')}
-$('camFlip').addEventListener('pointerdown',e=>e.stopPropagation());$('camFlip').onclick=e=>{e.stopPropagation();camFlip()};
 (()=>{const b=$('camB');let d=null;
-  b.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop};b.setPointerCapture(e.pointerId)});
-  b.addEventListener('pointermove',e=>{if(!d)return;const W=innerWidth,H=innerHeight,s=b.offsetWidth;const l=Math.max(0,Math.min(W-s,d.l+e.clientX-d.x)),t=Math.max(0,Math.min(H-s,d.t+e.clientY-d.y));b.style.left=(l/W*100)+'%';b.style.top=(t/H*100)+'%'});
-  b.addEventListener('pointerup',()=>{if(!d)return;d=null;cfg.camPos={x:parseFloat(b.style.left),y:parseFloat(b.style.top)};save()})})();
+  b.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop,t0:Date.now(),mv:false};b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointermove',e=>{if(!d)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6&&!d.mv)return;d.mv=true;const W=innerWidth,H=innerHeight,s=b.offsetWidth;const l=Math.max(0,Math.min(W-s,d.l+e.clientX-d.x)),t=Math.max(0,Math.min(H-s,d.t+e.clientY-d.y));b.style.left=(l/W*100)+'%';b.style.top=(t/H*100)+'%'});
+  b.addEventListener('pointerup',()=>{if(!d)return;const tap=!d.mv&&Date.now()-d.t0<400;d=null;if(tap){b.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}],{duration:450});camFlip();return}cfg.camPos={x:parseFloat(b.style.left),y:parseFloat(b.style.top)};save()})})();
 
 // ---- الحركة ----
 let gOff=0;
