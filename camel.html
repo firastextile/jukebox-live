@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--brown:#3b2412;--gold:#ffd34d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
-body{font:16px/1.4 Tajawal,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#f2a65e 0%,#f7c983 12%,#e9b46a 40%,#d99a52 100%);-webkit-tap-highlight-color:transparent}
+body{font:16px/1.4 Tajawal,system-ui,sans-serif;color:#fff;background:#d99a52 url(hajn/bg.jpg) center top/cover no-repeat;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--zt,10%) minmax(0,1fr) var(--zb,33%)}
@@ -27,6 +27,7 @@ button{cursor:pointer}
 .md{display:flex;align-items:center;gap:5px;background:#3b2412e8;border:2px solid;border-radius:12px;padding:3px 8px;transition:transform .3s}
 .md b{font:22px/1 Lalezar,sans-serif;font-weight:400;padding-top:4px;min-width:16px;text-align:center}
 .md em{font-style:normal;font-size:18px}
+.md .mi{height:30px;width:auto;margin:-4px 0 -2px}
 .md svg{width:30px;height:20px;border-radius:3px;display:block}
 .md.g{border-color:#ffd34d}.md.s{border-color:#dfe7ef}.md.c{border-color:#e39b5a}
 .md.pop{transform:scale(1.15)}
@@ -45,6 +46,11 @@ button{cursor:pointer}
 @keyframes cf{to{transform:translateY(420px) rotate(600deg);opacity:.2}}
 /* الجمل */
 .cam .lgA,.cam .lgB{transform-box:fill-box;transform-origin:50% 0}
+.cam .fr{opacity:0;animation:fr .44s steps(1,end) infinite}
+.cam .f1{animation-delay:calc(var(--d,0s) - .33s)}.cam .f2{animation-delay:calc(var(--d,0s) - .22s)}.cam .f3{animation-delay:calc(var(--d,0s) - .11s)}.cam .f0{animation-delay:var(--d,0s)}
+.cam.run .fr{animation-duration:.28s}.cam.run .f1{animation-delay:-.21s}.cam.run .f2{animation-delay:-.14s}.cam.run .f3{animation-delay:-.07s}.cam.run .f0{animation-delay:0s}
+.cam.stop .fr{animation:none}.cam.stop .f0{opacity:1}
+@keyframes fr{0%{opacity:1}25%,100%{opacity:0}}
 .cam .lgA{animation:lg .46s linear infinite alternate}.cam .lgB{animation:lg .46s linear infinite alternate-reverse}.cam .cb{animation:bob .23s ease-in-out infinite alternate}.cam .nk{animation:nk .46s ease-in-out infinite alternate}
 .cam.stop .lgA,.cam.stop .lgB,.cam.stop .cb,.cam.stop .nk{animation:none}
 .cam .lgA,.cam .lgB,.cam .cb,.cam .nk{animation-delay:var(--d,0s)!important}
@@ -112,7 +118,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
 </head>
 <body>
 <div class="app" id="app">
-<div class="sky"><div class="dunes"></div><div class="dunes b"></div></div><div class="shade" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
 <div></div>
 <main class="band" id="band"><div class="fit" id="fit">
   <div class="medals" id="medals"></div>
@@ -225,32 +231,26 @@ const cname=c=>(FLAGS[c]||['؟'])[0];
 const idxOf=c=>cfg.list.indexOf(c);
 
 // ---- رسم الحلبة ----
-function camelSvg(c){const sh=SHIRT[c]||'#c33';return `
- <g class="dust"><circle cx="24" cy="-2" r="3" fill="#f6dcae"/><circle cx="30" cy="-5" r="2.2" fill="#f6dcae" style="animation-delay:-.25s"/></g>
- <g class="cb">
-  <path class="lgB" d="M-9 -15 L-10 0" stroke="#6b3e17" stroke-width="3" stroke-linecap="round"/><path class="lgA" d="M12 -15 L13 0" stroke="#6b3e17" stroke-width="3" stroke-linecap="round"/>
-  <path d="M-14 -14 Q-16 -25 -5 -26 Q2 -39 9 -26 Q20 -25 20 -14 Q6 -10 -14 -14Z" fill="#c9884a" stroke="#5a3214" stroke-width="1.4"/>
-  <path class="nk" d="M-11 -21 Q-19 -25 -21 -36 L-27 -38.5 Q-31.5 -37.5 -30.5 -33.5 L-24.5 -32.5 Q-21.5 -25 -13 -15Z" fill="#c9884a" stroke="#5a3214" stroke-width="1.4"/>
-  <path d="M20 -22 q5 3 3.5 9" stroke="#5a3214" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-  <path d="M15 -22 L15 -47" stroke="#4a2a10" stroke-width="1.6" stroke-linecap="round"/><g class="fl"><use href="#F_${c}" x="15.5" y="-47" width="20" height="13"/><rect x="15.5" y="-47" width="20" height="13" fill="none" stroke="#2b1a0a" stroke-width=".7"/></g>
-  <path class="lgA" d="M-5 -15 L-4 0" stroke="#7d4a1d" stroke-width="3" stroke-linecap="round"/><path class="lgB" d="M16 -15 L17 0" stroke="#7d4a1d" stroke-width="3" stroke-linecap="round"/>
-  <path d="M-2 -31 Q3 -36 10 -30 L11 -24 Q4 -21 -3 -25Z" fill="${sh}" stroke="#2b1a0a" stroke-width="1"/>
-  <g transform="translate(3,-36)"><path d="M-3 0 L-9 4" stroke="#e0b088" stroke-width="2.2" stroke-linecap="round"/><rect x="-4" y="-8" width="8" height="9" rx="2.5" fill="${sh}" stroke="#2b1a0a" stroke-width="1"/>
-   <circle cx="-.5" cy="-11.5" r="3.6" fill="#e0b088" stroke="#2b1a0a" stroke-width="1"/><path d="M-4.4 -12.5 a4 4 0 0 1 7.8 0 l1.5 5 h-2 l-.8 -3.2z" fill="#fff" stroke="#2b1a0a" stroke-width=".8"/><path d="M-4.2 -13.2 h7.6" stroke="#111" stroke-width="1.3"/></g>
+// الجمل من رسومات فراس: 4 صور ركض بتتبدل ورا بعض، والعلم عالعصاية ورا الراكب
+const CW=56,CH=40;
+function camelSvg(c){return `
+ <g class="dust"><image href="hajn/dust.png" x="34" y="-14" width="24" height="12"/></g>
+ <g class="cb">${[0,1,2,3].map(k=>`<image class="fr f${k}" href="hajn/run${k}.png" x="-22" y="${-CH}" width="${CW}" height="${CH}"/>`).join('')}
+  <path d="M27 -24 L27 -52" stroke="#4a2a10" stroke-width="1.6" stroke-linecap="round"/><g class="fl"><use href="#F_${c}" x="27.5" y="-52" width="18" height="12"/><rect x="27.5" y="-52" width="18" height="12" fill="none" stroke="#2b1a0a" stroke-width=".7"/></g>
  </g>`}
 const laneY=i=>TOP+i*LH;
 const camX=i=>FIN+22+(1-Math.min(1,disp[i]/cfg.goal))*(START-FIN-31);
 function build(){let L='',C='';
   for(let i=0;i<N;i++){const y=laneY(i),c=cfg.list[i];
-    L+=`<rect x="0" y="${y}" width="370" height="${LH}" fill="${i%2?'#e2a75e':'#ebb66d'}"/><path d="M0 ${y+LH-.5}H370" stroke="#c98a45" stroke-dasharray="2 5"/>`;
+    L+=`<rect x="0" y="${y}" width="370" height="${LH}" fill="${i%2?'#c98a4533':'#fff3d01f'}"/><path d="M0 ${y+LH-.5}H370" stroke="#8a5a2b" stroke-opacity=".45" stroke-dasharray="2 5"/>`;
     L+=`<text class="lname" x="170" y="${y+22}" text-anchor="middle">${cname(c)}</text>`;
     const gi=giftOf(c);L+=`<g id="ln${i}">${gi?`<image href="${gi.icon}" x="316" y="${y+3}" width="28" height="28"/>`:''}</g><g id="sp${i}"></g><text class="pts" id="pt${i}" x="312" y="${y+31}" text-anchor="end"></text>`;
-    C+=`<g class="cam" id="cm${i}" style="--d:-${((i*.37)%.46).toFixed(2)}s" transform="translate(${START},${y+LH-4}) scale(.68)">${camelSvg(c)}</g>`}
+    C+=`<g class="cam" id="cm${i}" style="--d:-${((i*.37)%.46).toFixed(2)}s" transform="translate(${START},${y+LH+2})">${camelSvg(c)}</g>`}
   for(let r=0;r<N*LH;r+=8)L+=`<rect x="${FIN-8}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-4}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#111':'#fff'}"/><rect x="${FIN-8}" y="${TOP+r+4}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/><rect x="${FIN-4}" y="${TOP+r}" width="4" height="4" fill="${(r/8)%2?'#fff':'#111'}"/>`;
   $('lanes').innerHTML=L;$('cams').innerHTML=C;$('items').innerHTML='';items=[];medals();for(let i=0;i<N;i++)supUI(i)}
 function medals(){const r=cfg.list.map((c,i)=>({c,w:wins[c]||0,i})).filter(o=>o.w>0).sort((a,b)=>b.w-a.w||a.i-b.i).slice(0,3);
-  $('medals').innerHTML=[0,1,2].map(k=>{const o=r[k];return o?`<div class="md ${['g','s','c'][k]}" id="md_${o.c}"><em>${['🥇','🥈','🥉'][k]}</em>${flagSvg(o.c)}<b>${o.w}</b></div>`
-    :`<div class="md ${['g','s','c'][k]} empty"><em>${['🥇','🥈','🥉'][k]}</em><i class="ph">؟</i></div>`}).join('')}
+  $('medals').innerHTML=[0,1,2].map(k=>{const o=r[k];return o?`<div class="md ${['g','s','c'][k]}" id="md_${o.c}"><img class="mi" src="hajn/medal_${['g','s','b'][k]}.png" alt="">${flagSvg(o.c)}<b>${o.w}</b></div>`
+    :`<div class="md ${['g','s','c'][k]} empty"><img class="mi" src="hajn/medal_${['g','s','b'][k]}.png" alt=""><i class="ph">؟</i></div>`}).join('')}
 function supUI(i){const s=sup[i],top=Object.entries(s).sort((a,b)=>b[1]-a[1])[0];const g=$('sp'+i);if(!g)return;
   $('pt'+i).textContent=pts[i]>0?Math.round(pts[i]):'';
   if(!top){g.innerHTML='';return}const u=users[top[0]]||{};const y=laneY(i)+17,x=354,r=9;
@@ -315,7 +315,7 @@ function shoot(i,id,amt,big){if(over||i<0||!(amt>0))return;
   g.innerHTML=`${big?`<circle r="${r+4}" fill="#ffd34d" opacity=".45"><animate attributeName="r" values="${r+2};${r+6};${r+2}" dur=".5s" repeatCount="indefinite"/></circle>`:''}<circle r="${r+1.6}" fill="${big?'#ffd34d':'#fff'}"/><circle r="${r}" fill="${SHIRT[cfg.list[i]]||'#a0632c'}"/><text y="${r*.38}" text-anchor="middle" font-size="${r*1.1}" font-weight="800" fill="#fff" font-family="Tajawal">${ch}</text>${u.pic?`<image href="${esc(u.pic)}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>`:''}`;
   $('fx').append(g);balls.push({i,id,amt,big,x:START+62,y,r,g,t:0,v:big?300:380})}
 function hitBall(b){b.g.remove();if(over)return;add(b.i,b.amt,b.id);sfx.step();
-  const x=camX(b.i)+16,y=b.y;const p=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const x=camX(b.i)+36,y=b.y;const p=document.createElementNS('http://www.w3.org/2000/svg','g');
   p.innerHTML=`<circle cx="${x}" cy="${y}" r="${b.r}" fill="none" stroke="${b.big?'#ffd34d':'#fff'}" stroke-width="2"/>`;$('fx').append(p);
   p.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.8)'}],{duration:350}).onfinish=()=>p.remove();p.style.transformOrigin=`${x}px ${y}px`;p.style.transformBox='view-box'}
 // ---- إيقاع اللعبة: مقسوم بالطبلة والدف، بيسرع لما السباق يحمى (بدون حقوق) ----
@@ -355,10 +355,10 @@ let gOff=0;
 function frame(){const now=performance.now(),dt=Math.min(.05,(now-lastF)/1000);lastF=now;
   if(!over){gOff=(gOff+dt*60)%90;const gp=$('sandp');if(gp)gp.setAttribute('patternTransform',`translate(${gOff.toFixed(1)},0)`)}
   for(let k=balls.length-1;k>=0;k--){const b=balls[k];if(over){b.g.remove();balls.splice(k,1);continue}
-    b.t+=dt;b.x-=b.v*dt;const tx=camX(b.i)+14+b.r;if(b.x<=tx){balls.splice(k,1);hitBall(b);continue}
+    b.t+=dt;b.x-=b.v*dt;const tx=camX(b.i)+38+b.r;if(b.x<=tx){balls.splice(k,1);hitBall(b);continue}
     b.g.setAttribute('transform',`translate(${b.x.toFixed(1)},${(b.y-Math.abs(Math.sin(b.t*14))*4).toFixed(1)}) rotate(${(-b.t*520)%360})`)}
   for(let i=0;i<N;i++){const d=pts[i]-disp[i];if(Math.abs(d)>.05)disp[i]+=d*.08;else disp[i]=pts[i];
-    const el=$('cm'+i);if(!el)continue;const x=camX(i),y=laneY(i)+LH-4;el.setAttribute('transform',`translate(${x.toFixed(1)},${y}) scale(.68)`);
+    const el=$('cm'+i);if(!el)continue;const x=camX(i),y=laneY(i)+LH+2;el.setAttribute('transform',`translate(${x.toFixed(1)},${y})`);
     const run=!over&&(Math.abs(d)>.3||now-lastAdd[i]<500);if(el.classList.contains('run')!==run)el.classList.toggle('run',run);const stp=over&&!el.classList.contains('win');if(el.classList.contains('stop')!==stp)el.classList.toggle('stop',stp);
     // التمر
     for(const it of items)if(!it.done&&it.i===i&&x-24<=it.x){it.done=true;takeDate(it)}}
@@ -373,7 +373,7 @@ function confetti(){const tg=$('track'),C=['#ffd34d','#ff6b5a','#7ee0a8','#6fbdf
 let nextT=0;
 function win(i){over=true;const c=cfg.list[i];if(cfg.music==='songs'&&cfg.songs[c])switchSong(c);wins[c]=(wins[c]||0)+1;saveS();disp[i]=pts[i]=cfg.goal;
   $('cm'+i).classList.add('win');sfx.win();confetti();
-  const t=$('toast2');t.innerHTML=`${flagSvg(c,42,28)}<span>${esc(cname(c))} 👑 <span dir="ltr">+1</span></span>`;t.classList.add('on');
+  const t=$('toast2');t.innerHTML=`<img src="hajn/trophy.png" alt="" style="height:54px;margin-top:-10px">${flagSvg(c,42,28)}<span>${esc(cname(c))} 👑 <span dir="ltr">+1</span></span>`;t.classList.add('on');
   medals();const m=$('md_'+c);if(m){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),900)}
   const top=Object.entries(sup[i]).sort((a,b)=>b[1]-a[1])[0];feed(`🏁 فاز <b>${esc(cname(c))}</b>${top?` · أكبر داعم: <b>${esc((users[top[0]]||{}).name||'')}</b>`:''}`);
   clearTimeout(nextT);nextT=setTimeout(newRound,cfg.cel*1000)}
@@ -383,12 +383,12 @@ function newRound(){clearTimeout(nextT);over=false;leadCand=null;pts=Array(N).fi
 function pop(txt,x,y,col='#ffd34d'){const g=document.createElementNS('http://www.w3.org/2000/svg','text');g.setAttribute('x',x);g.setAttribute('y',y);g.setAttribute('text-anchor','middle');g.setAttribute('font-size','13');g.setAttribute('font-weight','800');g.setAttribute('fill',col);g.setAttribute('stroke','#3b2412');g.setAttribute('stroke-width','3');g.setAttribute('paint-order','stroke');g.setAttribute('font-family','Tajawal');g.setAttribute('direction','ltr');g.setAttribute('unicode-bidi','plaintext');g.textContent=txt;$('fx').append(g);g.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-18px)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>g.remove()}
 function spawnDate(i){if(over)return;if(i==null){const c=[...Array(N).keys()].filter(k=>camX(k)-60>FIN+30&&!items.some(t=>!t.done&&t.i===k));if(!c.length)return;i=c[Math.floor(Math.random()*c.length)]}
   const x0=camX(i);const x=Math.max(FIN+30,x0-40-Math.random()*Math.min(120,x0-FIN-60));const y=laneY(i)+LH/2;
-  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<ellipse cx="${x}" cy="${y+2}" rx="5.5" ry="7.5" fill="#6b2f12" stroke="#3b1608" stroke-width="1" transform="rotate(-30 ${x} ${y+2})"/><ellipse cx="${x-1.5}" cy="${y-1}" rx="1.4" ry="2.6" fill="#b2603a" transform="rotate(-30 ${x} ${y+2})"/><circle cx="${x}" cy="${y+2}" r="11" fill="none" stroke="#ffd34d" stroke-width="1.2" opacity=".6"><animate attributeName="r" values="8;12;8" dur="1.2s" repeatCount="indefinite"/></circle>`;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<circle cx="${x}" cy="${y}" r="12" fill="#ffd34d" opacity=".25"><animate attributeName="r" values="9;13;9" dur="1.2s" repeatCount="indefinite"/></circle><image href="hajn/date.png" x="${x-11}" y="${y-10}" width="22" height="20"/>`;
   $('items').append(g);items.push({i,x,g,done:false})}
 function takeDate(it){it.g.remove();items=items.filter(t=>t!==it);if(over)return;const b=Math.max(3,cfg.goal*.08);add(it.i,b);sfx.date();pop('تمرة! 🌴',it.x,laneY(it.i)+6,'#ffe08a')}
 function storm(){if(over)return;const k=Math.floor(Math.random()*(N-3)),rows=[k,k+1,k+2,k+3];const y0=laneY(k),h=LH*4;
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','storm');
-  g.innerHTML=`<g opacity=".78"><ellipse cx="0" cy="${y0+h/2}" rx="60" ry="${h/2+6}" fill="#e8c38a"/><ellipse cx="18" cy="${y0+h/2-12}" rx="40" ry="${h/3}" fill="#f6dcae"/><ellipse cx="-20" cy="${y0+h/2+16}" rx="34" ry="${h/4}" fill="#d9a865"/>${[0,1,2,3].map(j=>`<path d="M-50 ${y0+12+j*LH} q25 -8 50 0 t50 0" stroke="#fff4dc" stroke-width="2.4" fill="none"/>`).join('')}</g><text x="0" y="${y0-4}" text-anchor="middle" font-size="13" font-weight="800" fill="#5a3214" font-family="Tajawal">🌪 عاصفة!</text>`;
+  g.innerHTML=`<image href="hajn/storm.png" x="-150" y="${y0-20}" width="300" height="${h+40}" preserveAspectRatio="none" opacity=".92"/><text x="0" y="${y0-4}" text-anchor="middle" font-size="13" font-weight="800" fill="#5a3214" stroke="#fff3d0" stroke-width="3" paint-order="stroke" font-family="Tajawal">🌪 عاصفة!</text>`;
   $('fx').append(g);sfx.storm();const hitDone=new Set();
   const an=g.animate([{transform:'translateX(430px)'},{transform:'translateX(-70px)'}],{duration:3200,easing:'linear'});
   const iv=setInterval(()=>{const m=new DOMMatrix(getComputedStyle(g).transform);const sx=m.e;rows.forEach(r=>{if(!hitDone.has(r)&&Math.abs(camX(r)-sx)<40){hitDone.add(r);if(pts[r]>0&&!over){pts[r]=Math.max(0,pts[r]-Math.max(3,cfg.goal*.07));const el=$('cm'+r);el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),700);supSoon(r)}}})},60);
