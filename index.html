@@ -331,11 +331,11 @@ button{cursor:pointer}
     <p>يوزر حسابك بتيك توك بدون @، ومفتاح tik.tools. أو حط عنوان WebSocket جاهز.</p>
     <div class="fld" style="margin-bottom:8px">
       <div><label for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr" placeholder="hadi_live"></div>
-      <div><label for="ttKey">مفتاح API</label><input id="ttKey" dir="ltr" type="password" placeholder="tk_..."></div>
+      <div><label for="ttKey">مفتاح API (tik.tools أو Euler)</label><input id="ttKey" dir="ltr" type="password" placeholder="tk_..."></div>
     </div>
     <label for="wsIn" style="font-size:13px;color:var(--mute)">أو عنوان مخصص</label>
     <div class="wsline"><input id="wsIn" dir="ltr" placeholder="wss://..."><button id="wsGo">اربط</button></div>
-    <div id="wsState"></div>
+    <div id="wsState"></div><pre id="liveLog" style="font-size:11px;white-space:pre-wrap;opacity:.7;margin:6px 0 0;max-height:120px;overflow:auto;direction:ltr;text-align:left"></pre>
   </div>
 </div>
 <div class="vov" id="vov" aria-live="polite"><div class="vt">VIP</div><div class="vr"><i id="vovRec"></i></div><div class="va" id="vovArtist"></div><div class="vn" id="vovWho"></div></div>
@@ -343,6 +343,7 @@ button{cursor:pointer}
 
 </div>
 
+<script src="live.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -602,15 +603,15 @@ function connect(){
   clearTimeout(retry);
   const tu=$('ttUser').value.trim().replace(/^@/,''),tk=$('ttKey').value.trim();
   cfg.ttUser=tu;cfg.ttKey=tk;cfg.ws=$('wsIn').value.trim();save();
-  const u=cfg.ws||(tu&&tk?`wss://api.tik.tools?uniqueId=${encodeURIComponent(tu)}&apiKey=${encodeURIComponent(tk)}`:'');
+  const u=cfg.ws||LIVE.url(tu,tk);
   if(!u){$('wsState').textContent='حط اليوزر والمفتاح أولاً';return}
   try{ws&&ws.close()}catch(e){}
   $('wsState').textContent='عم يتصل...';
   try{
     const w=new WebSocket(u);ws=w;
-    w.onopen=()=>{fails=0;$('live').classList.add('on');$('wsState').textContent='✅ متصل بالبث';test(false)};
-    w.onmessage=e=>handle(e.data);
-    w.onclose=ev=>{if(w!==ws)return;$('live').classList.remove('on');const d=retryDelay();$('wsState').textContent='انقطع الاتصال'+(ev.reason?' ('+ev.reason+')':'')+'. رح يرجع يحاول بعد '+(d>=60?Math.round(d/60)+' دقيقة':d+' ثانية')+'.';retry=setTimeout(connect,d*1000)};
+    w.onopen=()=>{fails=0;$('live').classList.add('on');$('wsState').textContent='✅ متصل بالبث ('+LIVE.name()+')';test(false)};
+    w.onmessage=e=>LIVE.recv(e.data,handle);
+    w.onclose=ev=>{if(w!==ws)return;setTimeout(()=>{const ct=LIVE.closeText(ev),s=document.getElementById('wsState');if(ct&&s)s.textContent=ct+' · '+s.textContent},0);$('live').classList.remove('on');const d=retryDelay();$('wsState').textContent='انقطع الاتصال'+(ev.reason?' ('+ev.reason+')':'')+'. رح يرجع يحاول بعد '+(d>=60?Math.round(d/60)+' دقيقة':d+' ثانية')+'.';retry=setTimeout(connect,d*1000)};
   }catch(e){$('wsState').textContent='ما زبط الاتصال من هون.'}
 }
 

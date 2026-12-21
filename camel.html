@@ -162,12 +162,13 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <h3>حدود الشاشة</h3>
   <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" inputmode="numeric"></div></div>
   <h3>الربط مع tik.tools</h3>
-  <div class="fld"><div><label class="l" for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr"></div><div><label class="l" for="ttKey">مفتاح API</label><input id="ttKey" dir="ltr" type="password"></div></div>
+  <div class="fld"><div><label class="l" for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr"></div><div><label class="l" for="ttKey">مفتاح API (tik.tools أو Euler)</label><input id="ttKey" dir="ltr" type="password"></div></div>
   <div class="rowb"><button class="btn" id="wsGo">اتصال</button><button class="btn ghost" id="bSnd">🔊 الصوت</button></div>
-  <div id="wsState"></div>
+  <div id="wsState"></div><pre id="liveLog" style="font-size:11px;white-space:pre-wrap;opacity:.7;margin:6px 0 0;max-height:120px;overflow:auto;direction:ltr;text-align:left"></pre>
   <div class="rowb"><button class="btn alt" id="bReset">صفّر الانتصارات</button><button class="btn ghost" id="bNew">جولة جديدة</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<script src="live.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -437,13 +438,13 @@ function handle(raw){let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch
   if(type==='gift'){if(d.giftType===1&&d.repeatEnd===false)return;return onGift(d)}}
 let ws=null,retry,fails=0;const delay=()=>[15,30,60,120,300][Math.min(4,fails++)];
 function connect(){clearTimeout(retry);
-  const u=jb.ttUser&&jb.ttKey?`wss://api.tik.tools?uniqueId=${encodeURIComponent(jb.ttUser)}&apiKey=${encodeURIComponent(jb.ttKey)}`:'';
+  const u=LIVE.url(jb.ttUser,jb.ttKey);
   if(!u){$('wsState').textContent='حط اليوزر والمفتاح';return}
   try{ws&&ws.close()}catch(e){}
   try{const w=new WebSocket(u);ws=w;
-    w.onopen=()=>{fails=0;$('dot').classList.add('on');$('wsState').textContent='✅ متصل'};
-    w.onmessage=e=>handle(e.data);
-    w.onclose=()=>{if(w!==ws)return;$('dot').classList.remove('on');const s=delay();$('wsState').textContent='انقطع، رح يحاول بعد '+s+' ثانية';retry=setTimeout(connect,s*1000)};
+    w.onopen=()=>{fails=0;$('dot').classList.add('on');$('wsState').textContent='✅ متصل ('+LIVE.name()+')'};
+    w.onmessage=e=>LIVE.recv(e.data,handle);
+    w.onclose=ev=>{setTimeout(()=>{const ct=LIVE.closeText(ev),s=document.getElementById('wsState');if(ct&&s)s.textContent=ct+' · '+s.textContent},0);if(w!==ws)return;$('dot').classList.remove('on');const s=delay();$('wsState').textContent='انقطع، رح يحاول بعد '+s+' ثانية';retry=setTimeout(connect,s*1000)};
   }catch(e){$('wsState').textContent='ما زبط الاتصال'}}
 
 // ---- الضبط ----
