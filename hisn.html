@@ -69,17 +69,17 @@ button{cursor:pointer}
 .gd.laugh .av{animation:lg .18s linear infinite}
 @keyframes lg{50%{transform:rotate(-12deg) scale(1.1)}}
 
-.hx{position:absolute;width:104px;height:86px;margin:-43px 0 0 -52px;transition:filter .3s,transform .3s}
-.hx img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.hx .nb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#14301acc;border:2px solid #ffffffaa;display:grid;place-items:center;font:18px/1 Lalezar,sans-serif;font-weight:400;padding-top:3px;color:#fff}
+.hx{position:absolute;width:140px;height:116px;margin:-58px 0 0 -70px;transition:filter .3s,transform .3s}
+.hx img{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);object-fit:contain;pointer-events:none}
+.hx .nb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;font-size:22px!important;border-radius:50%;background:#14301acc;border:2px solid #ffffffaa;display:grid;place-items:center;font:18px/1 Lalezar,sans-serif;font-weight:400;padding-top:3px;color:#fff}
 .hx.ent .nb{border-color:#7ee0a8;background:#1f5a2acc}
 .hx.can{filter:drop-shadow(0 0 9px #7ee0a8) brightness(1.12)}
 .hx.can .nb{border-color:#7ee0a8;color:#c9ffd9}
-.gate{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;transition:filter .3s}
+.gate{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;transition:filter .3s}
 .gate img{width:100%;height:100%;object-fit:contain}
 .gate .nb{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:16px/1 Lalezar,sans-serif;font-weight:400;padding:3px 8px 0;border-radius:99px;background:#14301ae6;border:2px solid var(--gold)}
 .gate.can{filter:drop-shadow(0 0 14px #ffd34d) brightness(1.15)}
-.me{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 12px #ffd34d,0 3px 8px #0009;background:#2a6fb0;display:grid;place-items:center;font-weight:800;z-index:28;transition:transform .7s cubic-bezier(.45,.05,.35,1.3),opacity .5s}
+.me{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 12px #ffd34d,0 3px 8px #0009;background:#2a6fb0;display:grid;place-items:center;font-weight:800;z-index:28;transition:transform .7s cubic-bezier(.45,.05,.35,1.3),opacity .5s}
 .me img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .me .tag{position:absolute;top:100%;left:50%;transform:translate(-50%,3px);white-space:nowrap;font-size:11px;font-weight:800;background:#14301ae6;border:1px solid var(--gold);border-radius:99px;padding:0 7px}
 .me.caught{animation:caught .5s ease-in-out 3;filter:grayscale(1)}
@@ -92,6 +92,7 @@ button{cursor:pointer}
 .q span.on{border-color:var(--gold);color:var(--gold)}
 .q span.ok{border-color:#7ee0a8;color:#7ee0a8}
 .q span.no{opacity:.45;text-decoration:line-through}
+.mz .hd{display:none}
 .feed{min-height:28px;background:#14301ad9;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed b{color:var(--gold)}
 .ban{position:absolute;left:50%;top:218px;width:340px;transform:translate(-50%,-10px);opacity:0;background:#14301af2;border:3px solid var(--gold);border-radius:18px;padding:6px 16px;text-align:center;z-index:40;transition:.4s cubic-bezier(.3,1.4,.5,1);pointer-events:none;max-width:350px}
@@ -244,7 +245,7 @@ const feed=h=>{$('feed').innerHTML=h};
 // ---- الجولة ----
 function setPhase(ph,txt,lock){$('ph').innerHTML=txt;$('ph').classList.toggle('lock',!!lock);$('ring').classList.toggle('lock',!!lock);phase=ph}
 let endT=0;
-function newRound(){clearTimeout(endT);clearTimeout(M.t);stg=1;$('stage').querySelectorAll('.hx,.gate,.me').forEach(e=>e.remove());$('stage').style.height='300px';$('queue').innerHTML='';$('stg').textContent='التحدي 1: الحفر';players.forEach(p=>p.el.remove());players.clear();buildHoles();buildGuards();left=total=cfg.t1;$('ban').classList.remove('on','lose');
+function newRound(){clearTimeout(endT);clearTimeout(M.t);stg=1;document.body.classList.remove('mz');$('stage').querySelectorAll('.hx,.gate,.me').forEach(e=>e.remove());$('stage').style.height='300px';$('queue').innerHTML='';$('stg').textContent='التحدي 1: الحفر';players.forEach(p=>p.el.remove());players.clear();buildHoles();buildGuards();left=total=cfg.t1;$('ban').classList.remove('on','lose');
   setPhase('play','اكتب رقم حفرة من 1 لـ5<small>فيك تغيّر حفرتك لحتى آخر '+cfg.lock+' ثواني</small>');info();draw();feed('🏰 التحدي الأول! اكتب رقم حفرة من 1 لـ5 🕳️')}
 function draw(){$('sec').textContent=Math.max(0,left);const k=total?Math.max(0,left)/total:0;$('arc').setAttribute('stroke-dashoffset',(169.6*(1-k)).toFixed(1));
   $('arc').setAttribute('stroke',phase==='play'&&left<=cfg.lock?'#ff6b6b':'#7ee0a8')}
@@ -281,14 +282,14 @@ function confetti(ms){const end=Date.now()+ms,C=['#ffd34d','#7ee0a8','#ff6b6b','
 let stg=1;
 const numOf=t=>{const x=String(t||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));const m=x.match(/^\D*?(\d{1,2})\D*$/);return m?+m[1]:null};
 // 3 عواميد × 4 صفوف، العامود النص طالع نص غرفة. الترقيم من تحت ومن اليمين
-const MX=[285,185,85],MV=90,MB=436,GATE=13;
+const MX=[290,185,80],MV=116,MB=546,GATE=13;
 const ROOMS=[];for(let r=0;r<4;r++)for(let c=0;c<3;c++)ROOMS.push({id:ROOMS.length+1,c,r,x:MX[c],y:MB-r*MV-(c===1?MV/2:0)});
-const GPOS={x:185,y:MB-3*MV-MV/2-82};
+const GPOS={x:185,y:MB-3*MV-MV/2-58-38};
 const roomById=id=>ROOMS[id-1];
 function adj(a,b){if(a===b)return false;if(b===GATE)return a!=null&&roomById(a).r===3;if(a===GATE)return adj(b,a);const A=roomById(a),B=roomById(b);if(!A||!B)return false;
   if(A.c===B.c)return Math.abs(A.r-B.r)===1;if(Math.abs(A.c-B.c)!==1)return false;const s=A.c===1?B:A,m=A.c===1?A:B;return m.r===s.r||m.r===s.r-1}
 const M={queue:[],i:-1,cur:null,el:null,t:0,res:[],auto:[]};
-function buildMaze(){const s=$('stage');s.querySelectorAll('.ho,.pl,.hx,.gate,.me').forEach(e=>e.remove());s.style.height='486px';
+function buildMaze(){const s=$('stage');s.querySelectorAll('.ho,.pl,.hx,.gate,.me').forEach(e=>e.remove());s.style.height='604px';document.body.classList.add('mz');
   ROOMS.forEach(rm=>{const d=document.createElement('div');d.className='hx'+(rm.id<=3?' ent':'');d.style.left=rm.x+'px';d.style.top=rm.y+'px';d.innerHTML=`<img src="hisn/hex.png" alt=""><i class="nb">${rm.id}</i>`;s.append(d);rm.el=d});
   const g=document.createElement('div');g.className='gate';g.style.left=GPOS.x+'px';g.style.top=GPOS.y+'px';g.innerHTML=`<img src="hisn/gate.png" alt=""><i class="nb">🚪 ${GATE}</i>`;s.append(g);M.gate=g;fit()}
 function placeGuardM(g){const rm=roomById(g.room);if(!rm)return;const same=guards.filter(o=>o.room===g.room);const k=same.indexOf(g),n=same.length;const dx=n>1?(k-(n-1)/2)*30:0;g.el.style.transform=`translate(${rm.x+dx}px,${rm.y-4}px)`}
@@ -305,7 +306,7 @@ function nextTurn(){M.i++;$('stage').querySelectorAll('.me').forEach(e=>e.remove
   if(M.i>=M.queue.length)return mazeResult();
   const p=M.queue[M.i];M.cur={...p,room:null,acted:false};const el=document.createElement('div');el.className='me';el.style.background=COLS[R(COLS.length)];
   el.innerHTML=`${esc((String(p.name||'؟').trim()[0])||'؟')}${p.pic?`<img src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="tag">${esc(p.name)}</span>`;
-  el.style.transform=`translate(185px,${MB+70}px)`;$('stage').append(el);M.el=el;
+  el.style.transform=`translate(185px,${MB+40}px)`;$('stage').append(el);M.el=el;
   left=total=cfg.t2;phase='m_turn';drawQueue();highlight();draw();
   setPhase('m_turn',`دور <b>${esc(p.name)}</b> 🎯<small>اكتب 1 أو 2 أو 3 لتدخل المتاهة</small>`);sfx.drum();
   feed(`🎯 دور <b>${esc(p.name)}</b>: ادخل من غرفة 1 أو 2 أو 3 ووصل للبوابة ${GATE}`)}
@@ -412,7 +413,7 @@ $('tPm').onclick=()=>{$('ov').classList.remove('on');if(phase!=='m_turn')return;
 $('tGm').onclick=()=>{$('ov').classList.remove('on');if(phase!=='m_turn'||!guards.length)return;const g=guards[R(guards.length)];const opts=ROOMS.map(r=>r.id).filter(i=>adj(g.room,i));const n=opts[R(opts.length)];const u=cfg.g[g.i].u||('__g'+g.i);if(!cfg.g[g.i].u){guardCmd(g,String(n));setTimeout(()=>guardCmd(g,String(n)),700);return}handle({event:'chat',data:{user:{uniqueId:u,nickname:cfg.g[g.i].n},comment:String(n)}});setTimeout(()=>handle({event:'chat',data:{user:{uniqueId:u,nickname:cfg.g[g.i].n},comment:String(n)}}),700)};
 window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
-function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,b.clientHeight/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
+function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,(b.clientHeight-8)/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
 new ResizeObserver(()=>fit()).observe($('band'));
 window.__hisn={handle,M,get guards(){return guards},startMaze,adj,state:()=>({stg,cur:M.cur&&M.cur.room,phase,left,players:players.size,alive:[...players.values()].filter(p=>p.alive).length,qualified}),skip:s=>{left=s},reveal:()=>{left=1}};
 zones();newRound();btnUI();if(cfg.cam)camStart().then(btnUI);
