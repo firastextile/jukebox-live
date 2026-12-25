@@ -10,6 +10,7 @@
 :root{color-scheme:dark;--navy:#14301a;--gold:#ffd34d;--leaf:#9be37a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
+@media (min-aspect-ratio:1/1){body{background-position:center 78%!important}}
 body{font:16px/1.4 Tajawal,system-ui,sans-serif;color:#fff;background:#3f8f2c url(hisn/bg.jpg) center top/cover no-repeat;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -147,7 +148,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <p>التحدي الأول: 5 حفر، وبتنين منهم في هيكل عظمي. الجمهور بيكتب رقم الحفرة. لما يخلص الوقت بتنفتح كل الحفر، ويلي بحفرة فيها هيكل بيطلع. يلي بيضلوا بيتأهلوا للتحدي الجاي. إذا طلعوا كلهم بتبلّش اللعبة من الأول.</p>
   <p>التحدي التاني: متاهة غرف. المتأهلين بيلعبوا واحد واحد (إذا كانوا 10 أو أكتر بيلعب أول 5 والباقي بيتأهلوا تلقائي). اللاعب بيدخل من غرفة 1 أو 2 أو 3، وبيكتب رقم غرفة جنبه لينتقل، لحتى يوصل للبوابة 13.</p>
   <h3>حرّاس القلعة 👹</h3>
-  <p>أي حساب بتضيفه هون بيصير وحش (لحد 4). بالحفر بيتنقلوا لحالهم للتمويه. بالمتاهة بيلعبوا هنّي: بيكتبوا رقم غرفة جنبهم مرتين ورا بعض لينتقلوا عليها، وإذا وصلوا لغرفة اللاعب بيمسكوه.</p>
+  <p>أي يوزر بتضيفه هون بيصير وحش (لحد 4). بدون يوزر ما في وحوش. بالحفر بيتنقلوا لحالهم للتمويه. بالمتاهة بيلعبوا هنّي: بيكتبوا رقم غرفة جنبهم مرتين ورا بعض لينتقلوا عليها، وإذا وصلوا لغرفة اللاعب بيمسكوه.</p>
   <div id="gList"></div>
   <div class="rowb"><button class="btn ghost" id="gAdd">➕ ضيف وحش</button></div>
   <h3>الكاميرا 🎥</h3>
@@ -190,14 +191,14 @@ const sfx={join(){const n=performance.now();if(n-lastPop<70)return;lastPop=n;ton
  lose(){[392,349,311,262].forEach((f,i)=>tone(f,.35,'triangle',.13,0,i*.25))}};
 
 // ---- الإعدادات ----
-const DEF={t2:60,t1:60,lock:5,cel:10,sound:true,cam:false,camSize:96,g:[{n:'العم حسين',u:''},{n:'باندا',u:''}]};
+const norm=u=>String(u||'').trim().replace(/^@/,'').toLowerCase();
+const DEF={t2:60,t1:60,lock:5,cel:10,sound:true,cam:false,camSize:96,g:[]};
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('hisn')||'{}')||{}}catch(e){}
-cfg=Object.assign({},DEF,cfg);sound=cfg.sound!==false;if(!Array.isArray(cfg.g)||!cfg.g.length)cfg.g=DEF.g;cfg.g=cfg.g.slice(0,4);
+cfg=Object.assign({},DEF,cfg);sound=cfg.sound!==false;if(!Array.isArray(cfg.g))cfg.g=[];cfg.g=cfg.g.filter(x=>x&&norm(x.u)).slice(0,4);
 const save=()=>{try{localStorage.setItem('hisn',JSON.stringify(cfg))}catch(e){}};
 let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
 const saveJb=()=>{try{const o=JSON.parse(localStorage.getItem('jbx')||'{}')||{};o.ttUser=jb.ttUser;o.ttKey=jb.ttKey;localStorage.setItem('jbx',JSON.stringify(o))}catch(e){}};
 const zt=()=>cfg.zt??jb.zt??10,zb=()=>cfg.zb??jb.zb??33;
-const norm=u=>String(u||'').trim().replace(/^@/,'').toLowerCase();
 
 // ---- الحفر ----
 // 3 فوق و2 تحت، والترقيم من اليمين
@@ -397,8 +398,8 @@ function fill(){$('t1In').value=cfg.t1;$('lockIn').value=cfg.lock;$('celIn').val
 $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{const num=(id,d,mn)=>{const v=Math.round(+$(id).value);return isFinite(v)&&v>=mn?v:d};
   cfg.t1=num('t1In',60,15);cfg.lock=Math.min(cfg.t1-5,num('lockIn',5,0));cfg.cel=num('celIn',10,3);cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
-  cfg.t2=num('t2In',60,20);readGList();const ng=gEdit.filter(x=>x.n.trim()||x.u).map((x,i)=>({n:x.n.trim()||('وحش '+(i+1)),u:norm(x.u)})).slice(0,4);if(!ng.length)ng.push({n:'العم حسين',u:''});
-  const gch=JSON.stringify(ng)!==JSON.stringify(cfg.g);cfg.g=ng;save();zones();if(gch&&stg===1)buildGuards();$('ov').classList.remove('on')};
+  cfg.t2=num('t2In',60,20);readGList();const ng=gEdit.filter(x=>norm(x.u)).map(x=>({n:x.n.trim()||norm(x.u),u:norm(x.u)})).slice(0,4);
+  const gch=JSON.stringify(ng)!==JSON.stringify(cfg.g);cfg.g=ng;save();zones();if(gch){if(stg===1)buildGuards();else toast('الوحوش الجدد بيطلعوا بالجولة الجاية')}$('ov').classList.remove('on')};
 $('bSnd').onclick=()=>{setSound(!sound);fill()};
 $('camOn').onclick=async()=>{if(camStream){camStop();cfg.cam=false}else{cfg.cam=await camStart()}save();fill();btnUI()};
 $('camSz').onclick=()=>{const L=[72,96,128];cfg.camSize=L[(L.indexOf(cfg.camSize||96)+1)%3];save();camPlace();fill()};
