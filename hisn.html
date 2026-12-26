@@ -161,6 +161,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <div class="rowb"><button class="btn ghost" id="tAdd">دخول 20 لاعب</button><button class="btn ghost" id="tMove">تنقلات عشوائية</button><button class="btn ghost" id="tSkip">قدّم الوقت</button></div>
   <div class="rowb"><button class="btn ghost" id="tMaze">جرّب المتاهة بـ4 لاعبين</button><button class="btn ghost" id="tPm">حركة اللاعب</button><button class="btn ghost" id="tGm">حركة وحش</button></div>
   <h3>حدود الشاشة</h3>
+  <p>عالموبايل منترك مكان لتعليقات تيك توك. عالكمبيوتر (شاشة عريضة أو مربعة) في حدود لحالها أصغر.</p>
   <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" inputmode="numeric"></div></div>
   <h3>الربط مع البث</h3>
   <div class="fld"><div><label class="l" for="ttUser">يوزر تيك توك</label><input id="ttUser" dir="ltr"></div><div><label class="l" for="ttKey">مفتاح API (tik.tools أو Euler)</label><input id="ttKey" dir="ltr" type="password"></div></div>
@@ -198,7 +199,9 @@ cfg=Object.assign({},DEF,cfg);sound=cfg.sound!==false;if(!Array.isArray(cfg.g))c
 const save=()=>{try{localStorage.setItem('hisn',JSON.stringify(cfg))}catch(e){}};
 let jb={};try{jb=JSON.parse(localStorage.getItem('jbx')||'{}')||{}}catch(e){}
 const saveJb=()=>{try{const o=JSON.parse(localStorage.getItem('jbx')||'{}')||{};o.ttUser=jb.ttUser;o.ttKey=jb.ttKey;localStorage.setItem('jbx',JSON.stringify(o))}catch(e){}};
-const zt=()=>cfg.zt??jb.zt??10,zb=()=>cfg.zb??jb.zb??33;
+// على الكمبيوتر (شاشة مش طولانية) ما في واجهة تيك توك فوق اللعبة، فبنستعمل حدود أصغر
+const wide=()=>innerWidth/innerHeight>0.75;
+const zt=()=>wide()?(cfg.pzt??3):(cfg.zt??jb.zt??10),zb=()=>wide()?(cfg.pzb??12):(cfg.zb??jb.zb??33);
 
 // ---- الحفر ----
 // 3 فوق و2 تحت، والترقيم من اليمين
@@ -397,7 +400,7 @@ function fill(){$('t1In').value=cfg.t1;$('lockIn').value=cfg.lock;$('celIn').val
   $('bSnd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت طافي';$('camOn').textContent=camStream?'طفّي الكاميرا':'شغّل الكاميرا';$('camSz').textContent='الحجم: '+({72:'صغير',96:'وسط',128:'كبير'}[cfg.camSize||96]||'وسط')}
 $('bSet').onclick=()=>{fill();$('ov').classList.add('on')};
 $('bClose').onclick=()=>{const num=(id,d,mn)=>{const v=Math.round(+$(id).value);return isFinite(v)&&v>=mn?v:d};
-  cfg.t1=num('t1In',60,15);cfg.lock=Math.min(cfg.t1-5,num('lockIn',5,0));cfg.cel=num('celIn',10,3);cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0;
+  cfg.t1=num('t1In',60,15);cfg.lock=Math.min(cfg.t1-5,num('lockIn',5,0));cfg.cel=num('celIn',10,3);if(wide()){cfg.pzt=+$('ztIn').value||0;cfg.pzb=+$('zbIn').value||0}else{cfg.zt=+$('ztIn').value||0;cfg.zb=+$('zbIn').value||0}
   cfg.t2=num('t2In',60,20);readGList();const ng=gEdit.filter(x=>norm(x.u)).map(x=>({n:x.n.trim()||norm(x.u),u:norm(x.u)})).slice(0,4);
   const gch=JSON.stringify(ng)!==JSON.stringify(cfg.g);cfg.g=ng;save();zones();if(gch){if(stg===1)buildGuards();else toast('الوحوش الجدد بيطلعوا بالجولة الجاية')}$('ov').classList.remove('on')};
 $('bSnd').onclick=()=>{setSound(!sound);fill()};
@@ -414,8 +417,8 @@ $('tPm').onclick=()=>{$('ov').classList.remove('on');if(phase!=='m_turn')return;
 $('tGm').onclick=()=>{$('ov').classList.remove('on');if(phase!=='m_turn'||!guards.length)return;const g=guards[R(guards.length)];const opts=ROOMS.map(r=>r.id).filter(i=>adj(g.room,i));const n=opts[R(opts.length)];const u=cfg.g[g.i].u||('__g'+g.i);if(!cfg.g[g.i].u){guardCmd(g,String(n));setTimeout(()=>guardCmd(g,String(n)),700);return}handle({event:'chat',data:{user:{uniqueId:u,nickname:cfg.g[g.i].n},comment:String(n)}});setTimeout(()=>handle({event:'chat',data:{user:{uniqueId:u,nickname:cfg.g[g.i].n},comment:String(n)}}),700)};
 window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();return true}return false};
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
-function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,(b.clientHeight-8)/f.scrollHeight,1.6);f.style.transform=`scale(${sc})`}
-new ResizeObserver(()=>fit()).observe($('band'));
+function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,(b.clientHeight-8)/f.scrollHeight,4);f.style.transform=`scale(${sc})`}
+new ResizeObserver(()=>fit()).observe($('band'));addEventListener('resize',()=>zones());
 window.__hisn={handle,M,get guards(){return guards},startMaze,adj,state:()=>({stg,cur:M.cur&&M.cur.room,phase,left,players:players.size,alive:[...players.values()].filter(p=>p.alive).length,qualified}),skip:s=>{left=s},reveal:()=>{left=1}};
 zones();newRound();btnUI();if(cfg.cam)camStart().then(btnUI);
 if(jb.ttUser&&jb.ttKey)connect();
