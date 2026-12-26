@@ -48,6 +48,9 @@ button{cursor:pointer}
 .ho img.h{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 6px 6px #0006)}
 .ho .nb{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#14301ae6;border:2px solid var(--gold);display:grid;place-items:center;font:20px/1 Lalezar,sans-serif;font-weight:400;padding-top:3px;color:#fff;box-shadow:0 2px 6px #0007;z-index:2}
 .ho .more{position:absolute;right:0;top:4px;font-size:12px;font-weight:800;background:var(--gold);color:#14301a;border-radius:99px;padding:0 6px;z-index:31;display:none}
+.ho.dr{width:82px;height:126px}
+.st3 .ban{top:296px}
+.ho.dr .nb{bottom:-16px}
 .ho.pop img.h{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.7) translateY(10px)}to{transform:none}}
 .ho.bad{filter:drop-shadow(0 0 12px #ff4d4d)}
@@ -148,6 +151,7 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <button class="close" id="bClose">تم</button>
   <h2>تحدي القلعة</h2>
   <p>التحدي الأول: 5 حفر، وبتنين منهم في هيكل عظمي. الجمهور بيكتب رقم الحفرة. لما يخلص الوقت بتنفتح كل الحفر، ويلي بحفرة فيها هيكل بيطلع. يلي بيضلوا بيتأهلوا للتحدي الجاي. إذا طلعوا كلهم بتبلّش اللعبة من الأول.</p>
+  <p>التحدي التالت: 8 أبواب، نصّها ورق ونصّها متين. المتأهلين من المتاهة بيختاروا باب خلال الدقيقة. يلي بابه ورق بيعبر، ويلي بابه متين بيرتد وبيطلع.</p>
   <p>التحدي التاني: متاهة غرف. المتأهلين بيلعبوا واحد واحد (إذا كانوا 10 أو أكتر بيلعب أول 5 والباقي بيتأهلوا تلقائي). اللاعب بيدخل من غرفة 1 أو 2 أو 3، وبيكتب رقم غرفة جنبه لينتقل، لحتى يوصل للبوابة 13.</p>
   <h3>حرّاس القلعة 👹</h3>
   <p>أي يوزر بتضيفه هون بيصير وحش (لحد 4). بدون يوزر ما في وحوش. بالحفر بيتنقلوا لحالهم للتمويه. بالمتاهة بيلعبوا هنّي: بيكتبوا رقم غرفة جنبهم مرتين ورا بعض لينتقلوا عليها، وإذا وصلوا لغرفة اللاعب بيمسكوه.</p>
@@ -157,11 +161,11 @@ label.l{display:block;font-size:13px;color:#ffffffa0;margin-bottom:2px}
   <p>اسحب الدايرة لأي مكان. اضغط عليها مرة لتقلب بين الأمامية والخلفية.</p>
   <div class="rowb"><button class="btn" id="camOn">شغّل الكاميرا</button><button class="btn ghost" id="camSz">الحجم: وسط</button></div>
   <h3>الأوقات (بالثواني)</h3>
-  <div class="fld"><div><label class="l" for="t1In">وقت التحدي</label><input id="t1In" type="number" min="15" inputmode="numeric"></div><div><label class="l" for="lockIn">آخر كم ثانية ممنوع التنقل</label><input id="lockIn" type="number" min="0" inputmode="numeric"></div></div>
+  <div class="fld"><div><label class="l" for="t1In">وقت الحفر والأبواب</label><input id="t1In" type="number" min="15" inputmode="numeric"></div><div><label class="l" for="lockIn">آخر كم ثانية ممنوع التنقل</label><input id="lockIn" type="number" min="0" inputmode="numeric"></div></div>
   <div class="fld"><div><label class="l" for="t2In">وقت كل لاعب بالمتاهة</label><input id="t2In" type="number" min="20" inputmode="numeric"></div><div><label class="l" for="celIn">عرض النتيجة</label><input id="celIn" type="number" min="3" inputmode="numeric"></div></div>
   <h3>تجربة</h3>
   <div class="rowb"><button class="btn ghost" id="tAdd">دخول 20 لاعب</button><button class="btn ghost" id="tMove">تنقلات عشوائية</button><button class="btn ghost" id="tSkip">قدّم الوقت</button></div>
-  <div class="rowb"><button class="btn ghost" id="tMaze">جرّب المتاهة بـ4 لاعبين</button><button class="btn ghost" id="tPm">حركة اللاعب</button><button class="btn ghost" id="tGm">حركة وحش</button></div>
+  <div class="rowb"><button class="btn ghost" id="tMaze">جرّب المتاهة بـ4 لاعبين</button><button class="btn ghost" id="tDoor">جرّب الأبواب بـ6 لاعبين</button><button class="btn ghost" id="tPm">حركة اللاعب</button><button class="btn ghost" id="tGm">حركة وحش</button></div>
   <h3>حدود الشاشة</h3>
   <p>عالموبايل منترك مكان لتعليقات تيك توك. عالكمبيوتر (شاشة عريضة أو مربعة) في حدود لحالها أصغر.</p>
   <div class="fld"><div><label class="l" for="ztIn">فوق %</label><input id="ztIn" type="number" inputmode="numeric"></div><div><label class="l" for="zbIn">تحت %</label><input id="zbIn" type="number" inputmode="numeric"></div></div>
@@ -209,14 +213,19 @@ const zt=()=>wide()?(cfg.pzt??3):(cfg.zt??jb.zt??10),zb=()=>wide()?(cfg.pzb??12)
 
 // ---- الحفر ----
 // 3 فوق و2 تحت، والترقيم من اليمين
-const HW=112,NH=5,SKULLS=2;
-const POS=[[308,6],[185,6],[62,6],[247,150],[123,150]].map(([x,y])=>[x-HW/2,y]);
+const HW=112;
+const POS1=[[308,6],[185,6],[62,6],[247,150],[123,150]].map(([x,y])=>[x-HW/2,y]);
+const SL1=[[0,0],[-24,0],[24,0],[-12,-20],[12,-20],[-12,20],[12,20],[-36,-18],[36,-18],[-36,18],[36,18],[0,-38]].map(([dx,dy])=>[56+dx,62+dy]);
+// التحدي 3: 8 أبواب بصفين، الترقيم من اليمين
+const POS3=[[324,4],[232,4],[140,4],[48,4],[324,158],[232,158],[140,158],[48,158]].map(([x,y])=>[x-41,y]);
+const SL3=[[0,0],[-20,0],[20,0],[0,-24],[-20,-24],[20,-24],[0,24],[-20,24],[20,24],[0,-46],[-20,46],[20,46]].map(([dx,dy])=>[41+dx,66+dy]);
+const ST={1:{n:5,bad:2,pos:POS1,sl:SL1,cls:'ho',img:'lid',ok:'open',no:'skel',cx:56,cy:60,w:'حفرة'},3:{n:8,bad:4,pos:POS3,sl:SL3,cls:'ho dr',img:'door',ok:'broke',no:'solid',cx:41,cy:56,w:'باب'}};
+let S=ST[1],POS=POS1,SLOTS=SL1,allowed=null;
 // أماكن اللاعبين فوق الغطا (مركز الحفرة تقريباً 56,60)
-const SLOTS=[[0,0],[-24,0],[24,0],[-12,-20],[12,-20],[-12,20],[12,20],[-36,-18],[36,-18],[-36,18],[36,18],[0,-38]].map(([dx,dy])=>[56+dx,62+dy]);
 let holes=[];
 function buildHoles(){const s=$('stage');s.querySelectorAll('.ho,.pl').forEach(e=>e.remove());holes=[];
-  POS.forEach(([x,y],i)=>{const d=document.createElement('div');d.className='ho';d.style.left=x+'px';d.style.top=y+'px';
-    d.innerHTML=`<img class="h" src="hisn/lid.png" alt=""><i class="nb">${i+1}</i><span class="more"></span>`;s.append(d);holes.push({el:d,img:d.querySelector('img.h'),skull:false})})}
+  POS.forEach(([x,y],i)=>{const d=document.createElement('div');d.className=S.cls;d.style.left=x+'px';d.style.top=y+'px';
+    d.innerHTML=`<img class="h" src="hisn/${S.img}.png" alt=""><i class="nb">${i+1}</i><span class="more"></span>`;s.append(d);holes.push({el:d,img:d.querySelector('img.h'),skull:false})})}
 
 // ---- الحرّاس ----
 let guards=[];
@@ -227,8 +236,8 @@ function buildGuards(){guards.forEach(g=>{clearTimeout(g.t);g.el.remove()});guar
 const gPics={};
 function setGuardPic(g,url){g.pic=url;g.el.querySelector('.av').innerHTML=`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`}
 const GO=[[30,-34],[-30,-34],[30,26],[-30,26]];
-function placeGuard(g){if(stg===2)return placeGuardM(g);const [x,y]=POS[g.h],o=GO[g.i];g.el.style.transform=`translate(${x+56+o[0]}px,${y+60+o[1]}px)`}
-function wander(g,ms){clearTimeout(g.t);g.t=setTimeout(()=>{if(phase==='play'&&stg===1){let n;do{n=R(NH)}while(n===g.h||guards.some(o=>o!==g&&o.h===n));g.h=n;placeGuard(g);if(Math.random()<.35)sfx.growl()}wander(g,2200+R(3000))},ms)}
+function placeGuard(g){if(stg===2)return placeGuardM(g);const [x,y]=POS[g.h],o=GO[g.i];g.el.style.transform=`translate(${x+S.cx+o[0]}px,${y+S.cy+o[1]}px)`}
+function wander(g,ms){clearTimeout(g.t);g.t=setTimeout(()=>{if(phase==='play'&&stg!==2){let n;do{n=R(S.n)}while(n===g.h||guards.some(o=>o!==g&&o.h===n));g.h=n;placeGuard(g);if(Math.random()<.35)sfx.growl()}wander(g,2200+R(3000))},ms)}
 
 // ---- اللاعبين ----
 let players=new Map(),phase='play',left=cfg.t1,total=cfg.t1;
@@ -253,37 +262,48 @@ const feed=h=>{$('feed').innerHTML=h};
 // ---- الجولة ----
 function setPhase(ph,txt,lock){$('ph').innerHTML=txt;$('ph').classList.toggle('lock',!!lock);$('ring').classList.toggle('lock',!!lock);phase=ph}
 let endT=0;
-function newRound(){clearTimeout(endT);clearTimeout(M.t);stg=1;document.body.classList.remove('mz');$('stage').querySelectorAll('.hx,.gate,.me').forEach(e=>e.remove());$('stage').style.height='300px';$('queue').innerHTML='';$('stg').textContent='التحدي 1: الحفر';players.forEach(p=>p.el.remove());players.clear();buildHoles();buildGuards();left=total=cfg.t1;$('ban').classList.remove('on','lose');
+function newRound(){clearTimeout(endT);clearTimeout(M.t);stg=1;document.body.classList.remove('st3');S=ST[1];POS=POS1;SLOTS=SL1;allowed=null;document.body.classList.remove('mz');$('stage').querySelectorAll('.hx,.gate,.me').forEach(e=>e.remove());$('stage').style.height='300px';$('queue').innerHTML='';$('stg').textContent='التحدي 1: الحفر';players.forEach(p=>p.el.remove());players.clear();buildHoles();buildGuards();left=total=cfg.t1;$('ban').classList.remove('on','lose');
   setPhase('play','اكتب رقم حفرة من 1 لـ5<small>فيك تغيّر حفرتك لحتى آخر '+cfg.lock+' ثواني</small>');info();draw();feed('🏰 التحدي الأول! اكتب رقم حفرة من 1 لـ5 🕳️')}
 function draw(){$('sec').textContent=Math.max(0,left);const k=total?Math.max(0,left)/total:0;$('arc').setAttribute('stroke-dashoffset',(169.6*(1-k)).toFixed(1));
   $('arc').setAttribute('stroke',phase==='play'&&left<=cfg.lock?'#ff6b6b':'#7ee0a8')}
 function inHoles(){return [...players.values()].filter(p=>p.alive&&p.h!=null)}
-function tick(){if(stg===2)return mazeTick();if(phase!=='play')return;left--;
-  if(left===cfg.lock&&cfg.lock>0){setPhase('play','🔒 ممنوع التنقل<small>الحفر رح تنفتح…</small>',true);sfx.drum()}
+function tick(){if(stg===2)return mazeTick();const W=S.w;if(phase!=='play')return;left--;
+  if(left===cfg.lock&&cfg.lock>0){setPhase('play','🔒 ممنوع التنقل<small>'+(stg===3?'الكل رح يركض عالأبواب…':'الحفر رح تنفتح…')+'</small>',true);sfx.drum()}
   if(left<=cfg.lock&&left>0)sfx.tick();
   draw();if(left>0)return;
-  if(!inHoles().length){left=total=20;setPhase('play','ما في حدا بالحفر لسا<small>اكتب رقم من 1 لـ5</small>');draw();return}
+  if(!inHoles().length){left=total=20;setPhase('play','ما حدا اختار لسا<small>اكتب رقم من 1 لـ'+S.n+'</small>');draw();return}
   reveal()}
 setInterval(tick,1000);
-function reveal(){phase='reveal';setPhase('reveal','🕳️ الحفر عم تنفتح…',true);
-  const idx=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,SKULLS);idx.forEach(i=>holes[i].skull=true);
+function reveal(){phase='reveal';setPhase('reveal',stg===3?'🏃 الكل عم يركض!':'🕳️ الحفر عم تنفتح…',true);
+  const idx=[...Array(S.n).keys()].sort(()=>Math.random()-.5).slice(0,S.bad);idx.forEach(i=>holes[i].skull=true);
   guards.forEach(g=>g.el.classList.remove('bob'));
   holes.forEach(h=>h.el.classList.add('shake'));
-  setTimeout(()=>{holes.forEach((h,i)=>{h.el.classList.remove('shake');h.img.src=h.skull?'hisn/skel.png':'hisn/open.png';h.el.classList.add('pop',h.skull?'bad':'good')});sfx.open();
+  setTimeout(()=>{holes.forEach((h,i)=>{h.el.classList.remove('shake');h.img.src='hisn/'+(h.skull?S.no:S.ok)+'.png';h.el.classList.add('pop',h.skull?'bad':'good')});sfx.open();
     setTimeout(()=>{sfx.laugh();guards.forEach(g=>g.el.classList.add('laugh'));
-      let out=0;players.forEach(p=>{if(!p.alive)return;if(p.h==null||holes[p.h].skull){p.alive=false;out++;p.el.classList.add('dead');p.el.style.transform=`translate(${p.x}px,${p.y+26}px) scale(.4)`;setTimeout(()=>p.el.remove(),850)}else p.el.classList.add('win')});
-      if(out)setTimeout(sfx.fall,200);info();
+      let out=0;players.forEach(p=>{if(!p.alive)return;if(p.h==null||holes[p.h].skull){p.alive=false;out++;p.el.classList.add('dead');p.el.style.transform=stg===3?`translate(${p.x}px,${p.y+60}px) rotate(-30deg) scale(.5)`:`translate(${p.x}px,${p.y+26}px) scale(.4)`;setTimeout(()=>p.el.remove(),850)}else p.el.classList.add('win')});
+      if(out)setTimeout(sfx.fall,200);info();drawQ3();
       setTimeout(result,1600)},700)},1300)}
 let qualified=[];
-function result(){phase='end';guards.forEach(g=>g.el.classList.remove('laugh'));
+function result(){phase='end';setTimeout(drawQ3,0);guards.forEach(g=>g.el.classList.remove('laugh'));
   const ws=[...players.values()].filter(p=>p.alive);qualified=ws.map(p=>({id:p.id,name:p.name,pic:p.pic}));
   const b=$('ban');
   if(!ws.length){sfx.lose();b.className='ban lose on';b.innerHTML='<b>💀 خسر الكل!</b><span>القلعة ربحت… منرجع من الأول</span>';setPhase('end','💀 خسر الكل');feed('💀 ما ضل حدا! جولة جديدة بعد شوي');endT=setTimeout(newRound,cfg.cel*1000);return}
   sfx.win();confetti(cfg.cel*700);
   b.className='ban on';b.innerHTML=`<b>✅ تأهّل ${ws.length} ${ws.length===1?'لاعب':'لاعبين'}</b><span>${ws.slice(0,8).map(p=>esc(p.name)).join('، ')}${ws.length>8?` و${ws.length-8} غيرهم`:''}</span>`;
+  if(stg===3){qualified4=qualified;setPhase('end','✅ تأهّلوا للتحدي الرابع<small>التحدي الرابع قريباً</small>');b.querySelector('b').textContent=`🚪 عبر ${ws.length} من الأبواب`;
+    feed(`🚪 كسروا الأبواب: <b>${ws.slice(0,4).map(p=>esc(p.name)).join('، ')}</b>`);endT=setTimeout(newRound,cfg.cel*1000);return}
   setPhase('end','✅ تأهّلوا للتحدي التاني<small>المتاهة جاية…</small>');
   feed(`✅ اجتازوا الحفر: <b>${ws.slice(0,4).map(p=>esc(p.name)).join('، ')}</b>`);
   endT=setTimeout(()=>startMaze(qualified),Math.min(cfg.cel,7)*1000)}
+// ---- التحدي 3: الأبواب ----
+let qualified4=[],q3list=[];
+function startDoors(list){clearTimeout(endT);clearTimeout(M.t);stg=3;document.body.classList.add('st3');S=ST[3];POS=POS3;SLOTS=SL3;document.body.classList.remove('mz');
+  $('stage').querySelectorAll('.hx,.gate,.me').forEach(e=>e.remove());$('stage').style.height='300px';$('ban').classList.remove('on','lose');
+  players.forEach(p=>p.el.remove());players.clear();q3list=list.slice();allowed=new Set(list.map(p=>p.id));
+  $('stg').textContent='التحدي 3: الأبواب';buildHoles();buildGuards();left=total=cfg.t1;drawQ3();
+  setPhase('play','اختار باب من 1 لـ8 🚪<small>نصّ الأبواب ورق ونصّها متين!</small>');info();draw();fit();
+  feed(`🚪 التحدي التالت! بس المتأهلين (${list.length}) بيكتبوا رقم باب من 1 لـ8`);sfx.drum()}
+function drawQ3(){if(stg!==3)return;$('queue').innerHTML=q3list.map(p=>{const pl=players.get(p.id);return `<span class="${pl?(pl.alive?(phase==='end'?'ok':'on'):'no'):''}">${esc(p.name)}${pl&&pl.h!=null&&pl.alive&&phase==='play'?' ← '+(pl.h+1):''}</span>`}).join('');fit()}
 function confetti(ms){const end=Date.now()+ms,C=['#ffd34d','#7ee0a8','#ff6b6b','#6fd0ff','#fff'];const iv=setInterval(()=>{if(Date.now()>end)return clearInterval(iv);for(let k=0;k<3;k++){const e=document.createElement('i');e.className='conf';e.style.background=C[R(C.length)];e.style.left=(Math.random()*100)+'vw';e.style.setProperty('--dx',(Math.random()*80-40)+'px');e.style.animationDuration=(2.5+Math.random()*2.5)+'s';document.body.append(e);setTimeout(()=>e.remove(),5200)}},110)}
 
 // ---- التحدي 2: المتاهة ----
@@ -343,7 +363,7 @@ let qualified3=[];
 function mazeResult(){phase='end';ROOMS.forEach(r=>r.el.classList.remove('can'));qualified3=[...M.res,...M.auto];const b=$('ban');
   if(!qualified3.length){sfx.lose();b.className='ban lose on';b.innerHTML='<b>💀 خسر الكل!</b><span>الوحوش ربحوا… منرجع من الأول</span>';setPhase('end','💀 خسر الكل');feed('💀 ما حدا عبر المتاهة! جولة جديدة بعد شوي');endT=setTimeout(newRound,cfg.cel*1000);return}
   sfx.win();confetti(cfg.cel*700);b.className='ban on';b.innerHTML=`<b>🏰 تأهّل ${qualified3.length} للتحدي التالت</b><span>${qualified3.slice(0,8).map(p=>esc(p.name)).join('، ')}${qualified3.length>8?` و${qualified3.length-8} غيرهم`:''}</span>`;
-  setPhase('end','✅ تأهّلوا للتحدي التالت<small>التحدي التالت قريباً</small>');feed(`🏰 عبروا المتاهة: <b>${qualified3.slice(0,4).map(p=>esc(p.name)).join('، ')}</b>`);endT=setTimeout(newRound,cfg.cel*1000)}
+  setPhase('end','✅ تأهّلوا للتحدي التالت<small>الأبواب جاية…</small>');feed(`🏰 عبروا المتاهة: <b>${qualified3.slice(0,4).map(p=>esc(p.name)).join('، ')}</b>`);endT=setTimeout(()=>startDoors(qualified3),Math.min(cfg.cel,7)*1000)}
 // قائمة الوحوش بالضبط
 let gEdit=[];
 function drawGList(){$('gList').innerHTML=gEdit.map((x,i)=>`<div class="fld" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px"><div><label class="l">اسم الوحش ${i+1}</label><input data-gn="${i}" value="${esc(x.n)}"></div><div><label class="l">يوزره</label><input data-gu="${i}" dir="ltr" placeholder="@user" value="${esc(x.u)}"></div><div style="align-self:end"><button class="btn ghost" data-gx="${i}" aria-label="احذف" style="width:44px;padding:0">✕</button></div></div>`).join('');$('gAdd').hidden=gEdit.length>=4}
@@ -357,9 +377,10 @@ function onChat(d,text){const u=d.user&&typeof d.user==='object'?d.user:d;const 
   if(stg===2){if(M.cur&&id===M.cur.id)playerCmd(text);return}
   if(phase!=='play'||left<=cfg.lock)return;
   const t=String(text||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
-  const m=t.match(/^\D*?([1-5])\D*$/);if(!m)return;const h=+m[1]-1;
-  let p=players.get(id);if(!p)p=mkPlayer(id,name,avatarOf(u));
-  if(p.h!==h)moveTo(p,h)}
+  const m=t.match(/^\D*?(\d)\D*$/);if(!m)return;const h=+m[1]-1;if(h<0||h>=S.n)return;
+  if(allowed&&!allowed.has(id))return;
+  let p=players.get(id);if(!p){const q=allowed&&q3list.find(x=>x.id===id);p=mkPlayer(id,name,avatarOf(u)||(q&&q.pic)||'')}
+  if(p.h!==h)moveTo(p,h);drawQ3()}
 function handle(raw){let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
   const type=m.event||m.type,d=m.data||m;if(type==='chat'||type==='comment')onChat(d,d.comment||d.text)}
 let ws=null,retry,fails=0;const delay=()=>[15,30,60,120,300][Math.min(4,fails++)];
@@ -415,6 +436,7 @@ const TN=['أبو خالد','سمر','رنا','FIRAS','محمد','ليلى','ح�
 $('tAdd').onclick=()=>{$('ov').classList.remove('on');TN.forEach((n,k)=>setTimeout(()=>handle({event:'chat',data:{user:{uniqueId:'t'+(tn+k),nickname:n},comment:String(1+R(5))}}),k*120));tn+=20};
 $('tMove').onclick=()=>{$('ov').classList.remove('on');[...players.keys()].slice(0,8).forEach((id,k)=>setTimeout(()=>{const p=players.get(id);if(p)handle({event:'chat',data:{user:{uniqueId:id,nickname:p.name},comment:String(1+R(5))}})},k*150))};
 $('tSkip').onclick=()=>{$('ov').classList.remove('on');if(phase==='play'&&left>cfg.lock+1)left=cfg.lock+1;else if(phase==='m_turn'&&left>4)left=4};
+$('tDoor').onclick=()=>{$('ov').classList.remove('on');newRound();const L=['سمر','FIRAS','رنا','محمد','ليلى','حمزة'].map((n,k)=>({id:'d'+k,name:n,pic:''}));startDoors(L);L.forEach((p,k)=>setTimeout(()=>handle({event:'chat',data:{user:{uniqueId:p.id,nickname:p.name},comment:String(1+R(8))}}),400+k*200))};
 $('gAdd').onclick=()=>{readGList();if(gEdit.length<4)gEdit.push({n:'',u:''});drawGList()};
 $('tMaze').onclick=()=>{$('ov').classList.remove('on');newRound();startMaze(['سمر','FIRAS','رنا','محمد'].map((n,k)=>({id:'m'+k,name:n,pic:''})))};
 $('tPm').onclick=()=>{$('ov').classList.remove('on');if(phase!=='m_turn')return;const c=M.cur.room;let opts=c==null?[1,2,3]:[...ROOMS.map(r=>r.id),GATE].filter(i=>adj(c,i));const up=opts.filter(i=>i===GATE||(c!=null&&roomById(i).r>roomById(c).r));const n=(up.length&&Math.random()<.7?up:opts)[R((up.length&&Math.random()<.7?up:opts).length)];handle({event:'chat',data:{user:{uniqueId:M.cur.id,nickname:M.cur.name},comment:String(n)}})};
@@ -423,7 +445,7 @@ window.__back=()=>{if($('ov').classList.contains('on')){$('bClose').click();retu
 function zones(){const a=$('app');a.style.setProperty('--zt',zt()+'%');a.style.setProperty('--zb',zb()+'%');fit()}
 function fit(){const b=$('band'),f=$('fit');f.style.transform='none';const sc=Math.min(b.clientWidth/390,(b.clientHeight-8)/f.scrollHeight,4);f.style.transform=`scale(${sc})`}
 new ResizeObserver(()=>fit()).observe($('band'));addEventListener('resize',()=>zones());
-window.__hisn={handle,M,get guards(){return guards},startMaze,adj,state:()=>({stg,cur:M.cur&&M.cur.room,phase,left,players:players.size,alive:[...players.values()].filter(p=>p.alive).length,qualified}),skip:s=>{left=s},reveal:()=>{left=1}};
+window.__hisn={startDoors,handle,M,get guards(){return guards},startMaze,adj,state:()=>({stg,cur:M.cur&&M.cur.room,phase,left,players:players.size,alive:[...players.values()].filter(p=>p.alive).length,qualified}),skip:s=>{left=s},reveal:()=>{left=1}};
 zones();newRound();btnUI();if(cfg.cam)camStart().then(btnUI);
 if(jb.ttUser&&jb.ttKey)connect();
 </script>
